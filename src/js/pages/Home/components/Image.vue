@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import { evalTS } from '@lib/utils/bolt';
+
+import { Icon, Image } from '@/components';
+import { DOWN_FOLDER } from '@/constants';
+import { downloadImage } from '@/services/file';
+import { copyToClipboard } from '@/utils';
+
+import HoverCard from './HoverCard.vue';
+import Toast from './Toast.vue';
+
+type Props = {
+  src: string;
+  item: Record<string, any>;
+};
+
+const props = withDefaults(defineProps<Props>(), {});
+
+const loading = ref(false);
+const toastRef = ref<InstanceType<typeof Toast> | null>(null);
+const open = ref(false);
+
+const handleUseImageInApp = async (url: string) => {
+  if (loading.value) return;
+  loading.value = true;
+
+  const localUrl = await downloadImage(url);
+  evalTS('placeImage', localUrl);
+  loading.value = false;
+  open.value = false;
+  toastRef.value?.open('图片已应用到画布');
+};
+
+const onCopyPrompt = () => {
+  copyToClipboard(props.item.prompt || '');
+  open.value = false;
+  toastRef.value?.open('提示词已复制');
+};
+const onCopySeed = () => {
+  copyToClipboard(props.item.seed.toString());
+  open.value = false;
+  toastRef.value?.open('种子已复制');
+};
+const onSaveImage = async () => {
+  await downloadImage(props.src);
+  toastRef.value?.open('图片已保存');
+};
+const onOpenFolder = () => {
+  evalTS('openFolder', DOWN_FOLDER);
+  open.value = false;
+};
+</script>
+
+<template>
+  <Toast ref="toastRef" />
+  <div class="relative group">
+    <Image :src="src" fit="fill" class="!w-[140px]" />
+    <div class="hidden group-hover:block" :class="{ '!block': open }">
+      <div
+        class="absolute bottom-1.5 right-1.5 w-full flex justify-end gap-1.5"
+      >
+        <div
+          class="flex-center gap-1 bg-fill-4 min-w-16 px-2 py-1 rounded-xs cursor-pointer"
+          @click="handleUseImageInApp(src)"
+        >
+          <Icon v-if="!loading" name="Gou" />
+          <span>{{ loading ? '下载中...' : '应用' }}</span>
+        </div>
+        <HoverCard
+          v-model:open="open"
+          @copy-prompt="onCopyPrompt"
+          @copy-seed="onCopySeed"
+          @save-image="onSaveImage"
+          @open-folder="onOpenFolder"
+        >
+          <div
+            class="flex-center gap-1 bg-fill-4 py-1 w-6 rounded-xs cursor-pointer"
+          >
+            <Icon name="More" />
+          </div>
+        </HoverCard>
+      </div>
+    </div>
+  </div>
+</template>

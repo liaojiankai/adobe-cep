@@ -1,0 +1,423 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ==================== 布局辅助类 ==================== */
+  .flex-center {
+    @apply flex items-center justify-center;
+  }
+
+  .flex-between {
+    @apply flex items-center justify-between;
+  }
+
+  .flex-start {
+    @apply flex items-center justify-start;
+  }
+
+  .flex-end {
+    @apply flex items-center justify-end;
+  }
+
+  .absolute-center {
+    @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+  }
+
+  .full-size {
+    @apply w-full h-full;
+  }
+
+  /* ==================== 文字样式 ==================== */
+  .text-primary {
+    color: var(--text-1);
+  }
+
+  .text-secondary {
+    color: var(--text-2);
+  }
+
+  .text-tertiary {
+    color: var(--text-3);
+  }
+
+  .text-ellipsis-line {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+
+  /* ==================== 交互元素基础样式 ==================== */
+  .btn-base {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium
+           rounded cursor-pointer transition-all border-none outline-none
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* .btn-primary {
+    @apply btn-base font-medium border;
+    background-color: transparent;
+    color: var(--brand-1);
+    border-color: var(--brand-1);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--brand-1);
+    color: white;
+  }
+
+  .btn-primary:focus {
+    @apply ring-2 ring-blue-500/20;
+    outline: none;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    background-color: var(--brand-2);
+    color: white;
+  } */
+
+  .btn-secondary {
+    @apply btn-base bg-transparent border;
+    color: var(--text-3);
+    border-color: var(--line-1);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--fill-3);
+    color: var(--text-1);
+    border-color: var(--line-2);
+  }
+
+  .btn-danger {
+    @apply btn-base bg-red-600 text-white hover:bg-red-700
+           focus:ring-2 focus:ring-red-500/20;
+  }
+
+  .btn-ghost {
+    @apply btn-base bg-transparent;
+    color: var(--text-3);
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--fill-3);
+    color: var(--text-1);
+  }
+
+  /* ==================== 输入控件基础样式 ==================== */
+  .input-base {
+    @apply w-full px-4 py-2 text-sm rounded
+           focus:outline-none focus:ring-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--fill-2);
+    border: 1px solid #555555;
+    color: var(--text-1);
+    transition: border-color 150ms ease;
+  }
+
+  .input-base::placeholder {
+    color: var(--text-3);
+  }
+
+  .input-base:hover:not(:disabled):not(:focus) {
+    border-color: var(--line-1);
+  }
+
+  .input-base:focus {
+    border-color: var(--brand-1);
+    @apply ring-blue-500/10;
+  }
+
+  .input-base:disabled {
+    background-color: var(--fill-4);
+  }
+
+  /* ==================== 状态颜色样式 ==================== */
+  .border-error {
+    border-color: var(--error-color) !important;
+  }
+
+  .shadow-error {
+    box-shadow: 0 0 0 0.5px rgba(239, 68, 68, 0.4);
+  }
+
+  .text-error {
+    color: var(--error-color);
+  }
+
+  .bg-error {
+    background-color: var(--error-color);
+  }
+
+  .text-success {
+    color: var(--success-color);
+  }
+
+  .bg-success {
+    background-color: var(--success-color);
+  }
+
+  .text-warning {
+    color: var(--warning-color);
+  }
+
+  .bg-warning {
+    background-color: var(--warning-color);
+  }
+
+  .text-info {
+    color: var(--info-color);
+  }
+
+  .bg-info {
+    background-color: var(--info-color);
+  }
+
+  .textarea-base {
+    @apply input-base resize-none min-h-[80px];
+  }
+
+  /* ==================== 容器样式 ==================== */
+  .card-base {
+    @apply rounded-lg p-5;
+    background-color: var(--fill-2);
+    border: 1px solid var(--line-1);
+  }
+
+  .card-elevated {
+    @apply card-base shadow-md;
+  }
+
+  .panel-base {
+    @apply rounded p-4;
+    background-color: var(--fill-1);
+    border: 1px solid var(--line-1);
+  }
+
+  /* ==================== 下拉/弹出层样式 ==================== */
+  .dropdown-base {
+    @apply absolute rounded shadow-lg z-dropdown max-h-[200px] overflow-y-auto;
+    background-color: var(--fill-2);
+    border: 1px solid var(--line-1);
+  }
+
+  .popover-base {
+    @apply absolute rounded shadow-lg z-popover p-3;
+    background-color: var(--fill-2);
+    border: 1px solid var(--line-1);
+  }
+
+  /* ==================== 加载和状态样式 ==================== */
+  .loading-spinner {
+    @apply w-4 h-4 border rounded-full animate-spin;
+    border-color: var(--line-1);
+    border-top-color: var(--brand-1);
+  }
+
+  .loading-container {
+    @apply flex-center gap-2 p-4;
+    color: var(--text-3);
+  }
+
+  .empty-state {
+    @apply flex-center flex-col p-8 text-center;
+    color: var(--text-3);
+  }
+
+  /* ==================== 标签样式 ==================== */
+  .tag-base {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-xs;
+  }
+
+  .tag-primary {
+    @apply tag-base text-white;
+    background-color: var(--brand-1);
+  }
+
+  .tag-secondary {
+    @apply tag-base;
+    background-color: var(--fill-4);
+    color: var(--text-2);
+  }
+
+  .tag-outline {
+    @apply tag-base bg-transparent border;
+    border-color: var(--line-1);
+    color: var(--text-2);
+  }
+
+  /* ==================== 选择器特定样式 ==================== */
+  .select-container-base {
+    @apply relative flex items-center rounded cursor-pointer;
+    background-color: var(--fill-2);
+    border: 1px solid #555555;
+    transition: border-color 150ms ease;
+  }
+
+  .select-container-base:hover:not(.select-container-disabled):not(
+      .select-container-focused
+    ) {
+    border-color: var(--line-1);
+  }
+
+  .select-container-focused {
+    border-color: var(--brand-1);
+    @apply ring-2 ring-blue-500/10;
+  }
+
+  .select-container-open {
+    border-color: var(--brand-1);
+    @apply ring-2 ring-blue-500/10;
+  }
+
+  .select-container-disabled {
+    @apply opacity-50 cursor-not-allowed pointer-events-none;
+    background-color: var(--fill-4);
+  }
+
+  .select-option-base {
+    @apply flex items-center justify-between px-4 py-2 cursor-pointer transition-all;
+    color: var(--text-1);
+  }
+
+  .select-option-hover:hover:not(.select-option-selected) {
+    background-color: rgba(59, 130, 246, 0.06);
+    color: var(--brand-1);
+  }
+
+  .select-option-focused:not(.select-option-selected) {
+    background-color: rgba(59, 130, 246, 0.08);
+    color: var(--brand-1);
+  }
+
+  .select-option-selected {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: var(--brand-1);
+  }
+
+  .select-option-selected:hover {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: var(--brand-1);
+  }
+
+  .select-option-disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  /* 选择状态下保持hover效果 */
+  .selecting .select-option-hover:hover:not(.select-option-selected) {
+    background-color: rgba(59, 130, 246, 0.06);
+    color: var(--brand-1);
+  }
+
+  .selecting .select-option-focused:not(.select-option-selected) {
+    background-color: rgba(59, 130, 246, 0.08);
+    color: var(--brand-1);
+  }
+
+  /* ==================== 响应式辅助类 ==================== */
+  .mobile-hidden {
+    @apply hidden sm:block;
+  }
+
+  .mobile-only {
+    @apply block sm:hidden;
+  }
+
+  .desktop-hidden {
+    @apply block lg:hidden;
+  }
+
+  .desktop-only {
+    @apply hidden lg:block;
+  }
+
+  /* ==================== 可访问性辅助类 ==================== */
+  .sr-only {
+    @apply absolute w-px h-px p-0 -m-px overflow-hidden
+           whitespace-nowrap border-0;
+  }
+
+  .focus-visible-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2
+           focus-visible:ring-brand-1 focus-visible:ring-offset-2;
+  }
+
+  /* ==================== 滚动条样式 ==================== */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fill-4) var(--fill-2);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: var(--fill-2);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: var(--fill-4);
+    border-radius: 3px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--fill-5);
+  }
+
+  /* ==================== 动画辅助类 ==================== */
+  .fade-in {
+    animation: fadeIn 200ms ease-in-out;
+  }
+
+  .fade-out {
+    animation: fadeOut 200ms ease-in-out;
+  }
+
+  .slide-down {
+    animation: slideDown 200ms ease-out;
+  }
+
+  .slide-up {
+    animation: slideUp 200ms ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

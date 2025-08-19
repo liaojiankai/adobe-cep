@@ -1,0 +1,128 @@
+<script setup lang="ts">
+import {
+  PopoverArrow,
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+} from 'reka-ui';
+
+import { Icon } from '@/components';
+import Checkbox from '@/components/form/checkbox.vue';
+import { useAuthStore } from '@/stores/auth';
+
+type Props = {
+  hasSeed?: boolean;
+};
+
+withDefaults(defineProps<Props>(), {});
+
+const isRandom = ref(true);
+const router = useRouter();
+const authStore = useAuthStore();
+const seed = ref<number>(genNumber());
+
+function genNumber(n = 10) {
+  if (n <= 0) return 0;
+  const min = Math.pow(10, n - 1); // 最小值，如 n=3 => 100
+  const max = Math.pow(10, n) - 1; // 最大值，如 n=3 => 999
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+watch(
+  () => isRandom.value,
+  flag => {
+    if (flag) {
+      const num = genNumber();
+      seed.value = num;
+    }
+  }
+);
+
+const handleSignout = () => {
+  // 执行登出操作
+  authStore.logout();
+  // 重定向到登录页面
+  router.push('/login');
+};
+
+defineExpose({
+  getData: () => ({
+    seed: seed.value,
+  }),
+});
+</script>
+
+<template>
+  <PopoverRoot>
+    <PopoverTrigger class="" aria-label="Update dimensions">
+      <slot></slot>
+    </PopoverTrigger>
+    <PopoverPortal>
+      <PopoverContent
+        side="bottom"
+        prioritize-position
+        :collision-padding="{ top: 10, right: 20 }"
+        class="z-30 rounded-sm p-5 bg-fill-2"
+      >
+        <div class="flex flex-col gap-2.5 text-text-1 text-base">
+          <template v-if="hasSeed">
+            <p class="font-semibold mb-2">常用参数</p>
+            <div class="flex gap-2">
+              <fieldset class="flex gap-2 items-center">
+                <label class="" for="hasSeed"> 种子值 </label>
+                <Checkbox v-model="isRandom" />
+                <span>固定</span>
+              </fieldset>
+              <fieldset class="flex items-center gap-2">
+                <label class="" for="seed"> 种子值 </label>
+                <input
+                  id="seed"
+                  v-model="seed"
+                  :disabled="isRandom"
+                  class="rounded-xs h-6 px-2 py-1 text-black w-[120px]"
+                  defaultValue=""
+                  type="number"
+                  min="0"
+                />
+              </fieldset>
+            </div>
+          </template>
+
+          <div class="mt-1 flex gap-2.5 items-center">
+            <div class="w-10">取消</div>
+            <button class="btn">
+              <Icon name="Forbid" />
+              <span>激活</span>
+            </button>
+            <button class="btn">
+              <Icon name="Forbid" />
+              <span>排队</span>
+            </button>
+            <button class="btn">
+              <Icon name="Forbid" />
+              <span>全部</span>
+            </button>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              class="text-center btn-danger rounded-xs h-7 w-20"
+              @click="handleSignout"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <PopoverArrow class="fill-fill-2 stroke-fill-2" />
+      </PopoverContent>
+    </PopoverPortal>
+  </PopoverRoot>
+</template>
+
+<style lang="scss" scoped>
+.btn {
+  @apply flex items-center gap-0.5 text-text-2 rounded-sm bg-fill-1 px-3 py-1.5 border border-solid border-line-3 hover:text-text-1;
+}
+</style>

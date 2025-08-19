@@ -1,0 +1,29 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+yarn-error.log
+.media
+*.tmp
+*.temp
+
+# IDEs and editors
+.vscode/settings.json.bak
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+Thumbs.db
+
+# Coverage directory used by tools like istanbul
+coverage/
+.nyc_output/
+
+# Build artifacts
+vite.config.ts.timestamp-*
+
+# Adobe specific
+*.zxp
+*.jsxbin

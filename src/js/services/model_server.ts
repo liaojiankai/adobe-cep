@@ -1,0 +1,59 @@
+import { request } from '@/utils/request';
+
+export const createPrediction = (
+  data: Record<string, any>
+): Promise<{ prediction_id: string }> => {
+  return request({
+    url: '/private/prediction/create',
+    method: 'POST',
+    data,
+  });
+};
+
+type PredictionRes = {
+  input: Record<string, any>;
+  logs: string;
+  model_id: string;
+  output: null | string[];
+  predict_time: number;
+  prediction_id: string;
+  status: 'queued' | 'running' | 'cancelled' | 'succeeded' | 'failed';
+};
+export const getPrediction = (predictionId: string): Promise<PredictionRes> => {
+  return request({
+    url: '/private/prediction/query',
+    method: 'GET',
+    params: { predictionId },
+  });
+};
+
+export const upload = (file: any): Promise<{ url: string }> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return request({
+    url: '/private/uploads',
+    method: 'POST',
+    data: formData,
+  });
+};
+
+type ModalParam = {
+  page?: string;
+  page_size?: string;
+  sort_field?: string;
+  sort_order?: string;
+  tags?: string;
+};
+export const queryModels = (
+  params: ModalParam = {}
+): Promise<Record<string, any>> => {
+  return request({
+    url: '/private/models/search-by-tags',
+    method: 'POST',
+    data: {
+      page_size: 9999,
+      page: 1,
+      ...params,
+    },
+  });
+};

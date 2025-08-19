@@ -1,0 +1,38 @@
+@use './reset.css';
+@use './tailwind.css';
+@use './variables.scss';
+@use './mixins.scss';
+@use './typography.scss';
+
+@use './components/card.scss';
+@use './components/button.scss';
+@use './components/input.scss';
+
+// Global outline removal for interactive elements
+*,
+*:focus,
+*:active,
+*:hover {
+  outline: none !important;
+}
+
+// Specific elements that commonly have outline issues
+input,
+textarea,
+select,
+button,
+a,
+[tabindex],
+[contenteditable] {
+  outline: none !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus,
+a:focus,
+[tabindex]:focus,
+[contenteditable]:focus {
+  outline: none !important;
+}

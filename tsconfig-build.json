@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noImplicitAny": false,
+    "paths": {
+      "@/*": ["src/js/*"],
+      "@pages/*": ["src/js/pages/*"],
+      "@components/*": ["src/js/components/*"],
+      "@stores/*": ["src/js/stores/*"],
+      "@router/*": ["src/js/router/*"],
+      "@lib/*": ["src/lib/*"],
+      "@utils/*": ["src/lib/utils/*"],
+      "@cep/*": ["src/lib/cep/*"],
+      "@assets/*": ["src/js/assets/*"],
+      "@shared/*": ["src/shared/*"],
+      "@jsx/*": ["src/jsx/*"],
+      "@esTypes/*": ["./src/lib/cep/es-types"]
+    }
+  }
+}

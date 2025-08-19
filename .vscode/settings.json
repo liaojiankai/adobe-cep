@@ -1,0 +1,95 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "vue"
+  ],
+  "typescript.preferences.quoteStyle": "single",
+  "javascript.preferences.quoteStyle": "single",
+  "emmet.includeLanguages": {
+    "vue": "html"
+  },
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "files.associations": {
+    "*.vue": "vue"
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/coverage": true,
+    "**/.nyc_output": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/coverage/**": true
+  },
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "path-intellisense.mappings": {
+    "@": "${workspaceRoot}/src/js",
+    "@pages": "${workspaceRoot}/src/js/pages",
+    "@components": "${workspaceRoot}/src/js/components",
+    "@stores": "${workspaceRoot}/src/js/stores",
+    "@router": "${workspaceRoot}/src/js/router",
+    "@lib": "${workspaceRoot}/src/lib",
+    "@utils": "${workspaceRoot}/src/lib/utils",
+    "@cep": "${workspaceRoot}/src/lib/cep",
+    "@assets": "${workspaceRoot}/src/js/assets",
+    "@shared": "${workspaceRoot}/src/shared",
+    "@jsx": "${workspaceRoot}/src/jsx"
+  },
+  "cSpell.words": [
+    "antaai",
+    "artboard",
+    "artboards",
+    "contenteditable",
+    "csinterface",
+    "CSXS",
+    "delsymlink",
+    "LOCALAPPDATA",
+    "Persistedstate",
+    "PHXS",
+    "pinia",
+    "PLACEATBEGINNING",
+    "PLACEATEND",
+    "PLACEBEFORE",
+    "PLACEMIDDLE",
+    "PLACENEXTTO",
+    "reka",
+    "tabindex",
+    "unplugin",
+    "VITE",
+    "winhttp"
+  ]
+}
