@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { ArtboardInfo, LayerInfo } from '../../shared/universals';
 import {
   helloArrayStr,
   helloError,
@@ -6,21 +8,29 @@ import {
   helloStr,
   helloVoid,
 } from '../utils/samples';
+
 export { helloArrayStr, helloError, helloNum, helloObj, helloStr, helloVoid };
 
 export const helloWorld2 = () => {
   alert('Hello from Photoshop');
 };
 
-export function placeImage(filePath: string) {
-  if (app.documents.length === 0) {
-    return;
-  }
+export function placeImage(filePath: string) {}
 
-  const doc = app.activeDocument;
-  const imageFile = new File(filePath);
+export function openFolder(folderPath: string) {}
 
-  if (!imageFile.exists) {
-    return;
+export function getArtboards(): ArtboardInfo[] {
+  if (!app.activeDocument) {
+    return [];
   }
+  return [];
 }
+
+export const getLayersTree = (): LayerInfo[] => {
+  if (!app.activeDocument || !app.activeDocument.layers) {
+    return [];
+  }
+  return [];
+};
+
+export const getLayerToPNG = (layerIndex: number, fileName: string) => {};

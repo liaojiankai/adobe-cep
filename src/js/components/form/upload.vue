@@ -1,149 +1,3 @@
-<!--
-使用示例：
-<script setup>
-import { ref } from 'vue'
-import Upload from '@/components/form/upload.vue'
-
-// 文件列表数据结构：
-// UploadFile {
-//   url?: string;        // 文件URL
-//   name: string;        // 文件名
-//   status: 'error' | 'done' | 'uploading' | 'removed';  // 状态
-//   percentage?: number; // 上传进度
-//   size?: number;       // 文件大小
-//   uid: number;         // 唯一标识
-//   raw?: File;          // 原始文件对象
-//   response?: any;  // 服务器响应
-// }
-
-const files = ref([])
-
-const handleUpload = (uploadedFiles) => {
-  console.log('开始上传文件:', uploadedFiles)
-}
-
-const handleUploadSuccess = (file) => {
-  console.log('上传成功:', file)
-}
-
-const handleUploadError = (file, error) => {
-  console.error('上传失败:', file, error)
-}
-
-const handleRemove = (file) => {
-  console.log('删除文件:', file)
-}
-
-// 自定义上传函数示例
-const customHttpRequest = (options) => {
-  const xhr = new XMLHttpRequest()
-  const formData = new FormData()
-
-  formData.append('file', options.file)
-
-  // 监听上传进度
-  xhr.upload.addEventListener('progress', (event) => {
-    if (options.onProgress) {
-      options.onProgress(event)
-    }
-  })
-
-  // 监听请求完成
-  xhr.addEventListener('load', () => {
-    if (xhr.status === 200) {
-      try {
-        const response = JSON.parse(xhr.responseText)
-        if (options.onSuccess) {
-          options.onSuccess(response)
-        }
-      } catch (error) {
-        if (options.onError) {
-          options.onError(new Error('响应解析失败'))
-        }
-      }
-    } else {
-      if (options.onError) {
-        options.onError(new Error(`上传失败: ${xhr.statusText}`))
-      }
-    }
-  })
-
-  // 监听错误
-  xhr.addEventListener('error', () => {
-    if (options.onError) {
-      options.onError(new Error('网络错误'))
-    }
-  })
-
-  // 发送请求
-  xhr.open('POST', options.action)
-
-  // 设置请求头
-  if (options.headers) {
-    Object.keys(options.headers).forEach(key => {
-      xhr.setRequestHeader(key, options.headers[key])
-    })
-  }
-
-  // 设置凭证
-  if (options.withCredentials) {
-    xhr.withCredentials = true
-  }
-
-  xhr.send(formData)
-
-  return xhr
-}
-</script>
-
-
-<template>
-  // 使用默认上传方式
-  <Upload
-    v-model:file-list="files"
-    :multiple="true"
-    :max-files="5"
-    :max-size="10"
-    accept="image/*"
-    upload-url="/api/upload"
-    :headers="{ 'Authorization': 'Bearer token' }"
-    :data="{ userId: 123 }"
-    :with-credentials="true"
-    drag-upload
-    show-file-list
-    @upload="handleUpload"
-    @upload-success="handleUploadSuccess"
-    @upload-error="handleUploadError"
-    @remove="handleRemove"
-  >
-    <div class="upload-area">
-      点击或拖拽文件到此处上传
-    </div>
-  </Upload>
-
-  // 使用自定义上传函数
-  <Upload
-    v-model:file-list="files"
-    :multiple="true"
-    :max-files="5"
-    :max-size="10"
-    accept="image/*"
-    upload-url="/api/custom-upload"
-    :http-request="customHttpRequest"
-    drag-upload
-    show-file-list
-    @upload="handleUpload"
-    @upload-success="handleUploadSuccess"
-    @upload-error="handleUploadError"
-    @remove="handleRemove"
-  >
-    <div class="upload-area">
-      自定义上传逻辑
-    </div>
-  </Upload>
-</template>
--->
-
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
@@ -359,12 +213,12 @@ const defaultHttpRequest = async (
     });
 
     // 监听网络错误
-    xhr.addEventListener('error', () => {
-      const networkError = new Error('网络错误');
+    xhr.addEventListener('error', (error: any) => {
+      // const networkError = new Error('网络错误');
       if (options.onError) {
-        options.onError(networkError);
+        options.onError(error);
       }
-      reject(networkError);
+      reject(error);
     });
 
     // 监听请求中止
@@ -607,18 +461,12 @@ const previewFile = (file: UploadFile) => {
       >
         <!-- 默认内容 -->
         <div
-          class="flex items-center justify-center px-2 gap-2 h-[33px] w-[90px] rounded-sm text-center ml-5 cursor-pointer text-sm"
+          class="flex items-center justify-center px-2 gap-2 h-[33px] w-[92px] rounded-sm text-center ml-5 cursor-pointer text-sm"
           style="line-height: 33px; border: 1.2px solid var(--line-2)"
         >
-          <Icon
-            name="Upload"
-            style="flex: 0 0 16px; width: 16px; height: 16px"
-          />
+          <Icon name="Upload" class="!size-4" style="flex: 0 0 16px" />
           <span>上传</span>
-          <Icon
-            name="Right"
-            style="flex: 0 0 16px; width: 16px; height: 16px"
-          />
+          <Icon name="Right" class="!size-4" style="flex: 0 0 16px" />
         </div>
       </slot>
     </div>

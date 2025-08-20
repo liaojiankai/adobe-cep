@@ -9,7 +9,7 @@ import {
   ComboboxTrigger,
   ComboboxViewport,
 } from 'reka-ui';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 // type AcceptableValue = string | number | bigint | Record<string, any> | null;
 
@@ -20,15 +20,24 @@ type Options = {
 };
 
 type Props = {
-  options: Options[];
+  options: Options[] | (() => Promise<Options[]>);
   placeholder?: string;
 };
+
+interface Emits {
+  (e: 'onChange', value: string | number): any;
+}
+const emit = defineEmits<Emits>();
 
 const value = defineModel('modelValue', {
   //  modelValue?: string | null;
   //  type:
   type: String,
   default: null,
+});
+
+watch(value, val => {
+  emit('onChange', val);
 });
 const search = ref('');
 
@@ -37,14 +46,42 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const open = ref(false);
+const loading = ref(false);
+const resolvedOptions = ref<Options[]>([]);
+
+// 解析 options（支持同步数组或异步函数）
+const loadOptions = async () => {
+  if (typeof props.options === 'function') {
+    loading.value = true;
+    try {
+      resolvedOptions.value = await props.options();
+    } catch (error) {
+      console.error('Failed to load options:', error);
+      resolvedOptions.value = [];
+    } finally {
+      loading.value = false;
+    }
+  } else {
+    resolvedOptions.value = props.options;
+  }
+};
+
+// 当 options 改变时重新加载
+watch(() => props.options, loadOptions, { immediate: true });
 
 const onOpenChange = (isOpen: boolean) => {
   open.value = isOpen;
+  // 当打开下拉框时，如果是函数类型的 options，重新加载
+  if (isOpen && typeof props.options === 'function') {
+    loadOptions();
+  }
 };
 
-const displayValue = (value: any) => {
-  const selectedOption = props.options?.find(option => option.value === value);
-  return selectedOption ? selectedOption.label : '';
+const displayValue = (val: any) => {
+  const selectedOption = resolvedOptions.value?.find(
+    option => option.value === val
+  );
+  return selectedOption ? selectedOption.label : value.value;
 };
 </script>
 
@@ -79,12 +116,24 @@ const displayValue = (value: any) => {
       class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-2 w-full py-2"
     >
       <ComboboxViewport class="p-[5px] max-h-[200px] w-full">
+        <!-- 加载状态 -->
+        <div
+          v-if="loading"
+          class="text-mauve8 text-xs font-medium text-center py-2"
+        >
+          加载中...
+        </div>
+
+        <!-- 空状态 -->
         <ComboboxEmpty
+          v-else
           class="text-mauve8 text-xs font-medium text-center py-2"
         />
 
-        <template v-for="item in options" :key="item.value">
+        <!-- 选项列表 -->
+        <template v-for="item in resolvedOptions" :key="item.value">
           <ComboboxItem
+            v-if="!loading"
             :value="item.value"
             :class="{ 'select-option-selected': item.value == value }"
             class="text-xs rounded-[3px] flex items-center px-2 h-[25px] relative hover:bg-line-3 hover:text-brand-1"

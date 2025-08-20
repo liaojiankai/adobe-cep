@@ -4,19 +4,17 @@ import dayjs from 'dayjs';
 
 import { Icon, Image } from '@/components';
 import { Empty } from '@/components/business';
-import { Select, Slider, Switch, Upload } from '@/components/form';
-import { UploadFile } from '@/components/form/upload.vue';
+import { Select, Slider, Upload } from '@/components/form';
 import Skeleton from '@/components/skeleton.vue';
-import { BASE_API_URL } from '@/constants';
 import { queryModels } from '@/services/model_server';
 import { useTaskStore } from '@/stores';
 import { generateRequestId } from '@/utils';
-import { getToken } from '@/utils/auth';
-import { combineURLs } from '@/utils/util';
 
+import ChooseImage from './components/ChooseImage.vue';
 import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
 import Popover from './components/Popover.vue';
+import ParamField from './form/ParamField.vue';
 
 type Options = {
   value: any;
@@ -90,7 +88,6 @@ watch(
 );
 
 onMounted(() => {
-  // Fetch models when the component is mounted
   queryModels().then(res => {
     models.value =
       res.items
@@ -108,16 +105,6 @@ onMounted(() => {
 
 const handleUpload = (files: File[]) => {
   console.log('开始上传文件:', files);
-};
-
-const handleUploadSuccess = (file: UploadFile, fieldName: string) => {
-  // Object.assign(form, { [fieldName]: file.response?.data?.url });
-  form.value[fieldName] = file.response?.data?.url || file.url;
-};
-
-const handleUploadError = (file: any, error: Error) => {
-  console.error('文件上传失败:', file, error);
-  alert(`文件 ${file.name} 上传失败: ${error.message}`);
 };
 
 const check = async (data: Record<string, any>) => {
@@ -173,6 +160,7 @@ const onSubmit = async () => {
   }
 
   const err = await check(data);
+
   if (err) {
     errors.value = err;
     return;
@@ -207,7 +195,7 @@ const onSubmit = async () => {
 
 <template>
   <div class="p-5 max-w-3xl mx-auto">
-    <FormItem label="模1型1" icon="Question">
+    <FormItem label="模型" icon="Question">
       <Select
         v-model="form.model_id"
         :options="models"
@@ -218,39 +206,12 @@ const onSubmit = async () => {
     <div :key="form.model_id || Date.now()" style="min-height: 200px">
       <!-- files -->
       <template v-for="field in curFields?.files" :key="field.name">
-        <FormItem
+        <ChooseImage
+          v-model="form[field.name]"
           :label="field.rename"
-          icon="Question"
           :tooltip="field.description.zh"
           :error="errors[field.name]"
-        >
-          <!-- form[field.name] -->
-          <Select
-            v-model="form[field.name]"
-            :options="[]"
-            class="flex-1"
-            size="medium"
-            :disabled="false"
-            placeholder="请选择生成图层..."
-          />
-          <Upload
-            style="flex: 0 0 90px"
-            :action="combineURLs(BASE_API_URL, '/private/uploads')"
-            :headers="{ token: getToken() }"
-            @upload-success="file => handleUploadSuccess(file, field.name)"
-            @upload-error="handleUploadError"
-          >
-          </Upload>
-        </FormItem>
-        <div class="h-[126px] bg-fill-1 flex-center mb-2">
-          <Image
-            v-if="form[field.name]"
-            :key="form[field.name]"
-            :src="form[field.name]"
-            fit="scale-down"
-            class="!h-[100px]"
-          />
-        </div>
+        />
       </template>
       <!-- files -->
 
@@ -269,43 +230,13 @@ const onSubmit = async () => {
 
       <!-- params -->
       <template v-for="field in curFields?.params || []" :key="field.name">
-        <FormItem
+        <ParamField
+          v-model="form[field.name]"
+          :field="field"
           :label="field.rename"
-          icon="Question"
           :tooltip="field.description.zh"
           :error="errors[field.name]"
-        >
-          <template v-if="['int', 'float'].includes(field.type)">
-            <Slider
-              v-model="form[field.name]"
-              :min="field.min_value || 0"
-              :max="field.max_value || 10"
-              show-max
-              :step="field.max_value === 1 ? 0.01 : 1"
-            />
-          </template>
-
-          <template
-            v-else-if="field.type === 'string' && Array.isArray(field.choices)"
-          >
-            <Select
-              v-model="form[field.name]"
-              size="medium"
-              :disabled="false"
-              :options="
-                field.choices.map((item: string) => ({
-                  label: item,
-                  value: item,
-                }))
-              "
-              placeholder="请选择..."
-            />
-          </template>
-
-          <template v-else-if="field.type === 'bool'">
-            <Switch v-model="form[field.name]" />
-          </template>
-        </FormItem>
+        />
       </template>
       <!-- params -->
 
@@ -351,15 +282,9 @@ const onSubmit = async () => {
                 class="flex items-center justify-center px-2 gap-2 h-[33px] w-[90px] rounded-sm text-center ml-5 cursor-pointer text-sm"
                 style="line-height: 33px; border: 1.2px solid var(--line-2)"
               >
-                <Icon
-                  name="Upload"
-                  style="flex: 0 0 16px; width: 16px; height: 16px"
-                />
-                <span>上传</span>
-                <Icon
-                  name="Right"
-                  style="flex: 0 0 16px; width: 16px; height: 16px"
-                />
+                <Icon name="Upload" class="!size-4" style="flex: 0 0 16px" />
+                <span>上传1</span>
+                <Icon name="Right" class="!size-4" style="flex: 0 0 16px" />
               </div>
             </Upload>
           </FormItem>
