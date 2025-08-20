@@ -111,7 +111,8 @@ const handleUpload = (files: File[]) => {
 };
 
 const handleUploadSuccess = (file: UploadFile, fieldName: string) => {
-  Object.assign(form, { [fieldName]: file.response?.data?.url });
+  // Object.assign(form, { [fieldName]: file.response?.data?.url });
+  form.value[fieldName] = file.response?.data?.url || file.url;
 };
 
 const handleUploadError = (file: any, error: Error) => {
@@ -247,7 +248,7 @@ const onSubmit = async () => {
             :key="form[field.name]"
             :src="form[field.name]"
             fit="scale-down"
-            class="h-[100px]"
+            class="!h-[100px]"
           />
         </div>
       </template>

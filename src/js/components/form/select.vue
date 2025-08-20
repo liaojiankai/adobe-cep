@@ -32,7 +32,7 @@ const value = defineModel('modelValue', {
 });
 const search = ref('');
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   placeholder: '请选择...',
 });
 
@@ -40,6 +40,11 @@ const open = ref(false);
 
 const onOpenChange = (isOpen: boolean) => {
   open.value = isOpen;
+};
+
+const displayValue = (value: any) => {
+  const selectedOption = props.options?.find(option => option.value === value);
+  return selectedOption ? selectedOption.label : '';
 };
 </script>
 
@@ -58,6 +63,7 @@ const onOpenChange = (isOpen: boolean) => {
           v-model="search"
           class="!bg-transparent outline-none selection:bg-grass5 placeholder-stone-400 h-8 w-full"
           :placeholder="placeholder"
+          :display-value="displayValue"
         />
         <div :class="{ 'rotate-180': open }">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
