@@ -78,10 +78,11 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     // 全部清除
-    // localStorage.clear()
+    localStorage.clear();
 
     // 重置相关状态
     lastLoginAttempt.value = null;
+    window.location.reload();
   };
 
   const initializeAuth = () => {

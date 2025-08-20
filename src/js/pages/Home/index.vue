@@ -8,8 +8,9 @@ import { Select, Slider, Switch, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import Skeleton from '@/components/skeleton.vue';
 import { BASE_API_URL } from '@/constants';
-import { createPrediction, queryModels } from '@/services/model_server';
+import { queryModels } from '@/services/model_server';
 import { useTaskStore } from '@/stores';
+import { generateRequestId } from '@/utils';
 import { getToken } from '@/utils/auth';
 import { combineURLs } from '@/utils/util';
 
@@ -25,6 +26,13 @@ type Options = {
 
 const taskStore = useTaskStore();
 const { queues } = storeToRefs(taskStore);
+
+const total = computed(() => {
+  return queues.value.filter(item => item.state !== 'succeeded').length;
+});
+const activeIndex = computed(() => {
+  return queues.value.filter(item => item.state === 'running').length;
+});
 
 const isLoading = ref(false);
 const models = ref<Options[]>([]);
@@ -164,7 +172,6 @@ const onSubmit = async () => {
   }
 
   const err = await check(data);
-  console.log(err);
   if (err) {
     errors.value = err;
     return;
@@ -174,16 +181,18 @@ const onSubmit = async () => {
   const current = models.value.filter(item => item.value === model_id);
   const label = current[0].label;
   const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
-  const res = await createPrediction({ input: data });
+  // const res = await createPrediction({ input: data });
 
   taskStore.push({
-    id: res.prediction_id,
+    // id: res.prediction_id,
     label,
     createdAt,
     state: 'queued',
     prompt: data.prompt || '',
     seed: data.seed ?? (params?.seed || 0),
     result: [],
+    reqData: data,
+    uid: generateRequestId(),
   });
 
   // const res = await createPrediction({ input: data });
@@ -444,9 +453,9 @@ const onSubmit = async () => {
       <div class="flex items-center gap-2">
         <div class="size-3 rounded-full bg-brand-3"></div>
         <div class="flex gap-1">
-          <span>0</span>
+          <span>{{ activeIndex || 0 }}</span>
           <span>/</span>
-          <span>{{ 0 + queues.length }}</span>
+          <span>{{ 0 + total }}</span>
         </div>
       </div>
     </div>
@@ -462,10 +471,11 @@ const onSubmit = async () => {
     </div>
 
     <template v-else>
-      <div
+      <div v-for="item in queues" :key="item.id">
+        <!-- <div
         v-for="item in queues.filter(item => item.state !== 'queued')"
         :key="item.id"
-      >
+        > -->
         <div class="py-2">
           {{ item.createdAt }} - {{ item.label }} - {{ item.state }}
         </div>
@@ -473,28 +483,6 @@ const onSubmit = async () => {
         <div class="flex flex-row items-center gap-2 overflow-x-auto">
           <template v-for="(pic, idx) in item.result" :key="idx">
             <XImage :src="pic" :item="item" />
-            <!-- <div class="relative group">
-              <Image :src="pic" fit="fill" class="!w-[140px]" />
-              <div class="hidden group-hover:block">
-                <div
-                  class="absolute bottom-1.5 right-1.5 w-full flex justify-end gap-1.5"
-                >
-                  <div
-                    class="flex-center gap-1 bg-fill-4 w-16 px-2 py-1 rounded-xs cursor-pointer"
-                    @click="handleUseImageInApp(pic)"
-                  >
-                    <Icon name="Gou" /> <span>应用</span>
-                  </div>
-                  <HoverCard v-model:open="">
-                    <div
-                      class="flex-center gap-1 bg-fill-4 py-1 w-6 rounded-xs cursor-pointer"
-                    >
-                      <Icon name="More" />
-                    </div>
-                  </HoverCard>
-                </div>
-              </div>
-            </div> -->
           </template>
         </div>
       </div>

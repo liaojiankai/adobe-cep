@@ -9,6 +9,7 @@ import {
 
 import { Icon } from '@/components';
 import Checkbox from '@/components/form/checkbox.vue';
+import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 
 withDefaults(defineProps<Props>(), {});
 
+const taskStore = useTaskStore();
 const isRandom = ref(true);
 const router = useRouter();
 const authStore = useAuthStore();
@@ -44,6 +46,16 @@ const handleSignout = () => {
   authStore.logout();
   // 重定向到登录页面
   router.push('/login');
+};
+
+const handleRemoveActiveTask = () => {
+  taskStore.removeActiveTask();
+};
+const handleRemoveQueuedTask = () => {
+  taskStore.removeQueuedTask();
+};
+const handleRemovePaddingTask = () => {
+  taskStore.removePaddingTask();
 };
 
 defineExpose({
@@ -91,15 +103,15 @@ defineExpose({
 
           <div class="mt-1 flex gap-2.5 items-center">
             <div class="w-10">取消</div>
-            <button class="btn">
+            <button class="btn" @click="handleRemoveActiveTask">
               <Icon name="Forbid" />
               <span>激活</span>
             </button>
-            <button class="btn">
+            <button class="btn" @click="handleRemoveQueuedTask">
               <Icon name="Forbid" />
               <span>排队</span>
             </button>
-            <button class="btn">
+            <button class="btn" @click="handleRemovePaddingTask">
               <Icon name="Forbid" />
               <span>全部</span>
             </button>

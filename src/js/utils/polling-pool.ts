@@ -34,14 +34,6 @@ export class PollingTaskPool {
       }
     }
   }
-  // 移除任务
-  pop() {
-    console.log(this.pools.length);
-    this.pools.pop();
-    if (this.pools.length === 0) {
-      this.stop();
-    }
-  }
 
   /**
    * 移除指定任务ID
@@ -171,6 +163,16 @@ export class PollingTaskPool {
     this.pools = [];
     // 清空任务后自动停止轮询
     this.stop();
+  }
+
+  shift() {
+    this.pools.shift();
+    if (this.pools.length === 0) {
+      this.stop();
+    }
+  }
+  splice() {
+    this.pools.splice(1);
   }
 
   /**
