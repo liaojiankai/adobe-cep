@@ -1,6 +1,5 @@
-import type { EventTS } from "../../shared/universals";
-import { ns } from "../../shared/shared";
-
+import { ns } from '../../shared/shared';
+import type { EventTS } from '../../shared/universals';
 /**
  * @function dispatchTS Displatches an event to the CEP panel with Type-Safety
  * See listenTS() in the CEP panel for more info
@@ -11,8 +10,9 @@ export const dispatchTS = <Key extends string & keyof EventTS>(
   event: Key,
   data: EventTS[Key]
 ) => {
-  if (new ExternalObject("lib:PlugPlugExternalObject")) {
-    var eventObj = new CSXSEvent();
+  // eslint-disable-next-line no-constant-condition
+  if (new ExternalObject('lib:PlugPlugExternalObject')) {
+    const eventObj = new CSXSEvent();
     eventObj.type = `${ns}.${event}`;
     eventObj.data = JSON.stringify(data);
     eventObj.dispatch();
@@ -32,7 +32,7 @@ export const map = <T>(
   arr: T[],
   callback: (item: T, i: number) => any
 ): T[] => {
-  let res = [];
+  const res = [];
   for (let i = 0; i < arr.length; i++) {
     res.push(callback(arr[i], i));
   }
@@ -43,7 +43,7 @@ export const filter = <T>(
   arr: T[],
   func: (item: T, i: number) => boolean
 ): T[] => {
-  let res = [];
+  const res = [];
   for (let i = 0; i < arr.length; i++) {
     if (func(arr[i], i)) {
       res.push(arr[i]);
@@ -74,7 +74,7 @@ export const indexOf = <T>(arr: T[], value: string | number) => {
 
 // Joins paths
 export const join = (...args: string[]) => {
-  const sep = $.os === "Windows" ? "\\" : "/";
+  const sep = $.os === 'Windows' ? '\\' : '/';
   const len = args.length;
   let res = args[0];
   for (let i = 1; i < len; i++) {

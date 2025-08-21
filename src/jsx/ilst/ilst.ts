@@ -1,18 +1,4 @@
-import {
-  helloArrayStr,
-  helloError,
-  helloNum,
-  helloObj,
-  helloStr,
-  helloVoid,
-} from '../utils/samples';
-export { helloArrayStr, helloError, helloNum, helloObj, helloStr, helloVoid };
-
 import { ArtboardInfo, LayerInfo } from '../../shared/universals';
-
-export const helloWorld = (filePath: string) => {
-  alert(filePath + '11');
-};
 
 /**
  * 将图片放置到当前文档

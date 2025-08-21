@@ -40,6 +40,8 @@ export default [
         FormData: 'readonly',
         BodyInit: 'readonly',
         Buffer: 'readonly',
+        ExternalObject: 'readonly',
+        system: 'readonly',
       },
     },
     plugins: {

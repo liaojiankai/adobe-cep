@@ -6,6 +6,7 @@ import { DOWN_FOLDER } from '@/constants';
 import { downloadImage } from '@/services/file';
 import { copyToClipboard } from '@/utils';
 
+// import { copyToClipboard } from '@/services/node';
 import HoverCard from './HoverCard.vue';
 import Toast from './Toast.vue';
 
@@ -37,9 +38,13 @@ const onCopyPrompt = () => {
   toastRef.value?.open('提示词已复制');
 };
 const onCopySeed = () => {
-  copyToClipboard(props.item.seed.toString());
-  open.value = false;
-  toastRef.value?.open('种子已复制');
+  try {
+    copyToClipboard(props.item.seed.toString());
+    open.value = false;
+    toastRef.value?.open('种子已复制');
+  } catch (error) {
+    alert(JSON.stringify(error));
+  }
 };
 const onSaveImage = async () => {
   await downloadImage(props.src);
