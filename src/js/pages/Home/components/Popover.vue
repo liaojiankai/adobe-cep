@@ -11,6 +11,7 @@ import { Icon } from '@/components';
 import Checkbox from '@/components/form/checkbox.vue';
 import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
+import { generateSeed } from '@/utils';
 
 type Props = {
   hasSeed?: boolean;
@@ -24,19 +25,16 @@ const router = useRouter();
 const authStore = useAuthStore();
 const seed = ref<number>(genNumber());
 
-function genNumber(n = 10) {
-  if (n <= 0) return 0;
-  const min = Math.pow(10, n - 1); // 最小值，如 n=3 => 100
-  const max = Math.pow(10, n) - 1; // 最大值，如 n=3 => 999
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+function genNumber() {
+  return generateSeed();
 }
 
 watch(
   () => isRandom.value,
   flag => {
     if (flag) {
-      const num = genNumber();
-      seed.value = num;
+      // const num = genNumber();
+      // seed.value = num;
     }
   }
 );
@@ -97,6 +95,13 @@ defineExpose({
                   type="number"
                   min="0"
                 />
+                <div>
+                  <Icon
+                    name="Random"
+                    class="cursor-pointer"
+                    @click="seed = genNumber()"
+                  />
+                </div>
               </fieldset>
             </div>
           </template>

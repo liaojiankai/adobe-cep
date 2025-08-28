@@ -291,6 +291,10 @@
     background-color: rgba(59, 130, 246, 0.1);
     color: var(--brand-1);
   }
+  .select-option:hover {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: var(--brand-1);
+  }
 
   .select-option-selected:hover {
     background-color: rgba(59, 130, 246, 0.15);

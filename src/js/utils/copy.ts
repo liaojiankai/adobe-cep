@@ -23,14 +23,9 @@
 // })();
 
 export function copyToClipboard(text: string) {
-  navigator.clipboard
-    .writeText(text)
-    .then(() => {
-      alert('复制成功');
-    })
-    .catch(err => {
-      alert('复制失败' + err.message);
-    });
+  navigator.clipboard.writeText(text).catch(err => {
+    alert('复制失败' + err.message);
+  });
 }
 export function copyImageToClipboard(imageUrl: string): Promise<void> {
   return new Promise((resolve, reject) => {

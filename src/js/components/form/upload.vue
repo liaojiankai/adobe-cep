@@ -65,7 +65,6 @@ const props = withDefaults(defineProps<Props>(), {
   maxSize: 10,
   maxFiles: 5,
   disabled: false,
-  label: '',
   showFileList: false,
   dragUpload: false,
   action: '/api/upload',
@@ -457,7 +456,6 @@ const previewFile = (file: UploadFile) => {
         :max-files="maxFiles"
         :accept="accept"
         :max-size="maxSize"
-        :label="label"
       >
         <!-- 默认内容 -->
         <div

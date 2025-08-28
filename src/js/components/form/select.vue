@@ -25,7 +25,7 @@ type Props = {
 };
 
 interface Emits {
-  (e: 'onChange', value: string | number): any;
+  (e: 'change', value: string | number): any;
 }
 const emit = defineEmits<Emits>();
 
@@ -37,7 +37,7 @@ const value = defineModel('modelValue', {
 });
 
 watch(value, val => {
-  emit('onChange', val);
+  emit('change', val);
 });
 const search = ref('');
 
@@ -92,7 +92,7 @@ const displayValue = (val: any) => {
     @update:open="onOpenChange"
   >
     <ComboboxAnchor
-      class="shadow rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-2 flex items-center"
+      class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-2 flex items-center"
       :class="[open ? 'border-brand-1' : 'border-transparent']"
     >
       <ComboboxTrigger class="flex w-full items-center">
@@ -117,18 +117,12 @@ const displayValue = (val: any) => {
     >
       <ComboboxViewport class="p-[5px] max-h-[200px] w-full">
         <!-- 加载状态 -->
-        <div
-          v-if="loading"
-          class="text-mauve8 text-xs font-medium text-center py-2"
-        >
+        <div v-if="loading" class="text-xs font-medium text-center py-2">
           加载中...
         </div>
 
         <!-- 空状态 -->
-        <ComboboxEmpty
-          v-else
-          class="text-mauve8 text-xs font-medium text-center py-2"
-        />
+        <ComboboxEmpty v-else class="text-xs font-medium text-center py-2" />
 
         <!-- 选项列表 -->
         <template v-for="item in resolvedOptions" :key="item.value">
@@ -136,7 +130,7 @@ const displayValue = (val: any) => {
             v-if="!loading"
             :value="item.value"
             :class="{ 'select-option-selected': item.value == value }"
-            class="text-xs rounded-[3px] flex items-center px-2 h-[25px] relative hover:bg-line-3 hover:text-brand-1"
+            class="select-option relative rounded-xs flex items-center px-2 h-[25px] text-xs"
           >
             <span> {{ item.label }} </span>
           </ComboboxItem>

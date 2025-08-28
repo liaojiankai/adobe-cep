@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui';
 
+import { queryRoles } from '@/services/model_server';
+
 const radioStateSingle = ref('default');
 
 const roles = ref([
@@ -9,6 +11,12 @@ const roles = ref([
   '配设计师配设计师',
   '商品运营设计师商品运营设计师',
 ]);
+
+onMounted(async () => {
+  alert('role.vue onMounted');
+  const res = await queryRoles();
+  console.log(res);
+});
 </script>
 
 <template>

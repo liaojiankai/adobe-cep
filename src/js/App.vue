@@ -26,7 +26,7 @@ handleUnauthorized(() => {
 });
 
 onMounted(() => {
-  authStore.initializeAuth();
+  // authStore.initializeAuth();
 
   // Subscribe to background color changes
   if (window.cep) {

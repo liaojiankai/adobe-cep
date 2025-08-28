@@ -2,19 +2,18 @@
 import { Image } from '@/components';
 import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
+import { vLoading } from '@/components/loading';
 import { BASE_API_URL } from '@/constants';
 import { getArtboardToPNG, getLayers } from '@/ipc';
 import { getFile } from '@/services/file';
 import { upload } from '@/services/model_server';
-import { getToken } from '@/utils/auth';
-import { combineURLs } from '@/utils/util';
+import { combineURLs, getToken, to } from '@/utils';
 
 import FormItem from './FormItem.vue';
-
 type Props = {
   label: string;
   tooltip?: string;
-  errors?: string;
+  error?: string;
 };
 
 withDefaults(defineProps<Props>(), {});
@@ -25,6 +24,8 @@ const fileUrl = defineModel('modelValue', {
   type: String,
   default: null,
 });
+
+const loading = ref(false);
 
 const handleUploadSuccess = (file: UploadFile) => {
   // Object.assign(form, { [fieldName]: file.response?.data?.url });
@@ -62,29 +63,38 @@ const layerToUrl = async (index: number, fileName: string) => {
 };
 
 const handleChange = async (value: string | number) => {
+  loading.value = true;
   const index = Number(value);
   temp.value = index;
-  const url = await layerToUrl(index, 'exported_layer.png');
+  const [err, url] = await to(layerToUrl(index, 'exported_layer.png'));
+  loading.value = false;
+  if (err) {
+    console.error('导出图层失败:', err);
+    alert('导出图层失败');
+    return;
+  }
   fileUrl.value = url!;
 };
 
-const onUploadRequest = (options: any) => {
+const onUploadRequest = async (options: any) => {
+  loading.value = true;
   const file = options.file;
-  return upload(file);
+  const [, res] = await to(upload(file));
+  loading.value = false;
+  return res;
 };
 </script>
 
 <template>
-  {{ errorMes }}
-  <FormItem :label="label" icon="Question" :tooltip="tooltip" :error="errors">
+  <FormItem :label="label" icon="Question" :tooltip="tooltip" :error="error">
     <!-- form[field.name] -->
     <Select
       :options="layers"
       class="flex-1"
       size="medium"
       :disabled="false"
-      placeholder="请选择生成图层..."
-      @on-change="handleChange"
+      placeholder="请选择图层..."
+      @change="handleChange"
     />
     <Upload
       style="flex: 0 0 90px"
@@ -96,10 +106,11 @@ const onUploadRequest = (options: any) => {
     >
     </Upload>
   </FormItem>
-  <div class="h-[126px] bg-fill-1 flex-center mb-2">
+  <div v-loading="loading" class="h-[126px] bg-fill-1 flex-center mb-2">
     <Image
       v-if="fileUrl"
       :key="fileUrl"
+      style="border: 0.5px solid #111"
       :src="fileUrl"
       fit="scale-down"
       class="!h-[100px]"

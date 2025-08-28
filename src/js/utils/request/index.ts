@@ -38,7 +38,7 @@ const refreshToken = async () => {
   const { username, password } = account;
 
   const refresh = async () => {
-    await authStore.login(username, password);
+    await authStore.login({ username, password });
   };
 
   return refresh;

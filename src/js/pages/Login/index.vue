@@ -5,18 +5,10 @@ import { useRouter } from 'vue-router';
 
 import { Select } from '@/components/form';
 import { PASSWORD, USERNAME } from '@/constants';
+import { queryRoles } from '@/services/model_server';
 
 const router = useRouter();
 const authStore = useAuthStore();
-
-const role = ref('鞋设计师');
-const roles = ref(
-  ['鞋设计师', '服设计师', '配设计师', '商品运营设计师'].map(item => ({
-    label: item,
-    value: item,
-  }))
-);
-
 // 表单数据
 const form = reactive({
   username: USERNAME,
@@ -72,9 +64,11 @@ const handleLogin = async () => {
   isLoading.value = true;
 
   try {
-    const success = await authStore.login(form.username, form.password);
-
-    console.log('success: ', success);
+    const success = await authStore.login({
+      username: form.username,
+      password: form.password,
+      role: role.value.split(','), // 角色
+    });
 
     if (success) {
       // 登录成功
@@ -108,6 +102,18 @@ const togglePasswordVisibility = () => {
 //   errors.password = '';
 //   errors.general = '';
 // };
+
+const role = ref();
+const roles = ref<{ label: string; value: any }[]>([]);
+
+onMounted(async () => {
+  const res = await queryRoles();
+  roles.value = res.map((item: any) => ({
+    label: item.role,
+    value: item.code.join(','),
+  }));
+  role.value = roles.value[0].value;
+});
 </script>
 
 <template>

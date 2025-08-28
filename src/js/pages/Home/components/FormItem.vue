@@ -29,7 +29,9 @@ withDefaults(defineProps<Props>(), {});
         </template>
       </slot>
       <slot name="label">
-        <span class="text-ellipsis overflow-hidden pr-2">{{ label }}</span>
+        <div class="line-clamp-1 pr-2 max-w-24 inline-block truncate">
+          {{ label }}
+        </div>
       </slot>
     </div>
     <slot></slot>

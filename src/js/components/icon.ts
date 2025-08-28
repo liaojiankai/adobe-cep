@@ -12,6 +12,7 @@ export type IconName =
   | 'Forbid'
   | 'More'
   | 'Gou'
+  | 'Random'
   | 'Check';
 
 // 导出格式化后的图标对象

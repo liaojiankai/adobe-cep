@@ -42,18 +42,24 @@ type ModalParam = {
   page_size?: string;
   sort_field?: string;
   sort_order?: string;
-  tags?: string;
+  exact_categories: string[];
 };
 export const queryModels = (
-  params: ModalParam = {}
+  params: ModalParam
 ): Promise<Record<string, any>> => {
   return request({
-    url: '/private/models/search-by-tags',
+    url: '/private/models/ai-design-search',
     method: 'POST',
     data: {
-      page_size: 9999,
+      page_size: 100,
       page: 1,
       ...params,
     },
+  });
+};
+
+export const queryRoles = () => {
+  return request({
+    url: '/public/users/role',
   });
 };

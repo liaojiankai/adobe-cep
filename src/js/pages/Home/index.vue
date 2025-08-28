@@ -2,15 +2,15 @@
 import Schema from 'async-validator';
 import dayjs from 'dayjs';
 
-import { Icon, Image } from '@/components';
+import { Icon } from '@/components';
 import { Empty } from '@/components/business';
-import { Select, Slider, Upload } from '@/components/form';
+import { Select } from '@/components/form';
+import { vLoading } from '@/components/loading';
 import Skeleton from '@/components/skeleton.vue';
 import { queryModels } from '@/services/model_server';
-import { useTaskStore } from '@/stores';
+import { useAuthStore, useTaskStore } from '@/stores';
 import { generateRequestId } from '@/utils';
 
-import ChooseImage from './components/ChooseImage.vue';
 import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
 import Popover from './components/Popover.vue';
@@ -23,6 +23,9 @@ type Options = {
 };
 
 const taskStore = useTaskStore();
+const authStore = useAuthStore();
+
+const { role } = storeToRefs(authStore);
 const { queues } = storeToRefs(taskStore);
 
 const total = computed(() => {
@@ -38,9 +41,9 @@ const expand = ref(false);
 const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
 
 const form = ref<Record<string, any> & { model_id: string }>({
-  model_id: 'gpt-image-1-generation',
+  model_id: '',
 });
-
+// 'gpt-image-1-generation'
 const curFields: ComputedRef<any> = computed(() => {
   if (!models.value?.length) return {};
   const data = models.value.find(item => item.value === form.value.model_id);
@@ -87,41 +90,10 @@ watch(
   }
 );
 
-onMounted(() => {
-  queryModels().then(res => {
-    models.value =
-      res.items
-        .map((item: any) => ({
-          ...item,
-          label: item.name.zh,
-          value: item.model_id,
-        }))
-        .filter((item: any) => item.value) || [];
-
-    // !todo
-    // form.model_id = models.value?.[0]?.value || null;
-  });
-});
-
-const handleUpload = (files: File[]) => {
-  console.log('开始上传文件:', files);
-};
-
 const check = async (data: Record<string, any>) => {
   return new Promise(resolve => {
     const descriptor: Record<string, any> = {};
-    curFields.value?.files?.forEach((item: any) => {
-      descriptor[item.name] = {
-        required: true,
-        message: `${item.rename} is required`,
-      };
-    });
-    curFields.value?.prompts?.forEach((item: any) => {
-      descriptor[item.name] = {
-        required: true,
-        message: `${item.rename} is required`,
-      };
-    });
+
     curFields.value?.params?.forEach((item: any) => {
       descriptor[item.name] = {
         required: true,
@@ -145,6 +117,10 @@ const check = async (data: Record<string, any>) => {
 };
 
 const errors = ref<Record<string, any>>({});
+
+const handleModelChange = () => {
+  errors.value = {};
+};
 
 const hasSeed = computed(() => {
   return curFields.value?.params?.some((item: any) => item.name === 'seed');
@@ -191,47 +167,47 @@ const onSubmit = async () => {
 
   // task.addTask(taskId);
 };
+
+const loading = ref(false);
+onMounted(() => {
+  loading.value = true;
+  queryModels({ exact_categories: role.value })
+    .then(res => {
+      models.value =
+        res.items
+          .map((item: any) => ({
+            ...item,
+            label: item.name.zh,
+            value: item.model_id,
+          }))
+          .filter((item: any) => item.value) || [];
+
+      // !todo
+      form.value.model_id = models.value?.[0]?.value || null;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+});
 </script>
 
 <template>
-  <div class="p-5 max-w-3xl mx-auto">
+  <div v-loading="isLoading" class="p-5 max-w-3xl mx-auto">
     <FormItem label="模型" icon="Question">
       <Select
         v-model="form.model_id"
         :options="models"
         placeholder="请选择模型"
+        @change="handleModelChange"
       />
     </FormItem>
 
     <div :key="form.model_id || Date.now()" style="min-height: 200px">
-      <!-- files -->
-      <template v-for="field in curFields?.files" :key="field.name">
-        <ChooseImage
-          v-model="form[field.name]"
-          :label="field.rename"
-          :tooltip="field.description.zh"
-          :error="errors[field.name]"
-        />
-      </template>
-      <!-- files -->
-
-      <!-- prompts -->
-      <template v-for="field in curFields?.prompts" :key="field.name">
-        <FormItem :label="field.rename" :error="errors[field.name]">
-          <textarea
-            :id="field.name"
-            v-model="form[field.name]"
-            :placeholder="field.description.zh"
-            class="input-base bg-fill-2 rounded-sm w-full px-3 py-2 min-h-[100px]"
-          />
-        </FormItem>
-      </template>
-      <!-- prompts -->
-
       <!-- params -->
       <template v-for="field in curFields?.params || []" :key="field.name">
         <ParamField
           v-model="form[field.name]"
+          :form="form"
           :field="field"
           :label="field.rename"
           :tooltip="field.description.zh"
@@ -241,11 +217,7 @@ const onSubmit = async () => {
       <!-- params -->
 
       <div
-        v-if="
-          curFields?.advanced_files?.length ||
-          curFields?.advanced_prompts?.length ||
-          curFields?.advanced_params?.length
-        "
+        v-if="curFields?.advanced_params?.length"
         class="relative pb-6 mb-1"
         style="box-sizing: content-box"
         :class="[!expand ? 'h-0 overflow-hidden' : '']"
@@ -263,93 +235,19 @@ const onSubmit = async () => {
         </div>
         <div class="h-[1px] w-full bg-fill-2 mb-2"></div>
         <!-- advanced_files -->
-        <template v-for="field in curFields?.advanced_files" :key="field.name">
-          <FormItem
-            :label="field.rename"
-            icon="Question"
-            :tooltip="field.description.zh"
-          >
-            <Select
-              v-model="form[field.name]"
-              :options="[]"
-              class="flex-1"
-              size="medium"
-              :disabled="false"
-              placeholder="请选择生成图层..."
-            />
-            <Upload style="flex: 0 0 90px" @upload="handleUpload">
-              <div
-                class="flex items-center justify-center px-2 gap-2 h-[33px] w-[90px] rounded-sm text-center ml-5 cursor-pointer text-sm"
-                style="line-height: 33px; border: 1.2px solid var(--line-2)"
-              >
-                <Icon name="Upload" class="!size-4" style="flex: 0 0 16px" />
-                <span>上传1</span>
-                <Icon name="Right" class="!size-4" style="flex: 0 0 16px" />
-              </div>
-            </Upload>
-          </FormItem>
-          <div class="h-[126px] bg-fill-1 flex-center mb-2">
-            <Image :src="form[field.name]" fit="scale-down" class="h-[100px]" />
-          </div>
-        </template>
-        <!-- advanced_files -->
-
-        <!-- advanced_prompts -->
-        <template
-          v-for="field in curFields?.advanced_prompts"
-          :key="field.name"
-        >
-          <FormItem :label="field.rename">
-            <textarea
-              :id="field.name"
-              v-model="form[field.name]"
-              :placeholder="field.description.zh"
-              class="input-base bg-fill-2 rounded-sm w-full px-3 py-2 min-h-[100px]"
-            />
-          </FormItem>
-        </template>
-        <!-- advanced_prompts -->
-
-        <!-- advanced_params -->
         <template
           v-for="field in curFields?.advanced_params || []"
           :key="field.name"
         >
-          <FormItem
+          <ParamField
+            v-model="form[field.name]"
+            :form="form"
+            :field="field"
             :label="field.rename"
-            icon="Question"
             :tooltip="field.description.zh"
-          >
-            <template v-if="['int', 'float'].includes(field.type)">
-              <Slider
-                v-model="form[field.name]"
-                :max="field.max_value"
-                show-max
-                :step="field.max_value === 1 ? 0.01 : 1"
-              />
-            </template>
-
-            <template
-              v-else-if="
-                field.type === 'string' && Array.isArray(field.choices)
-              "
-            >
-              <Select
-                v-model="form[field.name]"
-                size="medium"
-                :disabled="false"
-                :options="
-                  field.choices.map((item: string) => ({
-                    label: item,
-                    value: item,
-                  }))
-                "
-                placeholder="请选择..."
-              />
-            </template>
-          </FormItem>
+            :error="errors[field.name]"
+          />
         </template>
-        <!-- advanced_params -->
       </div>
     </div>
 
@@ -398,13 +296,7 @@ const onSubmit = async () => {
 
     <template v-else>
       <div v-for="item in queues" :key="item.id">
-        <!-- <div
-        v-for="item in queues.filter(item => item.state !== 'queued')"
-        :key="item.id"
-        > -->
-        <div class="py-2">
-          {{ item.createdAt }} - {{ item.label }} - {{ item.state }}
-        </div>
+        <div class="py-2">{{ item.createdAt }} - {{ item.label }}</div>
         <Skeleton v-if="!item.result?.length" style="width: 100px"></Skeleton>
         <div class="flex flex-row items-center gap-2 overflow-x-auto">
           <template v-for="(pic, idx) in item.result" :key="idx">

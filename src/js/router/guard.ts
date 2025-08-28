@@ -33,7 +33,7 @@ function setupAccessGuard(router: Router) {
     const authStore = useAuthStore();
 
     // 初始化认证状态（从localStorage恢复）
-    authStore.initializeAuth();
+    // authStore.initializeAuth();
 
     const isAuthenticated = !!authStore.user && !!authStore.token;
     const requiresAuth = to.meta?.requiresAuth as boolean;

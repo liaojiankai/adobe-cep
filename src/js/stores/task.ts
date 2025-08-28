@@ -29,6 +29,7 @@ const next = async () => {
     const id = res.prediction_id;
     const uid = _nextTask.uid;
     pool.addTask(res.prediction_id);
+    console.log('update next: ', id, uid);
     useTaskStore().update({
       id,
       uid,
@@ -58,7 +59,10 @@ pool.setTaskCallback(async (taskId: string) => {
       state: 'queued',
     });
   } else if (res.status === 'running') {
-    console.log('running');
+    useTaskStore().update({
+      id: taskId,
+      state: 'running',
+    });
   } else {
     console.warn('未处理状态： ', res.status);
   }
@@ -82,20 +86,24 @@ export const useTaskStore = defineStore(
         const res = await getPrediction(taskId);
         pool.addTask(taskId);
 
-        queues.value.unshift({
-          ...data,
-          state: (res.status as State) || 'queued',
-          id: taskId,
-        });
+        queues.value = [
+          {
+            ...data,
+            state: (res.status as State) || 'queued',
+            id: taskId,
+          },
+          ...queues.value,
+        ];
       } else {
-        queues.value.unshift({
-          ...data,
-          state: 'queued',
-        });
+        queues.value = [{ ...data, state: 'queued' }, ...queues.value];
       }
     };
 
     const getNext = () => {
+      const hasRunning = queues.value.some(item => item.state === 'running');
+      if (hasRunning) {
+        return;
+      }
       const queued = queues.value.filter(item => item.state === 'queued');
 
       if (queued.length) {
@@ -112,26 +120,35 @@ export const useTaskStore = defineStore(
       if (index > -1) {
         queues.value[index] = newItem;
       }
-      console.log('update: index', index);
     };
     const remove = (id: string) => {
-      queues.value = queues.value.filter(item => item.id !== id);
+      const index = queues.value.findIndex(item => item.id !== id);
+      if (index > -1) {
+        queues.value.splice(index, 1);
+      }
     };
 
     const removeActiveTask = () => {
-      queues.value = queues.value.filter(item => item.state !== 'running');
+      const index = queues.value.findIndex(item => item.state === 'running');
+
+      if (index > -1) {
+        const task = queues.value[index];
+        if (task.id) {
+          pool.removeTask(task.id);
+        }
+        queues.value.splice(index, 1);
+      }
       const nextTask = getNext();
       if (nextTask) {
-        pool.removeTask(nextTask.id!);
-        remove(nextTask.id!);
+        next();
       }
     };
     const removeQueuedTask = () => {
       queues.value = queues.value.filter(item => item.state !== 'queued');
     };
     const removePaddingTask = () => {
-      queues.value = queues.value.filter(item =>
-        ['running', 'queued'].includes(item.state)
+      queues.value = queues.value.filter(
+        item => !['running', 'queued'].includes(item.state)
       );
       pool.stop();
       pool.clear();
@@ -153,9 +170,9 @@ export const useTaskStore = defineStore(
     };
   },
   {
-    persist: {
-      key: 'task',
-      storage: localStorage,
-    },
+    // persist: {
+    //   key: 'task',
+    //   storage: localStorage,
+    // },
   }
 );
