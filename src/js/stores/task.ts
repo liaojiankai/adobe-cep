@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-import { createPrediction, getPrediction } from '@/services/model_server';
+import {
+  createPrediction,
+  getPrediction,
+  queryQueuePosition,
+} from '@/services/model_server';
+import { to } from '@/utils';
 import { createPollingTaskPool } from '@/utils/polling-pool';
 
 type State = 'queued' | 'running' | 'failed' | 'succeeded';
@@ -28,6 +33,7 @@ const next = async () => {
     const res = await createPrediction({ input: _nextTask.reqData });
     const id = res.prediction_id;
     const uid = _nextTask.uid;
+    useTaskStore().getPos(id);
     pool.addTask(res.prediction_id);
     console.log('update next: ', id, uid);
     useTaskStore().update({
@@ -40,6 +46,7 @@ const next = async () => {
 
 pool.setTaskCallback(async (taskId: string) => {
   const res = await getPrediction(taskId);
+  useTaskStore().getPos(taskId);
   console.log('task status: ', res.status);
   if (res.status === 'succeeded') {
     useTaskStore().update({
@@ -73,16 +80,35 @@ export const useTaskStore = defineStore(
   () => {
     // State
     const queues = ref<Task[]>([]);
+    const pos = ref({
+      position: 0,
+      total: 0,
+    });
 
     // Getters
+    // onMounted(() => {
+    //   setInterval(() => {
+    //     const token = localStorage.getItem('token');
+    //     if (!token) return;
+    //     const { currentTask } = pool.getStatus();
+
+    //     getPos(currentTask || '0');
+    //   }, 2000);
+    // });
 
     // Actions
+    const getPos = async (id: string) => {
+      const [err, res] = await to(queryQueuePosition(id));
+      if (err) return;
+      pos.value = res;
+    };
     const push = async (data: Task) => {
       // pool.addTask(taskId);
       const { isRunning } = pool.getStatus();
       if (!isRunning) {
         const createRes = await createPrediction({ input: data.reqData });
         const taskId = createRes.prediction_id;
+        getPos(taskId);
         const res = await getPrediction(taskId);
         pool.addTask(taskId);
 
@@ -157,6 +183,7 @@ export const useTaskStore = defineStore(
     return {
       // State
       queues,
+      pos,
 
       // Actions
       push,
@@ -164,6 +191,7 @@ export const useTaskStore = defineStore(
       remove,
       getNext,
 
+      getPos,
       removePaddingTask,
       removeActiveTask,
       removeQueuedTask,

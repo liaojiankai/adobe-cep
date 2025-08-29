@@ -110,7 +110,7 @@ const onUploadRequest = async (options: any) => {
     <Image
       v-if="fileUrl"
       :key="fileUrl"
-      style="border: 0.5px solid #111"
+      style="border: 0.5px solid #fff; background-color: #fff"
       :src="fileUrl"
       fit="scale-down"
       class="!h-[100px]"

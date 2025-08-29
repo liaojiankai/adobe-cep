@@ -5,7 +5,7 @@ import { version } from './package.json';
 const config: CEP_Config = {
   version,
   id: 'com.bolt.cep',
-  displayName: 'Bolt CEP',
+  displayName: 'ANTA Design',
   symlink: 'local',
   port: 3000,
   servePort: 5000,
@@ -46,8 +46,10 @@ const config: CEP_Config = {
     // '--aggressive-cache-discard',
     // '--winhttp-proxy-resolver',
   ],
-  width: 500,
-  height: 550,
+  maxWidth: 600,
+  maxHeight: 1080,
+  width: 390,
+  height: 450,
 
   panels: [
     {
@@ -55,8 +57,8 @@ const config: CEP_Config = {
       name: 'main',
       panelDisplayName: 'Bolt CEP',
       autoVisible: true,
-      minWidth: 450,
-      minHeight: 850,
+      minWidth: 390,
+      minHeight: 450,
     },
   ],
   build: {

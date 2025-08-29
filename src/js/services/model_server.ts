@@ -63,3 +63,17 @@ export const queryRoles = () => {
     url: '/public/users/role',
   });
 };
+
+export const queryQueuePosition = (id: string) => {
+  return request({
+    url: `/private/prediction/queue_position/${id}`,
+    method: 'get',
+  });
+};
+
+export const cancelTask = (id: string) => {
+  return request({
+    url: `/private/prediction/cancel/${id}`,
+    method: 'get',
+  });
+};
