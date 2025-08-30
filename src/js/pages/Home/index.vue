@@ -7,9 +7,9 @@ import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
 import { vLoading } from '@/components/loading';
 import Skeleton from '@/components/skeleton.vue';
-import { queryModels } from '@/services/model_server';
+import { queryModels, createPrediction, getPrediction } from '@/services/model_server';
 import { useAuthStore, useTaskStore } from '@/stores';
-import { generateRequestId } from '@/utils';
+import { generateRequestId, generateSeed } from '@/utils';
 
 import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
@@ -36,6 +36,7 @@ const activeIndex = computed(() => {
 });
 
 const isLoading = ref(false);
+const isGenerating = ref(false);
 const models = ref<Options[]>([]);
 const expand = ref(false);
 const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
@@ -127,14 +128,12 @@ const hasSeed = computed(() => {
 });
 
 const onSubmit = async () => {
+  if (isGenerating.value) return;
+  
   errors.value = {};
   const params = popoverRef.value?.getData();
-  // const data: any = { ...params, ...toRaw(form.value) };
   const data = toRaw(form.value);
-  if (hasSeed.value) {
-    data.seed = params?.seed;
-  }
-
+  
   const err = await check(data);
 
   if (err) {
@@ -142,30 +141,109 @@ const onSubmit = async () => {
     return;
   }
 
-  const model_id = data.model_id;
-  const current = models.value.filter(item => item.value === model_id);
-  const label = current[0].label;
-  const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
-  // const res = await createPrediction({ input: data });
+  const requestCount = params?.requestCount || 1;
+  isGenerating.value = true;
 
-  taskStore.push({
-    // id: res.prediction_id,
-    label,
-    createdAt,
-    state: 'queued',
-    prompt: data.prompt || '',
-    seed: data.seed ?? (params?.seed || 0),
-    result: [],
-    reqData: data,
-    uid: generateRequestId(),
-  });
+  try {
+    // 创建主任务，用于显示所有结果
+    const model_id = data.model_id;
+    const current = models.value.filter(item => item.value === model_id);
+    const label = current[0].label;
+    const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    const mainTaskUid = generateRequestId();
 
-  // const res = await createPrediction({ input: data });
-  // console.log(res);
+    // 先创建主任务，但不添加到轮询池中
+    const mainTask = {
+      label: `${label} (${requestCount}次生成)`,
+      createdAt,
+      state: 'running' as const,
+      prompt: data.prompt || '',
+      seed: params?.seed || 0,
+      result: [] as string[],
+      reqData: data,
+      uid: mainTaskUid,
+      id: mainTaskUid, // 使用uid作为id
+      isMultiRequest: true,
+      totalRequests: requestCount,
+      completedRequests: 0,
+    };
 
-  // const taskId = res.prediction_id;
+    // 直接添加到队列中，不通过taskStore.push
+    queues.value = [mainTask, ...queues.value];
 
-  // task.addTask(taskId);
+    // 串行发送请求
+    for (let i = 0; i < requestCount; i++) {
+      console.log(`开始第${i + 1}次请求...`);
+      
+      const currentData = { ...data };
+      
+      // 处理种子值递增
+      if (hasSeed.value) {
+        if (params?.seed !== undefined) {
+          // 使用固定种子值递增
+          currentData.seed = params.seed + i;
+          console.log(`第${i + 1}次请求，固定种子值: ${currentData.seed}`);
+        } else {
+          // 使用随机种子值递增
+          const baseSeed = generateSeed();
+          currentData.seed = baseSeed + i;
+          console.log(`第${i + 1}次请求，随机种子值: ${currentData.seed}`);
+        }
+      }
+
+      // 发送单个请求
+      const res = await createPrediction({ input: currentData });
+      const taskId = res.prediction_id;
+      console.log(`第${i + 1}次请求已发送，taskId: ${taskId}`);
+      
+      // 等待结果
+      let result;
+      do {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        result = await getPrediction(taskId);
+        console.log(`第${i + 1}次请求状态: ${result.status}`);
+      } while (result.status === 'queued' || result.status === 'running');
+
+      // 处理结果
+      if (result.status === 'succeeded') {
+        const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
+        if (currentMainTask && result.output && Array.isArray(result.output)) {
+          currentMainTask.result = [...(currentMainTask.result || []), ...result.output];
+          currentMainTask.completedRequests = (currentMainTask.completedRequests || 0) + 1;
+          console.log(`第${i + 1}次请求完成，当前完成: ${currentMainTask.completedRequests}/${requestCount}`);
+          
+          // 如果所有请求都完成了，更新状态
+          if (currentMainTask.completedRequests >= requestCount) {
+            currentMainTask.state = 'succeeded';
+            console.log('所有请求完成，主任务状态更新为succeeded');
+          }
+        }
+      } else if (result.status === 'failed') {
+        const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
+        if (currentMainTask) {
+          currentMainTask.completedRequests = (currentMainTask.completedRequests || 0) + 1;
+          console.log(`第${i + 1}次请求失败，当前完成: ${currentMainTask.completedRequests}/${requestCount}`);
+          if (currentMainTask.completedRequests >= requestCount) {
+            currentMainTask.state = 'failed';
+          }
+        }
+      }
+      
+      console.log(`第${i + 1}次请求处理完成`);
+    }
+  } finally {
+    // 等待所有任务完成后重置状态
+    const checkComplete = () => {
+      const currentMainTask = queues.value.find(task => task.isMultiRequest);
+      if (currentMainTask && currentMainTask.completedRequests >= requestCount) {
+        isGenerating.value = false;
+        console.log('生成完成，按钮状态重置');
+      } else {
+        setTimeout(checkComplete, 1000);
+      }
+    };
+    checkComplete();
+  }
 };
 
 const loading = ref(false);
@@ -258,13 +336,13 @@ onMounted(() => {
         <button
           class="btn-primary flex-1 gap-2 h-10"
           :class="{
-            'opacity-80 cursor-not-allowed': isLoading,
+            'opacity-80 cursor-not-allowed': isLoading || isGenerating,
           }"
-          :disabled="isLoading"
+          :disabled="isLoading || isGenerating"
           @click="onSubmit"
         >
           <Icon name="Magic" />
-          <span>生成</span>
+          <span>{{ isGenerating ? '生成中...' : '生成' }}</span>
         </button>
 
         <Popover

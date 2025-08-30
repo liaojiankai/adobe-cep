@@ -24,6 +24,7 @@ const isRandom = ref(true);
 const router = useRouter();
 const authStore = useAuthStore();
 const seed = ref<number>(genNumber());
+const requestCount = ref<number>(1);
 
 function genNumber() {
   return generateSeed();
@@ -58,7 +59,8 @@ const handleRemovePaddingTask = () => {
 
 defineExpose({
   getData: () => ({
-    seed: seed.value,
+    seed: isRandom.value ? undefined : seed.value,
+    requestCount: requestCount.value,
   }),
 });
 </script>
@@ -78,6 +80,19 @@ defineExpose({
         <div class="flex flex-col gap-2.5 text-text-1 text-base">
           <template v-if="hasSeed">
             <p class="font-semibold mb-2">常用参数</p>
+            <div class="flex gap-2">
+              <fieldset class="flex items-center gap-2">
+                <label class="" for="requestCount"> 请求次数 </label>
+                <input
+                  id="requestCount"
+                  v-model="requestCount"
+                  class="rounded-xs h-6 px-2 py-1 text-black w-[80px]"
+                  type="number"
+                  min="1"
+                  max="10"
+                />
+              </fieldset>
+            </div>
             <div class="flex gap-2">
               <fieldset class="flex gap-2 items-center">
                 <label class="" for="hasSeed"> 种子值 </label>
