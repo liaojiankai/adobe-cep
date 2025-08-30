@@ -35,7 +35,7 @@ const handleUploadError = (file: any, error: Error) => {
     class="flex-1"
     size="medium"
     :disabled="false"
-    placeholder="请选择图层..."
+    placeholder="请选择主图图层..."
   />
   <Upload
     style="flex: 0 0 90px"

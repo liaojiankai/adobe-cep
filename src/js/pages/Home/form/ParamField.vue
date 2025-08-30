@@ -51,6 +51,7 @@ const visible = computed(() => {
 
 <template>
   <div v-if="visible">
+    <!-- 主图选择组件 -->
     <ChooseImage
       v-if="field.type === 'image'"
       v-model="modelValue"

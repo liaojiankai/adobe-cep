@@ -4,7 +4,7 @@ import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
 import { BASE_API_URL } from '@/constants';
-import { getArtboardToPNG, getLayers } from '@/ipc';
+import { getArtboardToPNG, getCanvasMainImage, getLayers } from '@/ipc';
 import { getFile } from '@/services/file';
 import { upload } from '@/services/model_server';
 import { combineURLs, getToken, to } from '@/utils';
@@ -45,35 +45,140 @@ const layers = ref<any[]>([]);
 onMounted(async () => {
   const _layers = await getLayers();
   console.log('Layers:', layers);
-  layers.value = _layers
+  
+  // 添加画布主图选项
+  const canvasOption = {
+    label: '画布主图 (当前可见图层)',
+    value: 'canvas',
+    isCanvas: true
+  };
+  
+  const layerOptions = _layers
     .filter(layer => layer.visible)
     .map(layer => ({
       label: layer.name,
       value: layer.index,
+      isCanvas: false
     }));
+  
+  layers.value = [canvasOption, ...layerOptions];
+  
+  // 默认选择画布主图
+  if (layers.value.length > 0) {
+    fileUrl.value = null; // 清空之前的图片
+    handleCanvasMainImage();
+  }
 });
 
 const temp = ref();
 
-const layerToUrl = async (index: number, fileName: string) => {
-  const localPath = await getArtboardToPNG(index, fileName);
-  const file = await getFile(localPath!);
-  const res = await upload(file);
-  return res.url;
+const handleCanvasMainImage = async () => {
+  try {
+    loading.value = true;
+    const [err, url] = await to(layerToUrl('canvas', 'canvas_main_image.png'));
+    
+    if (err) {
+      console.error('导出画布主图失败:', err);
+      alert('导出画布主图失败，请重试');
+      return;
+    }
+    
+    fileUrl.value = url!;
+  } catch (error) {
+    console.error('处理画布主图时发生错误:', error);
+    alert('处理画布主图时发生错误，请重试');
+  } finally {
+    loading.value = false;
+  }
+};
+
+const layerToUrl = async (index: number | string, fileName: string) => {
+  try {
+    // 如果是画布主图
+    if (index === 'canvas') {
+      const localPath = await getCanvasMainImage(fileName);
+      
+      if (!localPath) {
+        throw new Error('画布主图导出失败，未返回文件路径');
+      }
+      
+      // 获取文件对象
+      const file = await getFile(localPath);
+      
+      // 上传文件
+      const res = await upload(file);
+      
+      return res.url;
+    }
+    
+    // 如果是单个图层
+    const localPath = await getArtboardToPNG(index as number, fileName);
+    
+    if (!localPath) {
+      throw new Error('图层导出失败，未返回文件路径');
+    }
+    
+    // 获取文件对象
+    const file = await getFile(localPath);
+    
+    // 上传文件
+    const res = await upload(file);
+    
+    return res.url;
+    
+  } catch (error) {
+    throw error;
+  }
 };
 
 const handleChange = async (value: string | number) => {
   loading.value = true;
-  const index = Number(value);
-  temp.value = index;
-  const [err, url] = await to(layerToUrl(index, 'exported_layer.png'));
-  loading.value = false;
-  if (err) {
-    console.error('导出图层失败:', err);
-    alert('导出图层失败');
-    return;
+  
+  try {
+    // 如果是画布主图
+    if (value === 'canvas') {
+      await handleCanvasMainImage();
+      return;
+    }
+    
+    // 如果是单个图层
+    const index = Number(value);
+    temp.value = index;
+    
+    const [err, url] = await to(layerToUrl(index, 'main_image.png'));
+    
+    if (err) {
+      // 根据错误类型提供更具体的提示
+      let errorMessage = '导出主图图层失败';
+      if (err.message) {
+        if (err.message.includes('没有活动的文档')) {
+          errorMessage = '请先打开一个Illustrator文档';
+        } else if (err.message.includes('文档中没有找到图层')) {
+          errorMessage = '文档中没有找到图层';
+        } else if (err.message.includes('无效的图层索引')) {
+          errorMessage = err.message;
+        } else if (err.message.includes('目标图层不可见')) {
+          errorMessage = err.message;
+        } else if (err.message.includes('导出文件失败')) {
+          errorMessage = '导出文件失败，请检查文件权限';
+        } else if (err.message.includes('图层导出失败，未返回文件路径')) {
+          errorMessage = '图层导出失败，请检查Illustrator文档状态';
+        } else {
+          errorMessage = err.message;
+        }
+      }
+      
+      alert(errorMessage);
+      return;
+    }
+    
+    fileUrl.value = url!;
+    
+  } catch (error) {
+    alert('处理图层导出时发生未知错误，请重试');
+  } finally {
+    loading.value = false;
   }
-  fileUrl.value = url!;
 };
 
 const onUploadRequest = async (options: any) => {
@@ -93,7 +198,7 @@ const onUploadRequest = async (options: any) => {
       class="flex-1"
       size="medium"
       :disabled="false"
-      placeholder="请选择图层..."
+      placeholder="请选择主图图层..."
       @change="handleChange"
     />
     <Upload

@@ -14,3 +14,7 @@ export const getLayers = (): Promise<LayerInfo[]> => {
 export const getArtboardToPNG = (layerIndex: number, fileName: string) => {
   return evalTS('getLayerToPNG', layerIndex, fileName);
 };
+
+export const getCanvasMainImage = (fileName: string) => {
+  return evalTS('getCanvasMainImage', fileName);
+};
