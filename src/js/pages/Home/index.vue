@@ -192,53 +192,21 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-loading="isLoading" class="p-5 max-w-3xl mx-auto">
-    <FormItem label="模型" icon="Question">
-      <Select
-        v-model="form.model_id"
-        :options="models"
-        placeholder="请选择模型"
-        @change="handleModelChange"
-      />
-    </FormItem>
-
-    <div :key="form.model_id || Date.now()" style="min-height: 200px">
-      <!-- params -->
-      <template v-for="field in curFields?.params || []" :key="field.name">
-        <ParamField
-          v-model="form[field.name]"
-          :form="form"
-          :field="field"
-          :label="field.rename"
-          :tooltip="field.description.zh"
-          :error="errors[field.name]"
+  <!-- 工作流配置参数区域 - 固定，不滚动 -->
+  <div class="workflow-config-section">
+    <div v-loading="isLoading" class="p-5 max-w-3xl mx-auto">
+      <FormItem label="模型" icon="Question">
+        <Select
+          v-model="form.model_id"
+          :options="models"
+          placeholder="请选择模型"
+          @change="handleModelChange"
         />
-      </template>
-      <!-- params -->
+      </FormItem>
 
-      <div
-        v-if="curFields?.advanced_params?.length"
-        class="relative pb-6 mb-1"
-        style="box-sizing: content-box"
-        :class="[!expand ? 'h-0 overflow-hidden' : '']"
-      >
-        <div
-          class="z-50 absolute bottom-0 h-6 pb-1 flex items-center justify-center bg-background w-full text-center text-text-1"
-        >
-          <div
-            class="cursor-pointer"
-            :class="{ 'rotate-180': expand }"
-            @click="expand = !expand"
-          >
-            <Icon name="Down2" />
-          </div>
-        </div>
-        <div class="h-[1px] w-full bg-fill-2 mb-2"></div>
-        <!-- advanced_files -->
-        <template
-          v-for="field in curFields?.advanced_params || []"
-          :key="field.name"
-        >
+      <div :key="form.model_id || Date.now()" style="min-height: 200px">
+        <!-- params -->
+        <template v-for="field in curFields?.params || []" :key="field.name">
           <ParamField
             v-model="form[field.name]"
             :form="form"
@@ -248,63 +216,163 @@ onMounted(() => {
             :error="errors[field.name]"
           />
         </template>
-      </div>
-    </div>
+        <!-- params -->
 
-    <!-- 按键 -->
-    <div class="flex gap-3 items-center">
-      <button
-        class="btn-primary flex-1 gap-2 h-10"
-        :class="{
-          'opacity-80 cursor-not-allowed': isLoading,
-        }"
-        :disabled="isLoading"
-        @click="onSubmit"
-      >
-        <Icon name="Magic" />
-        <span>生成</span>
-      </button>
-
-      <Popover
-        ref="popoverRef"
-        :has-seed="curFields?.params?.some((item: any) => item.name === 'seed')"
-      >
-        <div class="btn-primary size-9 rounded-full !bg-fill-4">
-          <Icon name="Down" class="size-5" />
-        </div>
-      </Popover>
-
-      <div class="flex items-center gap-2">
-        <div class="size-3 rounded-full bg-brand-3"></div>
-        <div class="flex gap-1">
-          <span>{{ activeIndex || 0 }}</span>
-          <span>/</span>
-          <span>{{ 0 + total }}</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- 按键 -->
-
-  <div class="border border-solid border-fill-1 w-full"></div>
-
-  <!-- 结果 -->
-  <div class="p-4 max-w-3xl mx-auto">
-    <div v-if="!queues?.length" class="flex items-center justify-center">
-      <Empty />
-    </div>
-
-    <template v-else>
-      <div v-for="item in queues" :key="item.id">
-        <div class="py-2">{{ item.createdAt }} - {{ item.label }}</div>
-        <Skeleton v-if="!item.result?.length" style="width: 100px"></Skeleton>
-        <div class="flex flex-row items-center gap-2 overflow-x-auto">
-          <template v-for="(pic, idx) in item.result" :key="idx">
-            <XImage :src="pic" :item="item" />
+        <div
+          v-if="curFields?.advanced_params?.length"
+          class="relative pb-6 mb-1"
+          style="box-sizing: content-box"
+          :class="[!expand ? 'h-0 overflow-hidden' : '']"
+        >
+          <div
+            class="z-50 absolute bottom-0 h-6 pb-1 flex items-center justify-center bg-background w-full text-center text-text-1"
+          >
+            <div
+              class="cursor-pointer"
+              :class="{ 'rotate-180': expand }"
+              @click="expand = !expand"
+            >
+              <Icon name="Down2" />
+            </div>
+          </div>
+          <div class="h-[1px] w-full bg-fill-2 mb-2"></div>
+          <!-- advanced_files -->
+          <template
+            v-for="field in curFields?.advanced_params || []"
+            :key="field.name"
+          >
+            <ParamField
+              v-model="form[field.name]"
+              :form="form"
+              :field="field"
+              :label="field.rename"
+              :tooltip="field.description.zh"
+              :error="errors[field.name]"
+            />
           </template>
         </div>
       </div>
-    </template>
+
+      <!-- 按键 -->
+      <div class="flex gap-3 items-center">
+        <button
+          class="btn-primary flex-1 gap-2 h-10"
+          :class="{
+            'opacity-80 cursor-not-allowed': isLoading,
+          }"
+          :disabled="isLoading"
+          @click="onSubmit"
+        >
+          <Icon name="Magic" />
+          <span>生成</span>
+        </button>
+
+        <Popover
+          ref="popoverRef"
+          :has-seed="curFields?.params?.some((item: any) => item.name === 'seed')"
+        >
+          <div class="btn-primary size-9 rounded-full !bg-fill-4">
+            <Icon name="Down" class="size-5" />
+          </div>
+        </Popover>
+
+        <div class="flex items-center gap-2">
+          <div class="size-3 rounded-full bg-brand-3"></div>
+          <div class="flex gap-1">
+            <span>{{ activeIndex || 0 }}</span>
+            <span>/</span>
+            <span>{{ 0 + total }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <!-- 结果 -->
+
+  <!-- 分隔线 -->
+  <div class="border border-solid border-fill-1 w-full"></div>
+
+  <!-- 工作流生成结果区域 - 可滚动 -->
+  <div class="workflow-results-section">
+    <div class="p-4 max-w-3xl mx-auto">
+      <div v-if="!queues?.length" class="flex items-center justify-center">
+        <Empty />
+      </div>
+
+      <template v-else>
+        <div v-for="item in queues" :key="item.id">
+          <div class="py-2">{{ item.createdAt }} - {{ item.label }}</div>
+          <Skeleton v-if="!item.result?.length" style="width: 100px"></Skeleton>
+          <div class="flex flex-row items-center gap-2 overflow-x-auto">
+            <template v-for="(pic, idx) in item.result" :key="idx">
+              <XImage :src="pic" :item="item" />
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+/* 工作流配置参数区域 - 固定，不滚动 */
+.workflow-config-section {
+  position: sticky;
+  top: 0;
+  background: var(--background);
+  z-index: 10;
+  border-bottom: 1px solid var(--fill-1);
+  /* 确保配置区域有足够的高度，防止内容被截断 */
+  min-height: fit-content;
+}
+
+/* 工作流生成结果区域 - 可滚动 */
+.workflow-results-section {
+  /* 设置固定高度，确保只有这个区域可以滚动 */
+  height: calc(100vh - 500px); /* 根据配置区域高度调整 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 防止水平滚动 */
+  max-width: 100%;
+}
+
+/* 自定义滚动条样式 */
+.workflow-results-section::-webkit-scrollbar {
+  width: 6px;
+}
+
+.workflow-results-section::-webkit-scrollbar-track {
+  background: var(--fill-2);
+  border-radius: 3px;
+}
+
+.workflow-results-section::-webkit-scrollbar-thumb {
+  background: var(--fill-3);
+  border-radius: 3px;
+}
+
+.workflow-results-section::-webkit-scrollbar-thumb:hover {
+  background: var(--fill-4);
+}
+
+/* 确保配置区域内容不会被截断 */
+.workflow-config-section .p-5 {
+  padding-bottom: 1rem;
+}
+
+/* 结果区域内容间距 */
+.workflow-results-section .p-4 {
+  padding-top: 1rem;
+}
+
+/* 防止整个页面滚动 */
+:deep(body) {
+  overflow: hidden;
+}
+
+/* 确保分隔线样式正确 */
+.border {
+  border-color: var(--fill-1);
+  border-width: 1px;
+  border-style: solid;
+}
+</style>
