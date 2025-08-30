@@ -35,6 +35,27 @@ const activeIndex = computed(() => {
   return queues.value.filter(item => item.state === 'running').length;
 });
 
+// 获取当前正在进行的多次请求任务的状态
+const currentMultiRequestTask = computed(() => {
+  return queues.value.find(task => task.isMultiRequest && ['queued', 'running'].includes(task.state));
+});
+
+// 根据任务状态获取按钮显示文本
+const buttonText = computed(() => {
+  if (isGenerating.value) {
+    const task = currentMultiRequestTask.value;
+    if (task) {
+      if (task.state === 'queued') {
+        return '排队中';
+      } else if (task.state === 'running') {
+        return '生成中';
+      }
+    }
+    return '生成中...';
+  }
+  return '生成';
+});
+
 const isLoading = ref(false);
 const isGenerating = ref(false);
 const models = ref<Options[]>([]);
@@ -156,7 +177,7 @@ const onSubmit = async () => {
     const mainTask = {
       label: `${label} (${requestCount}次生成)`,
       createdAt,
-      state: 'running' as const,
+      state: 'queued' as const,
       prompt: data.prompt || '',
       seed: params?.seed || 0,
       result: [] as string[],
@@ -170,6 +191,12 @@ const onSubmit = async () => {
 
     // 直接添加到队列中，不通过taskStore.push
     queues.value = [mainTask, ...queues.value];
+
+    // 更新主任务状态为running，表示开始处理
+    const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
+    if (currentMainTask) {
+      currentMainTask.state = 'running';
+    }
 
     // 串行发送请求
     for (let i = 0; i < requestCount; i++) {
@@ -342,7 +369,7 @@ onMounted(() => {
           @click="onSubmit"
         >
           <Icon name="Magic" />
-          <span>{{ isGenerating ? '生成中...' : '生成' }}</span>
+          <span>{{ buttonText }}</span>
         </button>
 
         <Popover
