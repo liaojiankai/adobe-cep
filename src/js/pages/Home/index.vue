@@ -15,6 +15,7 @@ import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
 import Popover from './components/Popover.vue';
 import ParamField from './form/ParamField.vue';
+import { ProgressBar } from '@/components/form';
 
 type Options = {
   value: any;
@@ -187,6 +188,13 @@ const onSubmit = async () => {
       isMultiRequest: true,
       totalRequests: requestCount,
       completedRequests: 0,
+      // 简化的进度信息，只显示当前请求
+      progress: {
+        currentRequest: 0,
+        currentProgress: 0,
+        currentStatus: 'pending' as 'pending' | 'running' | 'succeeded' | 'failed',
+        startTime: 0
+      }
     };
 
     // 直接添加到队列中，不通过taskStore.push
@@ -201,6 +209,16 @@ const onSubmit = async () => {
     // 串行发送请求
     for (let i = 0; i < requestCount; i++) {
       console.log(`开始第${i + 1}次请求...`);
+      
+      // 更新当前请求索引和状态，重置进度条
+      const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
+      if (currentMainTask && currentMainTask.progress) {
+        currentMainTask.progress.currentRequest = i;
+        currentMainTask.progress.currentProgress = 0;
+        currentMainTask.progress.currentStatus = 'running';
+        currentMainTask.progress.startTime = Date.now();
+        console.log(`开始第${i + 1}次请求，进度条重置为0%`);
+      }
       
       const currentData = { ...data };
       
@@ -217,24 +235,137 @@ const onSubmit = async () => {
           console.log(`第${i + 1}次请求，随机种子值: ${currentData.seed}`);
         }
       }
+      
+      // 检查是否所有请求都已完成（可能因为500错误而跳过）
+      if (currentMainTask && currentMainTask.completedRequests >= requestCount) {
+        console.log('所有请求已完成，跳出循环');
+        break;
+      }
 
       // 发送单个请求
-      const res = await createPrediction({ input: currentData });
+      let res;
+      try {
+        res = await createPrediction({ input: currentData });
+      } catch (error: any) {
+        console.log(`第${i + 1}次请求发送失败:`, error);
+        
+                 // 处理500错误或其他API错误
+         if (error?.response?.status === 500 || error?.code === 500) {
+           console.log(`第${i + 1}次请求返回500错误，跳过并继续下一个请求`);
+           
+           // 更新进度状态为失败
+           const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
+           if (currentMainTask && currentMainTask.progress) {
+             currentMainTask.progress.currentStatus = 'failed';
+             currentMainTask.progress.currentProgress = 100;
+           }
+          
+          // 增加完成计数
+          if (currentMainTask) {
+            currentMainTask.completedRequests = (currentMainTask.completedRequests || 0) + 1;
+            console.log(`第${i + 1}次请求跳过，当前完成: ${currentMainTask.completedRequests}/${requestCount}`);
+            
+            // 如果所有请求都完成了，更新状态
+            if (currentMainTask.completedRequests >= requestCount) {
+              currentMainTask.state = 'succeeded';
+              console.log('所有请求完成，主任务状态更新为succeeded');
+            }
+          }
+          
+          continue; // 跳过当前请求，继续下一个
+        } else {
+          // 其他错误，抛出异常
+          throw error;
+        }
+      }
+      
       const taskId = res.prediction_id;
       console.log(`第${i + 1}次请求已发送，taskId: ${taskId}`);
+      
+      // 启动进度条更新
+      const startProgressUpdate = () => {
+        const progressInterval = setInterval(() => {
+          const task = queues.value.find(task => task.uid === mainTaskUid);
+          if (task && task.progress) {
+            const elapsed = Date.now() - task.progress.startTime;
+            const maxTime = 30000; // 30秒
+            
+            if (task.progress.currentStatus === 'succeeded') {
+              // 请求成功，快速完成进度条
+              task.progress.currentProgress = 100;
+              clearInterval(progressInterval);
+            } else if (elapsed >= maxTime) {
+              // 超过30秒，卡在90%
+              task.progress.currentProgress = 90;
+            } else {
+              // 正常进度，0-90%
+              task.progress.currentProgress = Math.min((elapsed / maxTime) * 90, 90);
+            }
+          }
+        }, 100);
+        
+        return progressInterval;
+      };
+      
+      const progressInterval = startProgressUpdate();
       
       // 等待结果
       let result;
       do {
         await new Promise(resolve => setTimeout(resolve, 2000));
-        result = await getPrediction(taskId);
-        console.log(`第${i + 1}次请求状态: ${result.status}`);
+        try {
+          result = await getPrediction(taskId);
+          console.log(`第${i + 1}次请求状态: ${result.status}`);
+        } catch (error: any) {
+          console.log(`第${i + 1}次请求查询失败:`, error);
+          
+                     // 处理500错误
+           if (error?.response?.status === 500 || error?.code === 500) {
+             console.log(`第${i + 1}次请求查询返回500错误，跳过并继续下一个请求`);
+             
+             // 停止进度条更新
+             clearInterval(progressInterval);
+             
+             // 更新进度状态为失败
+             const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
+             if (currentMainTask && currentMainTask.progress) {
+               currentMainTask.progress.currentStatus = 'failed';
+               currentMainTask.progress.currentProgress = 100;
+             }
+            
+            // 增加完成计数
+            if (currentMainTask) {
+              currentMainTask.completedRequests = (currentMainTask.completedRequests || 0) + 1;
+              console.log(`第${i + 1}次请求跳过，当前完成: ${currentMainTask.completedRequests}/${requestCount}`);
+              
+              // 如果所有请求都完成了，更新状态
+              if (currentMainTask.completedRequests >= requestCount) {
+                currentMainTask.state = 'succeeded';
+                console.log('所有请求完成，主任务状态更新为succeeded');
+              }
+            }
+            
+            continue; // 跳过当前请求，继续下一个
+          } else {
+            // 其他错误，抛出异常
+            throw error;
+          }
+        }
       } while (result.status === 'queued' || result.status === 'running');
+
+      // 停止进度条更新
+      clearInterval(progressInterval);
 
       // 处理结果
       if (result.status === 'succeeded') {
         const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
         if (currentMainTask && result.output && Array.isArray(result.output)) {
+          // 更新进度状态
+          if (currentMainTask.progress) {
+            currentMainTask.progress.currentStatus = 'succeeded';
+            currentMainTask.progress.currentProgress = 100;
+          }
+          
           currentMainTask.result = [...(currentMainTask.result || []), ...result.output];
           currentMainTask.completedRequests = (currentMainTask.completedRequests || 0) + 1;
           console.log(`第${i + 1}次请求完成，当前完成: ${currentMainTask.completedRequests}/${requestCount}`);
@@ -248,6 +379,12 @@ const onSubmit = async () => {
       } else if (result.status === 'failed') {
         const currentMainTask = queues.value.find(task => task.uid === mainTaskUid);
         if (currentMainTask) {
+          // 更新进度状态
+          if (currentMainTask.progress) {
+            currentMainTask.progress.currentStatus = 'failed';
+            currentMainTask.progress.currentProgress = 100;
+          }
+          
           currentMainTask.completedRequests = (currentMainTask.completedRequests || 0) + 1;
           console.log(`第${i + 1}次请求失败，当前完成: ${currentMainTask.completedRequests}/${requestCount}`);
           if (currentMainTask.completedRequests >= requestCount) {
@@ -406,6 +543,18 @@ onMounted(() => {
       <template v-else>
         <div v-for="item in queues" :key="item.id">
           <div class="py-2">{{ item.createdAt }} - {{ item.label }}</div>
+          
+          <!-- 多次请求的进度条显示 -->
+          <div v-if="item.isMultiRequest && item.progress && item.state === 'running'" class="mb-4">
+            <div class="text-sm text-text-2 mb-2">生成进度：</div>
+            <ProgressBar
+              :label="`第${item.progress.currentRequest + 1}次请求`"
+              :progress="item.progress.currentProgress"
+              :status="item.progress.currentStatus"
+            />
+          </div>
+          
+          <!-- 结果显示 -->
           <Skeleton v-if="!item.result?.length" style="width: 100px"></Skeleton>
           <div class="flex flex-row items-center gap-2 overflow-x-auto">
             <template v-for="(pic, idx) in item.result" :key="idx">
