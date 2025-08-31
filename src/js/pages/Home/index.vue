@@ -443,8 +443,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <!-- 工作流配置参数区域 - 固定，不滚动 -->
-  <div class="workflow-config-section">
+  <div class="workflow-container">
+    <!-- 工作流配置参数区域 - 固定，不滚动 -->
+    <div class="workflow-config-section">
     <div v-loading="isLoading" class="p-5 max-w-3xl mx-auto">
       <FormItem label="模型" icon="Question">
         <Select
@@ -585,28 +586,42 @@ onMounted(() => {
       </template>
     </div>
   </div>
+</div>
 </template>
 
 <style scoped>
+/* 主容器 - 使用flex布局 */
+.workflow-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
 /* 工作流配置参数区域 - 固定，不滚动 */
 .workflow-config-section {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0; /* 不收缩 */
   background: var(--background);
   z-index: 10;
   border-bottom: 1px solid var(--fill-1);
   /* 确保配置区域有足够的高度，防止内容被截断 */
   min-height: fit-content;
+  /* 添加底部边距，确保与结果区域有足够间距 */
+  margin-bottom: 0;
 }
 
 /* 工作流生成结果区域 - 可滚动 */
 .workflow-results-section {
-  /* 设置固定高度，确保只有这个区域可以滚动 */
-  height: calc(100vh - 500px); /* 根据配置区域高度调整 */
+  /* 使用flex布局，让结果区域占据剩余空间 */
+  flex: 1;
+  /* 设置最小高度，确保有足够的滚动空间 */
+  min-height: 0; /* 允许收缩 */
   overflow-y: auto;
   overflow-x: hidden;
   /* 防止水平滚动 */
   max-width: 100%;
+  /* 确保结果区域在配置区域下方 */
+  position: relative;
 }
 
 /* 自定义滚动条样式 */
