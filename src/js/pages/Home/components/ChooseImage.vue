@@ -28,8 +28,24 @@ const fileUrl = defineModel('modelValue', {
 const loading = ref(false);
 
 const handleUploadSuccess = (file: UploadFile) => {
-  // Object.assign(form, { [fieldName]: file.response?.data?.url });
-  fileUrl.value = file.response?.data?.url || file.url;
+  const imageUrl = file.response?.data?.url || file.url;
+  fileUrl.value = imageUrl;
+  
+  // 将上传的图片添加到缓存中
+  const imageName = file.name || `上传图片_${Date.now()}`;
+  const newImage = {
+    label: imageName,
+    value: `uploaded_${Date.now()}`,
+    url: imageUrl,
+    isUploaded: true
+  };
+  
+  // 检查是否已存在相同的图片
+  const existingIndex = uploadedImages.value.findIndex(img => img.url === imageUrl);
+  if (existingIndex === -1) {
+    uploadedImages.value.push(newImage);
+    saveUploadedImages();
+  }
 };
 
 const errorMes = ref();
@@ -41,10 +57,22 @@ const handleUploadError = (file: any, error: Error) => {
 // [ { "index": 0, "name": "文本", "visible": true, "locked": false, "typename": "Layer" }, { "index": 1, "name": "T 恤缩览图", "visible": true, "locked": false, "typename": "Layer" }, { "index": 2, "name": "图稿", "visible": true, "locked": false, "typename": "Layer" }, { "index": 3, "name": "参考线", "visible": true, "locked": false, "typename": "Layer" } ]
 
 const layers = ref<any[]>([]);
+const uploadedImages = ref<Array<{ label: string; value: string; url: string; isUploaded: boolean }>>([]);
 
 onMounted(async () => {
+  await loadLayers();
+  loadUploadedImages();
+  
+  // 默认选择画布主图
+  if (layers.value.length > 0) {
+    fileUrl.value = null; // 清空之前的图片
+    handleCanvasMainImage();
+  }
+});
+
+const loadLayers = async () => {
   const _layers = await getLayers();
-  console.log('Layers:', layers);
+  console.log('Layers:', _layers);
   
   // 添加画布主图选项
   const canvasOption = {
@@ -62,12 +90,35 @@ onMounted(async () => {
     }));
   
   layers.value = [canvasOption, ...layerOptions];
-  
-  // 默认选择画布主图
-  if (layers.value.length > 0) {
-    fileUrl.value = null; // 清空之前的图片
-    handleCanvasMainImage();
+};
+
+const loadUploadedImages = () => {
+  // 从localStorage加载已上传的图片
+  const cached = localStorage.getItem('uploadedImages');
+  if (cached) {
+    try {
+      uploadedImages.value = JSON.parse(cached);
+    } catch (error) {
+      console.error('解析缓存的图片数据失败:', error);
+      uploadedImages.value = [];
+    }
   }
+};
+
+const saveUploadedImages = () => {
+  // 保存到localStorage
+  localStorage.setItem('uploadedImages', JSON.stringify(uploadedImages.value));
+};
+
+const clearUploadedImages = () => {
+  // 清除已上传的图片缓存
+  uploadedImages.value = [];
+  localStorage.removeItem('uploadedImages');
+};
+
+// 获取所有选项（图层 + 已上传的图片）
+const allOptions = computed(() => {
+  return [...layers.value, ...uploadedImages.value];
 });
 
 const temp = ref();
@@ -141,6 +192,16 @@ const handleChange = async (value: string | number) => {
       return;
     }
     
+    // 如果是已上传的图片
+    if (typeof value === 'string' && value.startsWith('uploaded_')) {
+      const uploadedImage = uploadedImages.value.find(img => img.value === value);
+      if (uploadedImage) {
+        fileUrl.value = uploadedImage.url;
+        loading.value = false;
+        return;
+      }
+    }
+    
     // 如果是单个图层
     const index = Number(value);
     temp.value = index;
@@ -154,7 +215,7 @@ const handleChange = async (value: string | number) => {
         if (err.message.includes('没有活动的文档')) {
           errorMessage = '请先打开一个Illustrator文档';
         } else if (err.message.includes('文档中没有找到图层')) {
-          errorMessage = '文档中没有找到图层';
+          errorMessage = err.message;
         } else if (err.message.includes('无效的图层索引')) {
           errorMessage = err.message;
         } else if (err.message.includes('目标图层不可见')) {
@@ -188,17 +249,22 @@ const onUploadRequest = async (options: any) => {
   loading.value = false;
   return res;
 };
+
+// 暴露清除缓存的方法
+defineExpose({
+  clearUploadedImages
+});
 </script>
 
 <template>
   <FormItem :label="label" icon="Question" :tooltip="tooltip" :error="error">
     <!-- form[field.name] -->
     <Select
-      :options="layers"
+      :options="allOptions"
       class="flex-1"
       size="medium"
       :disabled="false"
-      placeholder="请选择主图图层..."
+      placeholder="请选择主图图层或上传的图片..."
       @change="handleChange"
     />
     <Upload

@@ -15,6 +15,7 @@ import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
 import Popover from './components/Popover.vue';
 import ParamField from './form/ParamField.vue';
+import ChooseImage from './components/ChooseImage.vue';
 import { ProgressBar } from '@/components/form';
 
 type Options = {
@@ -62,6 +63,7 @@ const isGenerating = ref(false);
 const models = ref<Options[]>([]);
 const expand = ref(false);
 const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
+const chooseImageRefs = ref<Record<string, InstanceType<typeof ChooseImage> | null>>({});
 
 const form = ref<Record<string, any> & { model_id: string }>({
   model_id: '',
@@ -143,6 +145,13 @@ const errors = ref<Record<string, any>>({});
 
 const handleModelChange = () => {
   errors.value = {};
+  
+  // 清除所有上传图片的缓存
+  Object.values(chooseImageRefs.value).forEach(ref => {
+    if (ref) {
+      ref.clearUploadedImages();
+    }
+  });
 };
 
 const hasSeed = computed(() => {
@@ -449,7 +458,18 @@ onMounted(() => {
       <div :key="form.model_id || Date.now()" style="min-height: 200px">
         <!-- params -->
         <template v-for="field in curFields?.params || []" :key="field.name">
+          <!-- 图片字段特殊处理 -->
+          <ChooseImage
+            v-if="field.type === 'image'"
+            v-model="form[field.name]"
+            :label="field.rename"
+            :tooltip="field.description.zh"
+            :error="errors[field.name]"
+            :ref="el => { if (el) chooseImageRefs[field.name] = el; }"
+          />
+          <!-- 其他字段使用ParamField -->
           <ParamField
+            v-else
             v-model="form[field.name]"
             :form="form"
             :field="field"
