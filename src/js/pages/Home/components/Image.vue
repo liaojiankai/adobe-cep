@@ -32,18 +32,25 @@ const handleUseImageInApp = async (url: string) => {
   toastRef.value?.open('图片已应用到画布');
 };
 
-const onCopyPrompt = () => {
-  copyToClipboard(props.item.prompt || '');
-  open.value = false;
-  toastRef.value?.open('提示词已复制');
-};
-const onCopySeed = () => {
+const onCopyPrompt = async () => {
   try {
-    copyToClipboard(props.item.seed.toString());
+    await copyToClipboard(props.item.prompt || '');
+    open.value = false;
+    toastRef.value?.open('提示词已复制');
+  } catch (error) {
+    console.error('Copy prompt failed:', error);
+    toastRef.value?.open('复制失败，请手动复制');
+  }
+};
+
+const onCopySeed = async () => {
+  try {
+    await copyToClipboard(props.item.seed.toString());
     open.value = false;
     toastRef.value?.open('种子已复制');
   } catch (error) {
-    alert(JSON.stringify(error));
+    console.error('Copy seed failed:', error);
+    toastRef.value?.open('复制失败，请手动复制');
   }
 };
 const onSaveImage = async () => {
