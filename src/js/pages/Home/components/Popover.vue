@@ -57,9 +57,28 @@ const handleRemovePaddingTask = () => {
   taskStore.removePaddingTask();
 };
 
+// watch(
+//   () => requestCount.value,
+//   val => {
+//     if (val > 10) {
+//       requestCount.value = 10;
+//     } else if (val < 1) {
+//       requestCount.value = 1;
+//     }
+//   }
+// );
+
+function checkCount() {
+  if (requestCount.value > 10) {
+    requestCount.value = 10;
+  } else if (requestCount.value < 1) {
+    requestCount.value = 1;
+  }
+}
+
 defineExpose({
   getData: () => ({
-    seed: isRandom.value ? undefined : seed.value,
+    seed: seed.value,
     requestCount: requestCount.value,
   }),
 });
@@ -78,48 +97,47 @@ defineExpose({
         class="z-30 rounded-sm p-5 bg-fill-2"
       >
         <div class="flex flex-col gap-2.5 text-text-1 text-base">
-          <template v-if="hasSeed">
-            <p class="font-semibold mb-2">常用参数</p>
-            <div class="flex gap-2">
-              <fieldset class="flex items-center gap-2">
-                <label class="" for="requestCount"> 请求次数 </label>
-                <input
-                  id="requestCount"
-                  v-model="requestCount"
-                  class="rounded-xs h-6 px-2 py-1 text-black w-[80px]"
-                  type="number"
-                  min="1"
-                  max="10"
+          <p class="font-semibold mb-2">常用参数</p>
+          <div class="flex gap-2">
+            <fieldset class="flex items-center gap-2 w-full">
+              <label class="w-20" for="requestCount"> 请求次数 </label>
+              <input
+                id="requestCount"
+                v-model="requestCount"
+                class="rounded-xs h-6 px-2 py-1 text-black w-[80px]"
+                type="number"
+                :min="1"
+                :max="10"
+                @blur="checkCount"
+              />
+            </fieldset>
+          </div>
+          <div v-if="hasSeed" class="flex gap-2">
+            <fieldset class="flex gap-2 items-center">
+              <label class="" for="hasSeed"> 种子值 </label>
+              <Checkbox v-model="isRandom" />
+              <span>固定</span>
+            </fieldset>
+            <fieldset class="flex items-center gap-2">
+              <label class="" for="seed"> 种子值 </label>
+              <input
+                id="seed"
+                v-model="seed"
+                :disabled="isRandom"
+                class="rounded-xs h-6 px-2 py-1 text-black w-[120px]"
+                defaultValue=""
+                type="number"
+                min="0"
+              />
+              <div>
+                <Icon
+                  name="Random"
+                  class="cursor-pointer"
+                  @click="seed = genNumber()"
                 />
-              </fieldset>
-            </div>
-            <div class="flex gap-2">
-              <fieldset class="flex gap-2 items-center">
-                <label class="" for="hasSeed"> 种子值 </label>
-                <Checkbox v-model="isRandom" />
-                <span>固定</span>
-              </fieldset>
-              <fieldset class="flex items-center gap-2">
-                <label class="" for="seed"> 种子值 </label>
-                <input
-                  id="seed"
-                  v-model="seed"
-                  :disabled="isRandom"
-                  class="rounded-xs h-6 px-2 py-1 text-black w-[120px]"
-                  defaultValue=""
-                  type="number"
-                  min="0"
-                />
-                <div>
-                  <Icon
-                    name="Random"
-                    class="cursor-pointer"
-                    @click="seed = genNumber()"
-                  />
-                </div>
-              </fieldset>
-            </div>
-          </template>
+              </div>
+            </fieldset>
+          </div>
 
           <div class="mt-1 flex gap-2.5 items-center">
             <div class="w-10">取消</div>

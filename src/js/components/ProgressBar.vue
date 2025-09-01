@@ -1,25 +1,3 @@
-<template>
-  <div class="progress-container">
-    <div class="progress-info">
-      <span class="progress-label">{{ label }}</span>
-      <span class="progress-percentage">{{ Math.round(progress) }}%</span>
-    </div>
-    <div class="progress-bar">
-      <div 
-        class="progress-fill" 
-        :style="{ width: `${progress}%` }"
-        :class="{ 'progress-success': status === 'succeeded', 'progress-failed': status === 'failed' }"
-      ></div>
-    </div>
-    <div class="progress-status">
-      <span v-if="status === 'pending'" class="status-pending">等待中</span>
-      <span v-else-if="status === 'running'" class="status-running">生成中</span>
-      <span v-else-if="status === 'succeeded'" class="status-success">完成</span>
-      <span v-else-if="status === 'failed'" class="status-failed">失败</span>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 interface Props {
   label: string;
@@ -29,6 +7,25 @@ interface Props {
 
 defineProps<Props>();
 </script>
+
+<template>
+  <div class="progress-container">
+    <div class="progress-info">
+      <span class="progress-label">{{ label }}</span>
+      <span class="progress-percentage">{{ Math.round(progress) }}%</span>
+    </div>
+    <div class="progress-bar">
+      <div
+        class="progress-fill"
+        :style="{ width: `${progress}%` }"
+        :class="{
+          'progress-success': status === 'succeeded',
+          'progress-failed': status === 'failed',
+        }"
+      ></div>
+    </div>
+  </div>
+</template>
 
 <style lang="scss" scoped>
 .progress-container {
@@ -72,11 +69,11 @@ defineProps<Props>();
   background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
   border-radius: 4px;
   transition: width 0.3s ease;
-  
+
   &.progress-success {
     background: linear-gradient(90deg, var(--success-1), var(--success-2));
   }
-  
+
   &.progress-failed {
     background: linear-gradient(90deg, var(--danger-1), var(--danger-2));
   }

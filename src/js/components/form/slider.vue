@@ -167,7 +167,7 @@ const handleMouseLeave = () => {
 <style>
 .slider-track {
   height: var(--space-75);
-  background: var(--fill-4);
+  background: #252525;
   border-radius: var(--radius-xs);
 }
 
@@ -177,7 +177,7 @@ const handleMouseLeave = () => {
 }
 
 .slider-progress-normal {
-  background: var(--brand-1);
+  background: #4b9cf5;
 }
 
 .slider-progress-disabled {

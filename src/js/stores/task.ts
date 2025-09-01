@@ -20,22 +20,22 @@ type Task = {
   prompt?: string;
   seed?: number;
   reqData: Record<string, any>;
+  index?: number;
+  max?: number;
   [KEY: string]: any;
 };
 
-const pool = createPollingTaskPool(10 * 1000);
+const pool = createPollingTaskPool(1 * 1000);
 
 const next = async () => {
   const _nextTask = useTaskStore().getNext();
 
-  console.log('next task: ', _nextTask);
   if (_nextTask) {
     const res = await createPrediction({ input: _nextTask.reqData });
     const id = res.prediction_id;
     const uid = _nextTask.uid;
-    useTaskStore().getPos(id);
+    // useTaskStore().getPos(id);
     pool.addTask(res.prediction_id);
-    console.log('update next: ', id, uid);
     useTaskStore().update({
       id,
       uid,
@@ -46,20 +46,47 @@ const next = async () => {
 
 pool.setTaskCallback(async (taskId: string) => {
   const res = await getPrediction(taskId);
-  useTaskStore().getPos(taskId);
-  console.log('task status: ', res.status);
+  const taskStore = useTaskStore();
+  const current = taskStore.findOne(taskId);
   if (res.status === 'succeeded') {
-    useTaskStore().update({
-      id: taskId,
-      state: 'succeeded',
-      result: res.output as string[],
-    });
-    pool.removeTask(taskId);
-    next();
+    if (!current) {
+      return;
+    }
+    const { max = 1, index = 0 } = current;
+    const result = current.result || [];
+    if (max - index === 0) {
+      taskStore.update({
+        id: taskId,
+        state: 'succeeded',
+        result: [...result, ...(res.output as string[])],
+      });
+      pool.removeTask(taskId);
+      next();
+    } else {
+      const res = await createPrediction({ input: current.reqData });
+      const id = res.prediction_id;
+      const uid = current.uid;
+      // useTaskStore().getPos(id);
+      pool.addTask(res.prediction_id);
+      taskStore.update({
+        id,
+        uid,
+        state: 'running',
+        index: index + 1,
+      });
+    }
   } else if (res.status === 'failed') {
     pool.removeTask(taskId);
-    useTaskStore().remove(taskId);
-    next();
+    if (!current) {
+      return;
+    }
+    const { max = 1, index = 0 } = current;
+    const result = current.result || [];
+
+    if (max === 1) {
+      taskStore.remove(taskId);
+      next();
+    }
   } else if (res.status === 'queued') {
     useTaskStore().update({
       id: taskId,
@@ -77,7 +104,19 @@ pool.setTaskCallback(async (taskId: string) => {
 
 export const useTaskStore = defineStore(
   'task',
-  () => {
+  (): {
+    queues: Ref<Task[]>;
+    pos: Ref<{ position: number; total: number }>;
+    push: (data: Task) => Promise<void>;
+    update: (data: Partial<Task> & Pick<Task, 'id'>) => void;
+    remove: (id: string) => void;
+    getNext: () => Task | undefined;
+    getPos: (id: string) => Promise<void>;
+    removePaddingTask: () => void;
+    removeActiveTask: () => void;
+    removeQueuedTask: () => void;
+    findOne: (id: string) => Task | undefined;
+  } => {
     // State
     const queues = ref<Task[]>([]);
     const pos = ref({
@@ -108,7 +147,7 @@ export const useTaskStore = defineStore(
       if (!isRunning) {
         const createRes = await createPrediction({ input: data.reqData });
         const taskId = createRes.prediction_id;
-        getPos(taskId);
+        // getPos(taskId);
         const res = await getPrediction(taskId);
         pool.addTask(taskId);
 
@@ -135,6 +174,10 @@ export const useTaskStore = defineStore(
       if (queued.length) {
         return queued[queued.length - 1];
       }
+    };
+
+    const findOne = (id: string) => {
+      return queues.value.find(item => (item.id = id));
     };
 
     const update = (data: Partial<Task> & Pick<Task, 'id'>) => {
@@ -190,6 +233,7 @@ export const useTaskStore = defineStore(
       update,
       remove,
       getNext,
+      findOne,
 
       getPos,
       removePaddingTask,

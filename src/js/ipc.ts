@@ -11,10 +11,10 @@ export const getLayers = (): Promise<LayerInfo[]> => {
   return evalTS('getLayersTree');
 };
 
-export const getArtboardToPNG = (layerIndex: number, fileName: string) => {
-  return evalTS('getLayerToPNG', layerIndex, fileName);
+export const getPNG = (layerIndex: number, fileName: string) => {
+  return evalTS('getPNG', layerIndex, fileName);
 };
 
-export const getCanvasMainImage = (fileName: string) => {
-  return evalTS('getCanvasMainImage', fileName);
-};
+// export const getCanvasMainImage = (fileName: string) => {
+//   return evalTS('getCanvasMainImage', fileName);
+// };

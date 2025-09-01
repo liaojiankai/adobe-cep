@@ -57,41 +57,22 @@ const onSaveImage = async () => {
   await downloadImage(props.src);
   toastRef.value?.open('图片已保存');
 };
-const   onOpenFolder = () => {
-    evalTS('openFolder', DOWN_FOLDER);
-    open.value = false;
-  };
+const onOpenFolder = () => {
+  evalTS('openFolder', DOWN_FOLDER);
+  open.value = false;
+};
 </script>
-
-<style lang="scss" scoped>
-.image-wrapper {
-  width: 100px;
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.constrained-image {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-</style>
 
 <template>
   <Toast ref="toastRef" />
   <div class="relative group">
     <div class="image-wrapper">
-      <Image 
-        :src="src" 
-        fit="contain" 
+      <Image
+        :src="src"
+        fit="contain"
         width="100"
         height="100"
-        class="constrained-image" 
+        class="constrained-image"
       />
     </div>
     <div class="hidden group-hover:block" :class="{ '!block': open }">
@@ -122,3 +103,22 @@ const   onOpenFolder = () => {
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+.image-wrapper {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.constrained-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+</style>
