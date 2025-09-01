@@ -20,8 +20,8 @@ type Task = {
   prompt?: string;
   seed?: number;
   reqData: Record<string, any>;
-  index?: number;
-  max?: number;
+  index: number;
+  max: number;
   [KEY: string]: any;
 };
 
@@ -54,24 +54,26 @@ pool.setTaskCallback(async (taskId: string) => {
     }
     const { max = 1, index = 0 } = current;
     const result = current.result || [];
-    if (max - index === 0) {
+    if (max - index === 1) {
       taskStore.update({
         id: taskId,
         state: 'succeeded',
         result: [...result, ...(res.output as string[])],
+        index: max - 1,
       });
       pool.removeTask(taskId);
       next();
     } else {
-      const res = await createPrediction({ input: current.reqData });
+      const createRes = await createPrediction({ input: current.reqData });
       const id = res.prediction_id;
       const uid = current.uid;
       // useTaskStore().getPos(id);
-      pool.addTask(res.prediction_id);
+      pool.addTask(createRes.prediction_id);
       taskStore.update({
         id,
         uid,
         state: 'running',
+        result: [...result, ...(res.output as string[])],
         index: index + 1,
       });
     }
@@ -83,9 +85,27 @@ pool.setTaskCallback(async (taskId: string) => {
     const { max = 1, index = 0 } = current;
     const result = current.result || [];
 
-    if (max === 1) {
-      taskStore.remove(taskId);
+    if (index + 1 < max) {
+      const createRes = await createPrediction({ input: current.reqData });
+      const id = res.prediction_id;
+      const uid = current.uid;
+      // useTaskStore().getPos(id);
+      pool.addTask(createRes.prediction_id);
+      taskStore.update({
+        id,
+        uid,
+        state: 'running',
+        result: [...result, 'failed'],
+        index: index + 1,
+      });
+    } else {
+      taskStore.update({
+        id: taskId,
+        state: 'failed',
+        result: [...result, 'failed'],
+      });
       next();
+      // taskStore.remove(taskId);
     }
   } else if (res.status === 'queued') {
     useTaskStore().update({
@@ -125,20 +145,24 @@ export const useTaskStore = defineStore(
     });
 
     // Getters
-    // onMounted(() => {
-    //   setInterval(() => {
-    //     const token = localStorage.getItem('token');
-    //     if (!token) return;
-    //     const { currentTask } = pool.getStatus();
+    onMounted(() => {
+      setInterval(() => {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const { currentTask } = pool.getStatus();
 
-    //     getPos(currentTask || '0');
-    //   }, 2000);
-    // });
+        getPos(currentTask || '0');
+      }, 2000);
+    });
 
     // Actions
     const getPos = async (id: string) => {
       const [err, res] = await to(queryQueuePosition(id));
-      if (err) return;
+      if (err) {
+        pos.value.position = 0;
+        pos.value.total = 0;
+        return;
+      }
       pos.value = res;
     };
     const push = async (data: Task) => {

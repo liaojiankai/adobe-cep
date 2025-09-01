@@ -30,7 +30,7 @@ const emitEvent = (event: EventType) => {
 </script>
 
 <template>
-  <HoverCardRoot v-model:open="hoverState">
+  <HoverCardRoot v-model:open="hoverState" :open-delay="10">
     <HoverCardTrigger class="" target="_blank" rel="noreferrer noopener">
       <slot></slot>
     </HoverCardTrigger>

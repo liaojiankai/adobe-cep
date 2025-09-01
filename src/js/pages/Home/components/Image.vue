@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { evalTS } from '@lib/utils/bolt';
 
-import { Icon, Image } from '@/components';
+import { Icon } from '@/components';
+// import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
 import { downloadImage } from '@/services/file';
 import { copyToClipboard } from '@/utils';
@@ -64,16 +65,24 @@ const onOpenFolder = () => {
 </script>
 
 <template>
-  <Toast ref="toastRef" />
   <div class="relative group">
     <div class="image-wrapper">
-      <Image
+      <img
+        :src="src"
+        style="
+          width: 120px;
+          height: 80px;
+          object-fit: cover;
+          border-radius: 4px;
+        "
+      />
+      <!-- <Image
         :src="src"
         fit="contain"
-        width="100"
-        height="100"
+        width="60"
+        height="60"
         class="constrained-image"
-      />
+      /> -->
     </div>
     <div class="hidden group-hover:block" :class="{ '!block': open }">
       <div
@@ -106,12 +115,12 @@ const onOpenFolder = () => {
 
 <style lang="scss" scoped>
 .image-wrapper {
-  width: 100px;
-  height: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  width: 120px;
+  height: 80px;
 }
 
 .constrained-image {

@@ -4,15 +4,15 @@ import dayjs from 'dayjs';
 
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
-import { ProgressBar, Select } from '@/components/form';
-import { vLoading } from '@/components/loading';
+import { Select } from '@/components/form';
 import { queryModels } from '@/services/model_server';
 import { useAuthStore, useTaskStore } from '@/stores';
-import { generateRequestId } from '@/utils';
+import { generateRequestId, to } from '@/utils';
 
 import ChooseImage from './components/ChooseImage.vue';
 import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
+import ImageLoading from './components/ImageLoading.vue';
 import Popover from './components/Popover.vue';
 import ParamField from './form/ParamField.vue';
 
@@ -155,20 +155,23 @@ const onSubmit = async () => {
   const label = current[0].label;
   const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
   // const res = await createPrediction({ input: data });
+  // const uid =
 
-  await taskStore.push({
-    // id: res.prediction_id,
-    label,
-    createdAt,
-    state: 'queued',
-    prompt: data.prompt || '',
-    seed: data.seed ?? (params?.seed || 0),
-    result: [],
-    reqData: data,
-    uid: generateRequestId(),
-    index: 0,
-    max: requestCount,
-  });
+  await to(
+    taskStore.push({
+      // id: res.prediction_id,
+      label,
+      createdAt,
+      state: 'queued',
+      prompt: data.prompt || '',
+      seed: data.seed ?? (params?.seed || 0),
+      result: [],
+      reqData: data,
+      uid: generateRequestId(),
+      index: 0,
+      max: requestCount,
+    })
+  );
   closedLoading();
 
   // const res = await createPrediction({ input: data });
@@ -327,10 +330,40 @@ onMounted(() => {
             v-for="item in queues.filter(item => item.state != 'queued')"
             :key="item.id"
           >
-            <div class="py-2">{{ item.createdAt }} - {{ item.label }}</div>
+            <div class="py-2 flex justify-between">
+              <span> {{ item.createdAt }} - {{ item.label }} </span>
+              <span class="text-sm text-text-2 mb-2 ml-4">
+                <template v-if="item.state === 'queued'">
+                  队列中等待生图
+                </template>
+                <template v-if="item.state === 'running'">
+                  <template v-if="item.max && item.max > 1">
+                    生成进度：{{ item.index || 0 }} / {{ item.max }}
+                  </template>
+                </template>
+                <!-- <template v-if="item.state === 'succeeded'"> 已完成 </template> -->
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <template v-for="(pic, idx) in item.result" :key="idx">
+                <div
+                  v-if="pic === 'failed'"
+                  class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
+                >
+                  FAILED
+                </div>
+                <XImage v-else :src="pic" :item="item" />
+              </template>
+              <ImageLoading
+                v-if="
+                  item.max - 1 != item.index ||
+                  (item.max === 1 && !item.result?.length)
+                "
+              />
+            </div>
 
             <!-- 多次请求的进度条显示 -->
-            <div v-if="item.max && item.index === 0" class="mb-4">
+            <!-- <div v-if="item.max && item.index === 0" class="mb-4">
               <div class="text-sm text-text-2 mb-2">生成进度：</div>
               <div>
                 <ProgressBar
@@ -345,18 +378,10 @@ onMounted(() => {
                   </template>
                 </div>
               </div>
-            </div>
+            </div> -->
 
             <!-- 结果显示 -->
-            <div
-              v-else
-              v-loading="!item.result?.length"
-              class="flex flex-row items-center gap-2 overflow-x-auto"
-            >
-              <template v-for="(pic, idx) in item.result" :key="idx">
-                <XImage :src="pic" :item="item" />
-              </template>
-            </div>
+            <div class="flex flex-row items-center gap-2 overflow-x-auto"></div>
           </div>
         </template>
       </div>

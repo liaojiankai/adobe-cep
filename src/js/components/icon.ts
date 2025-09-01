@@ -13,6 +13,7 @@ export type IconName =
   | 'More'
   | 'Gou'
   | 'Random'
+  | 'ImageLoading'
   | 'Check';
 
 // 导出格式化后的图标对象

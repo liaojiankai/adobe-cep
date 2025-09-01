@@ -22,8 +22,8 @@ const fileUrl = defineModel('modelValue', {
   //  modelValue?: string | null;
   //  type:
   type: String,
-  default:
-    'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-01/95352f33-e0ef-4d6f-bb5d-4fabdd27d56e.png',
+  default: '',
+  // 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-01/95352f33-e0ef-4d6f-bb5d-4fabdd27d56e.png',
 });
 
 const loading = ref(false);
