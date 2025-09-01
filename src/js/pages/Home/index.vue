@@ -216,7 +216,19 @@ onMounted(() => {
             :options="models"
             placeholder="请选择模型"
             @change="handleModelChange"
-          />
+          >
+            <template #prepend>
+              <Icon
+                name="Doc"
+                style="
+                  width: 12px;
+                  height: 12px;
+                  margin-left: -8px;
+                  margin-right: 8px;
+                "
+              />
+            </template>
+          </Select>
         </FormItem>
 
         <div :key="form.model_id || Date.now()" style="min-height: 200px">

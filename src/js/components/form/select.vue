@@ -96,6 +96,7 @@ const displayValue = (val: any) => {
       :class="[open ? 'border-brand-1' : 'border-line-2']"
     >
       <ComboboxTrigger class="flex w-full items-center">
+        <slot name="prepend"></slot>
         <ComboboxInput
           v-model="search"
           class="!bg-transparent outline-none selection:bg-grass5 placeholder-stone-400 h-8 w-full"

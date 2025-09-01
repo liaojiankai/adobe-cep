@@ -14,6 +14,7 @@ export type IconName =
   | 'Gou'
   | 'Random'
   | 'ImageLoading'
+  | 'Doc'
   | 'Check';
 
 // 导出格式化后的图标对象
