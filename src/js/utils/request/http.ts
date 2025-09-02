@@ -221,7 +221,6 @@ export const proxyRequest = async (
 export const createProxy = (baseConfig: Partial<ProxyRequestOptions>) => {
   return {
     request: async (url: string, options?: ProxyRequestOptions) => {
-      console.log('baseConfig:', baseConfig);
       return proxyRequest(url, { ...baseConfig, ...options });
     },
     // get: (url: string, options?: Omit<ProxyRequestOptions, 'method'>) => {

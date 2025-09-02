@@ -117,9 +117,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div
-    class="flex items-center justify-center min-h-screen bg-background font-base"
-  >
+  <div class="flex items-center justify-center min-h-screen font-base">
     <div class="w-full max-w-sm rounded p-8">
       <header class="text-center mb-8">
         <h1 class="text-[32px] font-bold text-text-1 leading-sm">

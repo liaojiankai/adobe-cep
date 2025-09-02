@@ -9,7 +9,7 @@ const config: CEP_Config = {
   symlink: 'local',
   port: 3000,
   servePort: 5000,
-  startingDebugPort: 8860,
+  startingDebugPort: 8080,
   extensionManifestVersion: 6.0,
   requiredRuntimeVersion: 9.0,
   hosts: [
@@ -55,7 +55,7 @@ const config: CEP_Config = {
     {
       mainPath: './main/index.html',
       name: 'main',
-      panelDisplayName: 'Bolt CEP',
+      panelDisplayName: '智能体',
       autoVisible: true,
       minWidth: 390,
       minHeight: 450,

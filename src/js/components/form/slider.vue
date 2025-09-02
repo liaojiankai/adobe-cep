@@ -213,7 +213,7 @@ const handleMouseLeave = () => {
 .slider-tooltip {
   padding: var(--space-50) var(--space-100);
   border-radius: var(--radius-xs);
-  background: var(--fill-2);
+  background: var(--fill-1);
 }
 
 .slider-tooltip-always {
@@ -227,7 +227,7 @@ const handleMouseLeave = () => {
 
 .slider-tooltip-arrow {
   border: 6px solid transparent;
-  border-top-color: var(--fill-2);
+  border-top-color: var(--fill-1);
   margin-top: -1px;
 }
 </style>

@@ -149,11 +149,12 @@ defineExpose({
     >
     </Upload>
   </FormItem>
+
   <div v-loading="loading" class="h-[84px] bg-fill-1 flex-center mb-3">
     <Image
       v-if="fileUrl"
       :key="fileUrl"
-      style="border: 0.5px solid #fff; background-color: #fff"
+      style="background-color: #fff"
       :src="fileUrl"
       fit="scale-down"
       class="!h-[72px]"

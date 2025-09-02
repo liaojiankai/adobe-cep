@@ -7,17 +7,22 @@ type Props = {
   tooltip?: string;
   icon?: IconName;
   error?: string;
+  truncate?: boolean;
 };
 
-withDefaults(defineProps<Props>(), {});
+withDefaults(defineProps<Props>(), {
+  truncate: true,
+});
 </script>
 
 <template>
   <div class="mb-2 flex min-h-8 items-start">
     <!-- 带搜索的单选 -->
+
     <div
-      class="flex items-center gap-1 w-[120px] min-h-8"
-      style="flex: 0 0 120px"
+      class="flex items-center gap-1 min-h-8"
+      :class="{ 'w-120px': truncate }"
+      :style="`${truncate ? 'flex: 0 0 120px' : ''}`"
     >
       <slot name="tooltip">
         <template v-if="tooltip">
@@ -29,7 +34,10 @@ withDefaults(defineProps<Props>(), {});
         </template>
       </slot>
       <slot name="label">
-        <div class="line-clamp-1 pr-2 max-w-24 inline-block truncate">
+        <div
+          class="line-clamp-1 pr-2 inline-block truncate"
+          :class="{ ' max-w-24': truncate }"
+        >
           {{ label }}
         </div>
       </slot>

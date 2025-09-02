@@ -16,6 +16,7 @@ export type IconName =
   | 'ImageLoading'
   | 'Doc'
   | 'Group'
+  | 'Closed'
   | 'Check';
 
 // 导出格式化后的图标对象

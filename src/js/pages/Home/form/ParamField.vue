@@ -3,6 +3,7 @@ import { Select, Slider, Switch } from '@/components/form';
 
 import ChooseImage from '../components/ChooseImage.vue';
 import FormItem from '../components/FormItem.vue';
+import ReferImage from './ReferImage.vue';
 
 type Props = {
   label: string;
@@ -52,13 +53,15 @@ const visible = computed(() => {
 <template>
   <div v-if="visible">
     <!-- 主图选择组件 -->
-    <ChooseImage
-      v-if="field.type === 'image'"
-      v-model="modelValue"
-      :label="label"
-      :tooltip="tooltip"
-      :error="error"
-    />
+
+    <template v-if="field.type === 'image' && field.name === 'origin_image'">
+      <ChooseImage
+        v-model="modelValue"
+        :label="label"
+        :tooltip="tooltip"
+        :error="error"
+      />
+    </template>
 
     <template v-else-if="field.type === 'prompt'">
       <div class="mb-2 pt-1">
@@ -78,6 +81,9 @@ const visible = computed(() => {
         :tooltip="tooltip"
         :error="error"
       >
+        <template v-if="field.type === 'image'">
+          <ReferImage v-model="modelValue" />
+        </template>
         <template v-if="['int', 'float'].includes(field.type)">
           <Slider
             v-model="modelValue"
@@ -85,6 +91,7 @@ const visible = computed(() => {
             :max="field.max_value || 10"
             show-max
             :step="field.max_value === 1 ? 0.01 : 1"
+            show-tooltip
           />
         </template>
 

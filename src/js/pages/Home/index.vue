@@ -9,7 +9,6 @@ import { createPrediction, queryModels } from '@/services/model_server';
 import { useAuthStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
 
-import ChooseImage from './components/ChooseImage.vue';
 import XImage from './components/Image.vue';
 import ImageLoading from './components/ImageLoading.vue';
 import Popover from './components/Popover.vue';
@@ -35,7 +34,6 @@ const { queues, pos } = storeToRefs(taskStore);
 //   return queues.value.filter(item => item.state === 'running').length;
 // });
 
-const isGenerating = ref(false);
 const models = ref<Options[]>([]);
 const expand = ref(false);
 const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
@@ -58,6 +56,25 @@ const curFields: ComputedRef<any> = computed(() => {
 
 const isRunning = computed(() => {
   return queues.value.filter(item => item.state === 'running')?.length;
+});
+const isQueued = computed(() => {
+  return queues.value.filter(item => item.state === 'queued')?.length;
+});
+
+const canSubmit = computed(() => {
+  return !isQueued.value || !isRunning.value || !loading.value;
+});
+const submitText = computed(() => {
+  if (isQueued.value) {
+    return '排队中';
+  }
+  if (isRunning.value) {
+    return '生成中';
+  }
+  if (loading.value) {
+    return '提交中';
+  }
+  return '生成';
 });
 
 watch(
@@ -137,6 +154,7 @@ const hasSeed = computed(() => {
 });
 
 const onSubmit = async () => {
+  if (!canSubmit.value || loading.value) return;
   errors.value = {};
   const params = popoverRef.value?.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
@@ -194,7 +212,7 @@ onMounted(() => {
           .filter((item: any) => item.value) || [];
 
       // !todo
-      form.value.model_id = models.value?.[4]?.value || null;
+      form.value.model_id = models.value?.[13]?.value || null;
     })
     .finally(() => {
       loading.value = false;
@@ -238,17 +256,7 @@ onMounted(() => {
         <div :key="form.model_id || Date.now()">
           <!-- params -->
           <template v-for="field in curFields?.params || []" :key="field.name">
-            <!-- 图片字段特殊处理 -->
-            <ChooseImage
-              v-if="field.type === 'image'"
-              v-model="form[field.name]"
-              :label="field.rename"
-              :tooltip="field.description.zh"
-              :error="errors[field.name]"
-            />
-            <!-- 其他字段使用ParamField -->
             <ParamField
-              v-else
               v-model="form[field.name]"
               :form="form"
               :field="field"
@@ -299,13 +307,13 @@ onMounted(() => {
           <button
             class="btn-primary flex-1 gap-2 h-10 rounded-[60px] bg-[#2680EC]"
             :class="{
-              'opacity-80 cursor-not-allowed': isLoading || !!isRunning,
+              'opacity-80 cursor-not-allowed': canSubmit,
             }"
-            :disabled="isLoading || !!isRunning"
+            :disabled="!canSubmit"
             @click="onSubmit"
           >
             <Icon name="Magic" />
-            <span>{{ isLoading ? '生图中' : '生成' }}</span>
+            <span>{{ submitText }}</span>
           </button>
 
           <Popover
