@@ -5,15 +5,15 @@ import dayjs from 'dayjs';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
-import { queryModels } from '@/services/model_server';
+import { createPrediction, queryModels } from '@/services/model_server';
 import { useAuthStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
 
 import ChooseImage from './components/ChooseImage.vue';
-import FormItem from './components/FormItem.vue';
 import XImage from './components/Image.vue';
 import ImageLoading from './components/ImageLoading.vue';
 import Popover from './components/Popover.vue';
+import Progress from './components/Progress.vue';
 import ParamField from './form/ParamField.vue';
 
 type Options = {
@@ -54,6 +54,10 @@ const curFields: ComputedRef<any> = computed(() => {
   if (!models.value?.length) return {};
   const data = models.value.find(item => item.value === form.value.model_id);
   return data;
+});
+
+const isRunning = computed(() => {
+  return queues.value.filter(item => item.state === 'running')?.length;
 });
 
 watch(
@@ -154,8 +158,8 @@ const onSubmit = async () => {
   const current = models.value.filter(item => item.value === model_id);
   const label = current[0].label;
   const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
-  // const res = await createPrediction({ input: data });
-  // const uid =
+  const res = await createPrediction({ input: data });
+  console.log('res: ', res);
 
   await to(
     taskStore.push({
@@ -173,13 +177,6 @@ const onSubmit = async () => {
     })
   );
   closedLoading();
-
-  // const res = await createPrediction({ input: data });
-  // console.log(res);
-
-  // const taskId = res.prediction_id;
-
-  // task.addTask(taskId);
 };
 
 const loading = ref(false);
@@ -210,7 +207,14 @@ onMounted(() => {
     <!-- 工作流配置参数区域 - 固定，不滚动 -->
     <div class="workflow-config-section">
       <div class="p-5 max-w-3xl mx-auto">
-        <FormItem label="模型" icon="Question">
+        <div class="flex items-center gap-2 mb-3">
+          <div
+            class="flex gap-1.5 h-8 w-[62px] rounded-sm items-center justify-center"
+            style="border: 1.2px solid var(--line-2)"
+          >
+            <Icon name="Group" class="w-3 h-3" />
+            <Icon name="Down" class="w-4 h-4" />
+          </div>
           <Select
             v-model="form.model_id"
             :options="models"
@@ -229,9 +233,9 @@ onMounted(() => {
               />
             </template>
           </Select>
-        </FormItem>
+        </div>
 
-        <div :key="form.model_id || Date.now()" style="min-height: 200px">
+        <div :key="form.model_id || Date.now()">
           <!-- params -->
           <template v-for="field in curFields?.params || []" :key="field.name">
             <!-- 图片字段特殊处理 -->
@@ -295,13 +299,13 @@ onMounted(() => {
           <button
             class="btn-primary flex-1 gap-2 h-10 rounded-[60px] bg-[#2680EC]"
             :class="{
-              'opacity-80 cursor-not-allowed': isLoading || isGenerating,
+              'opacity-80 cursor-not-allowed': isLoading || !!isRunning,
             }"
-            :disabled="isLoading || isGenerating"
+            :disabled="isLoading || !!isRunning"
             @click="onSubmit"
           >
             <Icon name="Magic" />
-            <span>{{ isLoading ? '正在提交' : '生成' }}</span>
+            <span>{{ isLoading ? '生图中' : '生成' }}</span>
           </button>
 
           <Popover
@@ -310,7 +314,9 @@ onMounted(() => {
               curFields?.params?.some((item: any) => item.name === 'seed')
             "
           >
-            <div class="btn-primary size-9 rounded-full !bg-fill-4">
+            <div
+              class="bg-fill-3 size-9 rounded-full border !border-line-2 flex-center"
+            >
               <Icon name="Down" class="size-5" />
             </div>
           </Popover>
@@ -324,6 +330,10 @@ onMounted(() => {
             </div>
           </div>
         </div>
+        <Progress
+          v-if="queues.filter(item => item.state === 'running').length"
+          :key="queues.filter(item => item.state === 'running')[0].uid"
+        />
       </div>
     </div>
 

@@ -113,12 +113,13 @@
   }
 
   .input-base::placeholder {
-    color: var(--text-3);
+    color: var(--text-2);
+    font-size: 11px;
   }
 
-  .input-base:hover:not(:disabled):not(:focus) {
+  /* .input-base:hover:not(:disabled):not(:focus) {
     border-color: var(--line-1);
-  }
+  } */
 
   .input-base:focus {
     border-color: var(--brand-1);

@@ -56,10 +56,6 @@
   --primary-color-active: #4b9cf5;
 
   // Status colors (状态色)
-  --error-color: #ef4444;
-  --success-color: #10b981;
-  --warning-color: #f59e0b;
-  --info-color: #3b82f6;
 
   --base-font-size: 12px;
 
@@ -77,16 +73,14 @@
   --primary-color: #2680ec;
 
   // Status colors (状态色)
-  --error-color: #ef4444;
-  --success-color: #10b981;
-  --warning-color: #f59e0b;
-  --info-color: #3b82f6;
 
   // 文字色系
   --text-1: #fff; // Gray-25 (主要文字)
   --text-2: #b9b9b9; // Gray-75 (次要文字)
   --text-3: #5a5a5a; // Gray-200 (辅助文字)
-  --text-4: #808080;
+  --text-4: #2680ec;
+  --text-5: #388ef0; // 图标选中;
+  --text-6: #4b9cf5; // 字体-默认
 
   // 填充色系
   --fill-1: #252525; // 主要填充
@@ -126,15 +120,14 @@
   --text-3: #5a5a5a; // Gray-200 (辅助文字)
 
   // 填充色系
-  --fill-1: #252525; // 主要填充
-  --fill-2: #323232; // 次要填充
-  --fill-3: #2f2f2f; // 三级填充
-  --fill-4: #3e3e3e; // 四级填充
-  --fill-5: #4a4a4a; // 五级填充
+  --fill-1: #252525; // 背景+框底色
+  --fill-2: #323232; // 次级背景
+  --fill-3: #2f2f2f; // 下拉背景
+  --fill-4: #3e3e3e; // 按钮描边
 
   // 线条色系
   --line-1: #343434; // --border-color: var(--line-2); // --border: 1px solid var(--line-1); // // 边框
-  --line-2: #3e3e3e;
+  --line-2: #4a4a4a;
 }
 
 .light {
@@ -182,169 +175,3 @@
   // --border: 1px solid var(--line-1);
   // --border-color: var(--line-2);
 }
-
-// // ==================== 四种灰度主题 ====================
-
-// .theme-light-gray {
-//   // 背景色 - rgb(240, 240, 240) = #f0f0f0
-//   --background-color: #f0f0f0;
-
-//   // Brand colors
-//   --brand-1: #2680ec; // Primary Blue
-//   --brand-2: #388ef0; // Blue-600
-//   --brand-3: #4b9cf5; // Blue-700
-
-//   // Primary color (主色)
-//   --primary-color: #2680ec;
-
-//   // Status colors (状态色)
-//   --error-color: #ef4444;
-//   --success-color: #10b981;
-//   --warning-color: #f59e0b;
-//   --info-color: #3b82f6;
-
-//   // 文字色系 (深色文字配浅背景)
-//   --text-1: #222; // 主要文字
-//   --text-2: #555; // 次要文字
-//   --text-3: #888; // 辅助文字
-
-//   // 填充色系 (基于背景色的深浅变化)
-//   --fill-1: #e8e8e8; // 主要填充
-//   --fill-2: #e0e0e0; // 次要填充
-//   --fill-3: #d8d8d8; // 三级填充
-//   --fill-4: #d0d0d0; // 四级填充
-//   --fill-5: #c8c8c8; // 五级填充
-
-//   // 线条色系
-//   --line-1: rgba(38, 128, 236, 0.4); // 主要边框 (主题色淡化)
-
-//   // 阴影系统
-//   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.1);
-//   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
-//   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.15);
-//   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.18);
-//   --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.2);
-// }
-
-// .theme-medium-gray {
-//   // 背景色 - rgb(184, 184, 184) = #b8b8b8
-//   --background-color: #b8b8b8;
-
-//   // Brand colors
-//   --brand-1: #2680ec; // Primary Blue
-//   --brand-2: #388ef0; // Blue-600
-//   --brand-3: #4b9cf5; // Blue-700
-
-//   // Primary color (主色)
-//   --primary-color: #2680ec;
-
-//   // Status colors (状态色)
-//   --error-color: #ef4444;
-//   --success-color: #10b981;
-//   --warning-color: #f59e0b;
-//   --info-color: #3b82f6;
-
-//   // 文字色系 (中性配色)
-//   --text-1: #000; // 主要文字
-//   --text-2: #333; // 次要文字
-//   --text-3: #666; // 辅助文字
-
-//   // 填充色系
-//   --fill-1: #a8a8a8; // 主要填充
-//   --fill-2: #9f9f9f; // 次要填充
-//   --fill-3: #969696; // 三级填充
-//   --fill-4: #8d8d8d; // 四级填充
-//   --fill-5: #848484; // 五级填充
-
-//   // 线条色系
-//   --line-1: rgba(38, 128, 236, 0.5); // 主要边框 (主题色淡化)
-
-//   // 阴影系统
-//   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
-//   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.18);
-//   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.2);
-//   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.25);
-//   --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.3);
-// }
-
-// .theme-dark-gray {
-//   // 背景色 - rgb(83, 83, 83) = #535353
-//   --background-color: #535353;
-
-//   // Brand colors
-//   --brand-1: #2680ec; // Primary Blue
-//   --brand-2: #388ef0; // Blue-600
-//   --brand-3: #4b9cf5; // Blue-700
-
-//   // Primary color (主色)
-//   --primary-color: #2680ec;
-
-//   // Status colors (状态色)
-//   --error-color: #ef4444;
-//   --success-color: #10b981;
-//   --warning-color: #f59e0b;
-//   --info-color: #3b82f6;
-
-//   // 文字色系 (浅色文字配深背景)
-//   --text-1: #fff; // 主要文字
-//   --text-2: #ddd; // 次要文字
-//   --text-3: #bbb; // 辅助文字
-
-//   // 填充色系
-//   --fill-1: #464646; // 主要填充
-//   --fill-2: #3f3f3f; // 次要填充
-//   --fill-3: #383838; // 三级填充
-//   --fill-4: #313131; // 四级填充
-//   --fill-5: #2a2a2a; // 五级填充
-
-//   // 线条色系
-//   --line-1: rgba(38, 128, 236, 0.6); // 主要边框 (主题色淡化)
-
-//   // 阴影系统
-//   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-//   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-//   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
-//   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.45);
-//   --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.5);
-// }
-
-// .theme-charcoal {
-//   // 背景色 - rgb(50, 50, 50) = #323232
-//   --background-color: #323232;
-
-//   // Brand colors
-//   --brand-1: #2680ec; // Primary Blue
-//   --brand-2: #388ef0; // Blue-600
-//   --brand-3: #4b9cf5; // Blue-700
-
-//   // Primary color (主色)
-//   --primary-color: #2680ec;
-
-//   // Status colors (状态色)
-//   --error-color: #ef4444;
-//   --success-color: #10b981;
-//   --warning-color: #f59e0b;
-//   --info-color: #3b82f6;
-
-//   // 文字色系 (高对比度浅色文字)
-//   --text-1: #fff; // 主要文字
-//   --text-2: #eee; // 次要文字
-//   --text-3: #ccc; // 辅助文字
-
-//   // 填充色系
-//   --fill-1: #282828; // 主要填充
-//   --fill-2: #242424; // 次要填充
-//   --fill-3: #202020; // 三级填充
-//   --fill-4: #1c1c1c; // 四级填充
-//   --fill-5: #181818; // 五级填充
-
-//   // 线条色系
-//   --line-1: rgba(38, 128, 236, 0.7); // 主要边框 (主题色淡化)
-
-//   // 阴影系统
-//   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-//   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
-//   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
-//   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.55);
-//   --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.6);
-// }

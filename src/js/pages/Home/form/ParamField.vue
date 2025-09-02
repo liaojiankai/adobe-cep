@@ -59,6 +59,18 @@ const visible = computed(() => {
       :tooltip="tooltip"
       :error="error"
     />
+
+    <template v-else-if="field.type === 'prompt'">
+      <div class="mb-2 pt-1">
+        <textarea
+          :id="field.name"
+          v-model="modelValue"
+          :placeholder="label"
+          class="input-base bg-fill-2 rounded-sm w-full px-3 py-2 min-h-[20px]"
+        />
+      </div>
+    </template>
+
     <template v-else>
       <FormItem
         :label="label"
@@ -94,17 +106,19 @@ const visible = computed(() => {
         </template>
 
         <template v-else-if="field.type === 'bool'">
-          <Switch v-model="modelValue" />
+          <div class="h-8 flex items-center">
+            <Switch v-model="modelValue" />
+          </div>
         </template>
 
-        <template v-else-if="field.type === 'prompt'">
+        <!-- <template v-else-if="field.type === 'prompt'">
           <textarea
             :id="field.name"
             v-model="modelValue"
             :placeholder="field.description.zh"
             class="input-base bg-fill-2 rounded-sm w-full px-3 py-2 min-h-[100px]"
           />
-        </template>
+        </template> -->
         <template v-else-if="field.type === 'string'">
           <input
             :id="field.name"

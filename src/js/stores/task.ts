@@ -25,11 +25,13 @@ type Task = {
   [KEY: string]: any;
 };
 
-const pool = createPollingTaskPool(1 * 1000);
+const pool = createPollingTaskPool(5 * 1000);
 
 const next = async () => {
   const _nextTask = useTaskStore().getNext();
-
+  // if (_nextTask?.max - 1 === _nextTask?.index) {
+  //   pool.removeTask(_nextTask.id);
+  // }
   if (_nextTask) {
     const res = await createPrediction({ input: _nextTask.reqData });
     const id = res.prediction_id;
@@ -46,6 +48,8 @@ const next = async () => {
 
 pool.setTaskCallback(async (taskId: string) => {
   const res = await getPrediction(taskId);
+  useTaskStore().getPos(taskId);
+
   const taskStore = useTaskStore();
   const current = taskStore.findOne(taskId);
   if (res.status === 'succeeded') {
@@ -67,7 +71,6 @@ pool.setTaskCallback(async (taskId: string) => {
       const createRes = await createPrediction({ input: current.reqData });
       const id = res.prediction_id;
       const uid = current.uid;
-      // useTaskStore().getPos(id);
       pool.addTask(createRes.prediction_id);
       taskStore.update({
         id,
@@ -89,7 +92,6 @@ pool.setTaskCallback(async (taskId: string) => {
       const createRes = await createPrediction({ input: current.reqData });
       const id = res.prediction_id;
       const uid = current.uid;
-      // useTaskStore().getPos(id);
       pool.addTask(createRes.prediction_id);
       taskStore.update({
         id,
@@ -146,13 +148,11 @@ export const useTaskStore = defineStore(
 
     // Getters
     onMounted(() => {
-      setInterval(() => {
-        const token = localStorage.getItem('token');
-        if (!token) return;
-        const { currentTask } = pool.getStatus();
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const { currentTask } = pool.getStatus();
 
-        getPos(currentTask || '0');
-      }, 2000);
+      getPos(currentTask || '0');
     });
 
     // Actions

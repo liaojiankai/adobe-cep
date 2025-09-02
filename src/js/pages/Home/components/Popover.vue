@@ -94,7 +94,7 @@ defineExpose({
         side="bottom"
         prioritize-position
         :collision-padding="{ top: 10, right: 20 }"
-        class="z-30 rounded-sm p-5 bg-fill-2"
+        class="z-30 rounded-sm p-5 bg-fill-3"
       >
         <div class="flex flex-col gap-2.5 text-text-1 text-base">
           <p class="font-semibold mb-2">常用参数</p>
@@ -165,7 +165,7 @@ defineExpose({
           </div>
         </div>
 
-        <PopoverArrow class="fill-fill-2 stroke-fill-2" />
+        <PopoverArrow class="fill-fill-3 stroke-fill-3" />
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>
@@ -173,6 +173,6 @@ defineExpose({
 
 <style lang="scss" scoped>
 .btn {
-  @apply flex items-center gap-0.5 text-text-2 rounded-sm bg-fill-1 px-3 py-1.5 border border-solid border-line-3 hover:text-text-1;
+  @apply flex items-center gap-0.5 text-text-2 rounded-sm bg-fill-2 px-3 py-1.5 border border-solid border-line-3 hover:text-text-1;
 }
 </style>

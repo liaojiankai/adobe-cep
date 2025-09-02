@@ -39,9 +39,8 @@ onMounted(() => {
 
 <template>
   <div
-    class="app bg-color h-full text-sm text-text-1 min-h-[100vh]"
+    class="app r h-full text-sm text-text-1 min-h-[100vh] bg-fill-2"
     :class="appStore.theme"
-    :style="{ backgroundColor: '#2F2F2F' }"
   >
     <!-- :style="{ backgroundColor: appStore.bgColor }" -->
     <div class="app-content">

@@ -92,7 +92,7 @@ const displayValue = (val: any) => {
     @update:open="onOpenChange"
   >
     <ComboboxAnchor
-      class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-2 flex items-center"
+      class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-3 flex items-center"
       :class="[open ? 'border-brand-1' : 'border-line-2']"
     >
       <ComboboxTrigger class="flex w-full items-center">
@@ -114,7 +114,7 @@ const displayValue = (val: any) => {
     </ComboboxAnchor>
 
     <ComboboxContent
-      class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-2 w-full py-2"
+      class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-3 w-full py-2"
     >
       <ComboboxViewport class="p-[5px] max-h-[200px] w-full">
         <!-- 加载状态 -->

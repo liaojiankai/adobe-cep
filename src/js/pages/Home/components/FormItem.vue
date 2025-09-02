@@ -24,7 +24,7 @@ withDefaults(defineProps<Props>(), {});
           <Icon
             :name="icon!"
             :title="tooltip"
-            class="size-[12px] mt-[1px] cursor-pointer"
+            class="size-[13px] cursor-pointer mr-0.5"
           />
         </template>
       </slot>
@@ -34,6 +34,7 @@ withDefaults(defineProps<Props>(), {});
         </div>
       </slot>
     </div>
+
     <slot></slot>
   </div>
   <div v-if="error" class="pl-[120px] pb-2 text-error">
