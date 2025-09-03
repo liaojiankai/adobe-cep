@@ -168,9 +168,7 @@ const onSubmit = async () => {
       state: 'running',
       prompt: data.prompt || '',
       seed: data.seed ?? (params?.seed || 0),
-      result: [
-        'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
-      ],
+      result: [],
       reqData: data,
       uid: generateRequestId(),
       index: 0,
@@ -351,7 +349,7 @@ onMounted(() => {
             </div>
             <div class="flex flex-wrap gap-2">
               <template v-for="(pic, idx) in item.result" :key="idx">
-                <XImage :src="pic" :item="item" />
+                <XImage v-if="pic" :src="pic" :item="item" />
               </template>
               <div
                 v-if="
@@ -362,12 +360,7 @@ onMounted(() => {
               >
                 FAILED
               </div>
-              <ImageLoading
-                v-if="
-                  item.max - 1 != item.index ||
-                  (item.max === 1 && !item.result?.length)
-                "
-              />
+              <ImageLoading v-if="item.state === 'running'" />
             </div>
 
             <!-- 多次请求的进度条显示 -->

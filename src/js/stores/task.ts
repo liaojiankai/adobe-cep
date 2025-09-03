@@ -98,7 +98,7 @@ pool.setTaskCallback(async (taskId: string) => {
         id,
         uid,
         state: 'running',
-        result: [...result],
+        result: [...result, ''],
         index: index + 1,
       });
     } else {
@@ -158,6 +158,7 @@ export const useTaskStore = defineStore(
         seed: 974777616,
         result: [
           'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
+          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
         ],
         reqData: {
           model_id: 'comfyui_extract-line-draft-no-people',

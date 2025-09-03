@@ -30,6 +30,8 @@ export const useCepStore = defineStore('cep', () => {
 
     const _layers = await getLayers();
 
+    console.log('_layers: ', _layers);
+
     const options = _layers
       .filter(layer => layer.visible)
       .map(layer => ({
