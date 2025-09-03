@@ -43,6 +43,7 @@ watch(
 const handleSignout = () => {
   // 执行登出操作
   authStore.logout();
+  taskStore.clear();
   // 重定向到登录页面
   router.push('/login');
 };

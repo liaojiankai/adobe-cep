@@ -3,8 +3,9 @@ import { Icon, Image } from '@/components';
 import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
+import { useLayerOptions } from '@/composables';
 import { BASE_API_URL } from '@/constants';
-import { getLayers, getPNG } from '@/ipc';
+import { getPNG } from '@/ipc';
 import { getFile } from '@/services/file';
 import { upload } from '@/services/model_server';
 import { combineURLs, getToken, to } from '@/utils';
@@ -12,6 +13,8 @@ import { combineURLs, getToken, to } from '@/utils';
 type Props = {};
 
 withDefaults(defineProps<Props>(), {});
+
+const { layerOptions, addTemplateOptions } = useLayerOptions();
 
 const fileUrl = defineModel('modelValue', {
   //  modelValue?: string | null;
@@ -29,14 +32,8 @@ const handleUploadSuccess = (file: UploadFile) => {
 
   fileUrl.value = url;
   // const options = layers.value
-  const index = layers.value.findIndex(item => item.value === 'url');
-  if (index === -1) {
-    layers.value.push({
-      label: filename.value,
-      value: url,
-      isCanvas: false,
-    });
-  }
+
+  addTemplateOptions({ label: filename.value, value: url });
   selectValue.value = url;
 };
 
@@ -46,28 +43,6 @@ const handleUploadError = (file: any, error: Error) => {
   errorMes.value = error;
   alert(`文件 ${file.name} 上传失败: ${error.message}`);
 };
-
-const layers = ref<any[]>([]);
-
-const canvasOption = {
-  label: '当前画布',
-  value: -1,
-  isCanvas: true,
-};
-
-onMounted(async () => {
-  const _layers = await getLayers();
-  console.log('Layers:', layers);
-  const options = _layers
-    .filter(layer => layer.visible)
-    .map(layer => ({
-      label: layer.name,
-      value: layer.index,
-      isCanvas: true,
-    }));
-
-  layers.value = [canvasOption, ...options];
-});
 
 const layerToUrl = async (index: number, fileName: string) => {
   const localPath = await getPNG(index, fileName);
@@ -148,7 +123,7 @@ defineExpose({
   <template v-if="!fileUrl && selectValue === ''">
     <Select
       v-model="selectValue"
-      :options="layers"
+      :options="layerOptions"
       class="flex-1"
       size="medium"
       :disabled="false"

@@ -29,9 +29,9 @@ const pool = createPollingTaskPool(5 * 1000);
 
 const next = async () => {
   const _nextTask = useTaskStore().getNext();
-  // if (_nextTask?.max - 1 === _nextTask?.index) {
-  //   pool.removeTask(_nextTask.id);
-  // }
+  if (_nextTask!.max - 1 === _nextTask?.index) {
+    pool.removeTask(_nextTask!.id as any);
+  }
   if (_nextTask) {
     const res = await createPrediction({ input: _nextTask.reqData });
     const id = res.prediction_id;
@@ -52,6 +52,7 @@ pool.setTaskCallback(async (taskId: string) => {
 
   const taskStore = useTaskStore();
   const current = taskStore.findOne(taskId);
+  console.log('res: ', res.status);
   if (res.status === 'succeeded') {
     if (!current) {
       return;
@@ -97,7 +98,7 @@ pool.setTaskCallback(async (taskId: string) => {
         id,
         uid,
         state: 'running',
-        result: [...result, 'failed'],
+        result: [...result],
         index: index + 1,
       });
     } else {
@@ -105,14 +106,21 @@ pool.setTaskCallback(async (taskId: string) => {
         id: taskId,
         state: 'failed',
         result: [...result, 'failed'],
+        index: index + 1,
       });
       next();
       // taskStore.remove(taskId);
     }
   } else if (res.status === 'queued') {
+    let _state: any = 'queued';
+    console.log(current?.state === 'queued', current?.state);
+    console.log(current);
+    if (current!.index > 0) {
+      _state = current?.state === 'queued' ? 'queued' : current?.state;
+    }
     useTaskStore().update({
       id: taskId,
-      state: 'queued',
+      state: 'running',
     });
   } else if (res.status === 'running') {
     useTaskStore().update({
@@ -138,9 +146,31 @@ export const useTaskStore = defineStore(
     removeActiveTask: () => void;
     removeQueuedTask: () => void;
     findOne: (id: string) => Task | undefined;
+    clear: () => void;
   } => {
     // State
-    const queues = ref<Task[]>([]);
+    const queues = ref<Task[]>([
+      {
+        label: '线稿提取助手－无人物',
+        createdAt: '2025-09-03 13:21:10',
+        state: 'succeeded',
+        prompt: '',
+        seed: 974777616,
+        result: [
+          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
+        ],
+        reqData: {
+          model_id: 'comfyui_extract-line-draft-no-people',
+          origin_image:
+            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+          seed: 974777616,
+        },
+        uid: 'c4a70d59d8b9d4fbc9ddc1',
+        index: 0,
+        max: 1,
+        id: '6ba8d5331f75451f9b90ffba94a993fc',
+      },
+    ]);
     const pos = ref({
       position: 0,
       total: 0,
@@ -171,7 +201,7 @@ export const useTaskStore = defineStore(
       if (!isRunning) {
         const createRes = await createPrediction({ input: data.reqData });
         const taskId = createRes.prediction_id;
-        // getPos(taskId);
+        getPos(taskId);
         const res = await getPrediction(taskId);
         pool.addTask(taskId);
 
@@ -247,6 +277,11 @@ export const useTaskStore = defineStore(
       pool.clear();
     };
 
+    const clear = () => {
+      queues.value = [];
+      pool.clear();
+    };
+
     return {
       // State
       queues,
@@ -258,6 +293,7 @@ export const useTaskStore = defineStore(
       remove,
       getNext,
       findOne,
+      clear,
 
       getPos,
       removePaddingTask,

@@ -3,8 +3,9 @@ import { Image } from '@/components';
 import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
+import { useLayerOptions } from '@/composables';
 import { BASE_API_URL } from '@/constants';
-import { getLayers, getPNG } from '@/ipc';
+import { getPNG } from '@/ipc';
 import { getFile } from '@/services/file';
 import { upload } from '@/services/model_server';
 import { combineURLs, getToken, to } from '@/utils';
@@ -17,6 +18,8 @@ type Props = {
 };
 
 withDefaults(defineProps<Props>(), {});
+
+const { layerOptions, addTemplateOptions } = useLayerOptions();
 
 const fileUrl = defineModel('modelValue', {
   //  modelValue?: string | null;
@@ -35,14 +38,8 @@ const handleUploadSuccess = (file: UploadFile) => {
 
   fileUrl.value = url;
   // const options = layers.value
-  const index = layers.value.findIndex(item => item.value === 'url');
-  if (index === -1) {
-    layers.value.push({
-      label: filename.value,
-      value: url,
-      isCanvas: false,
-    });
-  }
+  addTemplateOptions({ label: filename.value, value: url });
+
   selectValue.value = url;
 };
 
@@ -53,31 +50,6 @@ const handleUploadError = (file: any, error: Error) => {
   alert(`文件 ${file.name} 上传失败: ${error.message}`);
 };
 // [ { "index": 0, "name": "文本", "visible": true, "locked": false, "typename": "Layer" }, { "index": 1, "name": "T 恤缩览图", "visible": true, "locked": false, "typename": "Layer" }, { "index": 2, "name": "图稿", "visible": true, "locked": false, "typename": "Layer" }, { "index": 3, "name": "参考线", "visible": true, "locked": false, "typename": "Layer" } ]
-
-const layers = ref<any[]>([]);
-
-const canvasOption = {
-  label: '当前画布',
-  value: -1,
-  isCanvas: true,
-};
-
-onMounted(async () => {
-  const _layers = await getLayers();
-  console.log('Layers:', layers);
-  const options = _layers
-    .filter(layer => layer.visible)
-    .map(layer => ({
-      label: layer.name,
-      value: layer.index,
-      isCanvas: true,
-    }));
-
-  layers.value = [canvasOption, ...options];
-  selectValue.value = canvasOption.value;
-});
-
-const temp = ref();
 
 const layerToUrl = async (index: number, fileName: string) => {
   const localPath = await getPNG(index, fileName);
@@ -94,7 +66,6 @@ const handleChange = async (value: string | number) => {
     return;
   }
   const index = Number(value);
-  temp.value = index;
   const [err, url] = await to(layerToUrl(index, 'exported_layer.png'));
   loading.value = false;
   if (err) {
@@ -132,7 +103,7 @@ defineExpose({
     <!-- form[field.name] -->
     <Select
       v-model="selectValue"
-      :options="layers"
+      :options="layerOptions"
       class="flex-1"
       size="medium"
       :disabled="false"

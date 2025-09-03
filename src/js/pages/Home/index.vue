@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
-import { createPrediction, queryModels } from '@/services/model_server';
+import { queryModels } from '@/services/model_server';
 import { useAuthStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
 
@@ -62,7 +62,7 @@ const isQueued = computed(() => {
 });
 
 const canSubmit = computed(() => {
-  return !isQueued.value || !isRunning.value || !loading.value;
+  return !isQueued.value && !isRunning.value && !loading.value;
 });
 const submitText = computed(() => {
   if (isQueued.value) {
@@ -84,27 +84,7 @@ watch(
     form.value = {
       model_id: _copy.model_id,
     };
-    row?.files?.forEach((item: any) => {
-      if (item.min_value && item.max_value) {
-        console.log('item.name: ', item.name, item.max_value);
-        form.value[item.name] = item.max_value;
-      } else if (item.choices?.length) {
-        form.value[item.name] = item.choices[0];
-      } else {
-        form.value[item.name] = item.value;
-      }
-    });
-    curFields.value?.prompts?.forEach((item: any) => {
-      if (item.min_value && item.max_value) {
-        console.log('item.name: ', item.name, item.max_value);
-        form.value[item.name] = item.max_value;
-      } else if (item.choices?.length) {
-        form.value[item.name] = item.choices[0];
-      } else {
-        form.value[item.name] = item.value;
-      }
-    });
-    curFields.value?.params?.forEach((item: any) => {
+    row?.params?.forEach((item: any) => {
       if (item.min_value && item.max_value) {
         console.log('item.name: ', item.name, item.max_value);
         form.value[item.name] = item.max_value;
@@ -154,7 +134,7 @@ const hasSeed = computed(() => {
 });
 
 const onSubmit = async () => {
-  if (!canSubmit.value || loading.value) return;
+  if (!canSubmit.value) return;
   errors.value = {};
   const params = popoverRef.value?.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
@@ -164,11 +144,14 @@ const onSubmit = async () => {
   }
 
   const err = await check(data);
+  console.log('err: ', err);
+  isLoading.value = true;
 
   if (err) {
+    errors.value = err;
+    isLoading.value = false;
     return;
   }
-  isLoading.value = true;
 
   const requestCount = params?.requestCount || 1;
 
@@ -176,18 +159,18 @@ const onSubmit = async () => {
   const current = models.value.filter(item => item.value === model_id);
   const label = current[0].label;
   const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
-  const res = await createPrediction({ input: data });
-  console.log('res: ', res);
 
   await to(
     taskStore.push({
       // id: res.prediction_id,
       label,
       createdAt,
-      state: 'queued',
+      state: 'running',
       prompt: data.prompt || '',
       seed: data.seed ?? (params?.seed || 0),
-      result: [],
+      result: [
+        'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
+      ],
       reqData: data,
       uid: generateRequestId(),
       index: 0,
@@ -212,7 +195,7 @@ onMounted(() => {
           .filter((item: any) => item.value) || [];
 
       // !todo
-      form.value.model_id = models.value?.[13]?.value || null;
+      form.value.model_id = models.value?.[6]?.value || null;
     })
     .finally(() => {
       loading.value = false;
@@ -240,15 +223,7 @@ onMounted(() => {
             @change="handleModelChange"
           >
             <template #prepend>
-              <Icon
-                name="Doc"
-                style="
-                  width: 12px;
-                  height: 12px;
-                  margin-left: -8px;
-                  margin-right: 8px;
-                "
-              />
+              <Icon name="Doc" class="size-3 -ml-2 mr-2" />
             </template>
           </Select>
         </div>
@@ -307,7 +282,7 @@ onMounted(() => {
           <button
             class="btn-primary flex-1 gap-2 h-10 rounded-[60px] bg-[#2680EC]"
             :class="{
-              'opacity-80 cursor-not-allowed': canSubmit,
+              'opacity-80 cursor-not-allowed': !canSubmit,
             }"
             :disabled="!canSubmit"
             @click="onSubmit"
@@ -347,6 +322,7 @@ onMounted(() => {
 
     <!-- 分隔线 -->
     <div class="border-solid border-fill-1 w-full"></div>
+    {{ queues }}
 
     <!-- 工作流生成结果区域 - 可滚动 -->
     <div class="workflow-results-section">
@@ -376,14 +352,17 @@ onMounted(() => {
             </div>
             <div class="flex flex-wrap gap-2">
               <template v-for="(pic, idx) in item.result" :key="idx">
-                <div
-                  v-if="pic === 'failed'"
-                  class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
-                >
-                  FAILED
-                </div>
-                <XImage v-else :src="pic" :item="item" />
+                <XImage :src="pic" :item="item" />
               </template>
+              <div
+                v-if="
+                  item.state === 'succeeded' &&
+                  item.result?.every(item => item === 'failed')
+                "
+                class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
+              >
+                FAILED
+              </div>
               <ImageLoading
                 v-if="
                   item.max - 1 != item.index ||

@@ -18,6 +18,9 @@ export const csi = new CSInterface();
 export const EXT_ROOT = isCEPEnvironment ? csi?.getSystemPath('extension') : '';
 export const USER_DATA = isCEPEnvironment ? csi?.getSystemPath('userData') : '';
 
+console.log('EXT_ROOT: ', EXT_ROOT);
+console.log('USER_DATA: ', USER_DATA);
+
 export const EXP_FOLDER = EXT_ROOT
   ? path.join(EXT_ROOT, 'assets', 'export')
   : '';
