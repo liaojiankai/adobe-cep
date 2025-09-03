@@ -77,6 +77,13 @@ function checkCount() {
   }
 }
 
+function handleRandomSeed() {
+  // 只有在未勾选"固定"时才生成新的随机数
+  if (!isRandom.value) {
+    seed.value = genNumber();
+  }
+}
+
 defineExpose({
   getData: () => ({
     seed: seed.value,
@@ -94,71 +101,83 @@ defineExpose({
       <PopoverContent
         side="bottom"
         prioritize-position
-        :collision-padding="{ top: 10, right: 20 }"
+        :collision-padding="{ top: 10, right: 5 }"
         class="z-30 rounded-sm p-5 bg-fill-3"
       >
-        <div class="flex flex-col gap-2.5 text-text-1 text-base">
+        <div class="flex flex-col gap-3 text-text-1 text-base">
           <p class="font-semibold mb-2">常用参数</p>
-          <div class="flex gap-2">
-            <fieldset class="flex items-center gap-2 w-full">
-              <label class="w-20" for="requestCount"> 请求次数 </label>
-              <input
-                id="requestCount"
-                v-model="requestCount"
-                class="rounded-xs h-6 px-2 py-1 text-black w-[80px]"
-                type="number"
-                :min="1"
-                :max="10"
-                @blur="checkCount"
-              />
-            </fieldset>
+          
+          <!-- 请求次数部分 -->
+          <div class="flex items-center gap-2">
+            <label class="text-text-2 text-base font-semibold" for="requestCount">请求次数:</label>
+            <input
+              id="requestCount"
+              v-model="requestCount"
+              class="request-count-input"
+              type="number"
+              :min="1"
+              :max="10"
+              @blur="checkCount"
+            />
           </div>
-          <div v-if="hasSeed" class="flex gap-2">
-            <fieldset class="flex gap-2 items-center">
-              <label class="" for="hasSeed"> 种子值 </label>
+
+          <!-- 种子值部分 -->
+          <div v-if="hasSeed" class="flex items-center gap-2">
+            <label class="text-text-2 text-base font-semibold" for="seed">种子值:</label>
+            <!-- 种子值输入框 -->
+            <input
+              id="seed"
+              v-model="seed"
+              :disabled="isRandom"
+              class="seed-input"
+              type="number"
+              min="0"
+            />
+            <!-- 固定种子值复选框 -->
+            <div class="flex items-center gap-2">
               <Checkbox v-model="isRandom" />
-              <span>固定</span>
-            </fieldset>
-            <fieldset class="flex items-center gap-2">
-              <label class="" for="seed"> 种子值 </label>
-              <input
-                id="seed"
-                v-model="seed"
-                :disabled="isRandom"
-                class="rounded-xs h-6 px-2 py-1 text-black w-[120px]"
-                defaultValue=""
-                type="number"
-                min="0"
+              <span class="text-base text-gray-400">固定</span>
+            </div>
+            <!-- 随机生成按钮 -->
+            <div>
+              <Icon
+                name="Random"
+                class="cursor-pointer text-text-2 hover:text-text-1 transition-colors"
+                @click="handleRandomSeed"
               />
-              <div>
-                <Icon
-                  name="Random"
-                  class="cursor-pointer"
-                  @click="seed = genNumber()"
-                />
-              </div>
-            </fieldset>
+            </div>
           </div>
 
-          <div class="mt-1 flex gap-2.5 items-center">
-            <div class="w-10">取消</div>
-            <button class="btn" @click="handleRemoveActiveTask">
-              <Icon name="Forbid" />
-              <span>激活</span>
-            </button>
-            <button class="btn" @click="handleRemoveQueuedTask">
-              <Icon name="Forbid" />
-              <span>排队</span>
-            </button>
-            <button class="btn" @click="handleRemovePaddingTask">
-              <Icon name="Forbid" />
-              <span>全部</span>
-            </button>
+          <!-- 状态按钮部分 -->
+          <div class="flex items-center gap-2">
+            <label class="text-text-2 text-base font-semibold">状态:</label>
+            <div class="flex gap-1.5 items-center ml-10 w-72 justify-between">
+              <button class="btn btn-no-border" @click="handleRemoveActiveTask">
+                <MinusCircleOutlined />
+                <span>取消</span>
+              </button>
+              <button class="btn btn-dark" @click="handleRemoveActiveTask">
+                <InteractionOutlined /> 
+                <span>激活</span>
+              </button>
+              <button class="btn btn-dark" @click="handleRemoveQueuedTask">
+                <ClockCircleOutlined />
+                <span>排队</span>
+              </button>
+              <button class="btn btn-dark" @click="handleRemovePaddingTask">
+                <UnorderedListOutlined />
+                <span>全部</span>
+              </button>
+            </div>
           </div>
 
+          <!-- 分隔线 -->
+          <div class="separator-line"></div>
+
+          <!-- Logout 按钮 -->
           <div class="flex justify-end">
             <button
-              class="text-center btn-danger rounded-xs h-7 w-20"
+              class="btn-logout rounded-xs h-7 px-3 text-xs font-medium"
               @click="handleSignout"
             >
               Logout
@@ -174,6 +193,117 @@ defineExpose({
 
 <style lang="scss" scoped>
 .btn {
-  @apply flex items-center gap-0.5 text-text-2 rounded-sm bg-fill-2 px-3 py-1.5 border border-solid border-line-3 hover:text-text-1;
+  @apply flex items-center gap-1 text-text-2 rounded-sm bg-fill-2 px-2 py-1.5 border border-solid border-line-3 hover:text-text-1 hover:bg-fill-3 transition-all;
+  font-size: 14px;
 }
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-dark {
+  background: #222121 !important;
+  color: #ffffff !important;
+}
+
+.btn-dark:hover {
+  background: #333333 !important;
+  color: #ffffff !important;
+}
+
+.btn-no-border {
+  border: none !important;
+}
+
+.btn-logout {
+  background: #333!important;
+  color: #ffffff !important;
+  border: 1px solid #3e3e40 !important;
+}
+
+.separator-line {
+  border-top: 1px solid #4a4a4a;
+  margin: 2px -20px;
+}
+
+
+// 请求次数输入框样式
+.request-count-input {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 6px 12px;
+  color: #333;
+  font-size: 16px;
+  width: 280px;
+  height: 30px;
+  margin-left: 15px;
+  transition: border-color 0.2s ease;
+}
+
+.request-count-input:focus {
+  outline: none;
+  border-color: var(--brand-1);
+  box-shadow: 0 0 0 2px rgba(38, 128, 236, 0.1);
+}
+
+.request-count-input:hover {
+  border-color: #bbb;
+}
+
+// 种子值输入框样式
+.seed-input {
+  background: #3e3e3e !important;
+  border: 1px solid #3e3e3e;
+  border-radius: 4px;
+  padding: 6px 12px;
+  color: #fff;
+  font-size: 16px;
+  width: 200px;
+  height: 30px;
+  margin-left: 28px;
+  transition: border-color 0.2s ease;
+}
+
+.seed-input:focus {
+  outline: none;
+  border-color: var(--brand-1);
+  box-shadow: 0 0 0 2px rgba(38, 128, 236, 0.1);
+}
+
+.seed-input:hover {
+  border-color: #676666;
+}
+
+.seed-input:disabled {
+  background: #3e3e3e !important;
+  color: #999;
+  cursor: not-allowed;
+}
+
+// 复选框样式调整
+:deep(.checkbox-root) {
+  background: white !important;
+  border: 1px solid #ddd !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+:deep(.checkbox-root[data-state="checked"]) {
+  background: #2680ec !important;
+  border-color: #2680ec !important;
+}
+
+:deep(.checkbox-indicator) {
+  background: transparent !important;
+  color: white !important;
+}
+
+:deep(.checkbox-indicator[data-state="checked"]) {
+  background: transparent !important;
+  color: white !important;
+}
+
+
 </style>
