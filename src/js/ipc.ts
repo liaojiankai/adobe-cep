@@ -23,6 +23,11 @@ export const createTemplateLayerAndPlaceImage = (localUrl: string) => {
   return evalTS('placeImage', localUrl);
 };
 
+export const getSelectionToPNG = async () => {
+  const res = await evalTS('exportSelectionToPNG', 'aaaaaaselect');
+  console.log('res: ', res);
+};
+
 // export const getCanvasMainImage = (fileName: string) => {
 //   return evalTS('getCanvasMainImage', fileName);
 // };

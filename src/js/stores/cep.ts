@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 
 import { isCEPEnvironment } from '@/constants';
-import { useRefreshOnWindowFocus } from '@/hooks';
+// import { useRefreshOnWindowFocus } from '@/hooks';
 import { getLayers } from '@/ipc';
 
 const canvasOption = {
@@ -14,9 +14,10 @@ export const useCepStore = defineStore('cep', () => {
   // State
   const layers = ref<any>([]);
 
-  useRefreshOnWindowFocus(async () => {
-    await fetchLayer();
-  });
+  // useRefreshOnWindowFocus(async () => {
+  //   console.log('xxxx');
+  //   await fetchLayer();
+  // });
 
   watch(
     () => layers.value,

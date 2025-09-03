@@ -49,7 +49,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="py-2 flex items-center gap-2">
+  <div class="flex items-center gap-2">
     <ProgressRoot
       v-model="progressValue"
       class="rounded-full bg-slate-300 relative h-1 w-full overflow-hidden border border-muted"
@@ -59,6 +59,6 @@ defineExpose({
         :style="`transform: translateX(-${100 - progressValue}%)`"
       />
     </ProgressRoot>
-    <div>{{ progressValue }}%</div>
+    <!-- <div>{{ progressValue }}%</div> -->
   </div>
 </template>

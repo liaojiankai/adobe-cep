@@ -54,6 +54,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'AT_');
   const target = env.AT_BASE_API;
 
+  console.log('AT_BASE_API: ', target);
+
+  console.log('JSON.stringify(env): ', JSON.stringify(env));
+
   return {
     define: {
       'window.__APP__': JSON.stringify(env),

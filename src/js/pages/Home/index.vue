@@ -5,8 +5,9 @@ import dayjs from 'dayjs';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
+import { useRefreshOnWindowFocus } from '@/hooks';
 import { queryModels } from '@/services/model_server';
-import { useAuthStore, useTaskStore } from '@/stores';
+import { useAuthStore, useCepStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
 
 import XImage from './components/Image.vue';
@@ -23,6 +24,13 @@ type Options = {
 
 const taskStore = useTaskStore();
 const authStore = useAuthStore();
+
+useRefreshOnWindowFocus(() => {
+  useCepStore().fetchLayer();
+});
+// onMounted(() => {
+
+// });
 
 const { role } = storeToRefs(authStore);
 const { queues, pos } = storeToRefs(taskStore);
@@ -311,10 +319,7 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        <Progress
-          v-if="queues.filter(item => item.state === 'running').length"
-          :key="queues.filter(item => item.state === 'running')[0].uid"
-        />
+        <div class="px-2"></div>
       </div>
     </div>
 
@@ -329,6 +334,10 @@ onMounted(() => {
         </div>
 
         <template v-else>
+          <Progress
+            v-if="queues.filter(item => item.state === 'running').length"
+            :key="queues.filter(item => item.state === 'running')[0].uid"
+          />
           <div
             v-for="item in queues.filter(item => item.state != 'queued')"
             :key="item.id"
@@ -354,7 +363,7 @@ onMounted(() => {
               <div
                 v-if="
                   item.state === 'succeeded' &&
-                  item.result?.every(item => item === 'failed')
+                  item.result?.every(item => item === '')
                 "
                 class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
               >

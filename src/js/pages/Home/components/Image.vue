@@ -98,6 +98,7 @@ const onOpenFolder = () => {
         </div>
         <HoverCard
           v-model:open="open"
+          :data="props.item"
           @copy-prompt="onCopyPrompt"
           @copy-seed="onCopySeed"
           @save-image="onSaveImage"

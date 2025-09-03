@@ -15,7 +15,9 @@ interface Emits {
 }
 const emit = defineEmits<Emits>();
 
-type Props = {};
+type Props = {
+  data?: any;
+};
 
 withDefaults(defineProps<Props>(), {});
 
@@ -36,10 +38,18 @@ const emitEvent = (event: EventType) => {
     </HoverCardTrigger>
     <HoverCardPortal>
       <HoverCardContent class="" :side-offset="5">
-        <div class="bg-fill-2 p-2 rounded-sm">
+        <div class="bg-fill-1 p-2 rounded-sm">
           <div class="flex flex-col gap-2.5 text-text-1 text-base">
-            <div class="menu" @click="emitEvent('copyPrompt')">复制提示词</div>
-            <div class="menu" @click="emitEvent('copySeed')">复制种子值</div>
+            <div
+              v-if="data?.prompt"
+              class="menu"
+              @click="emitEvent('copyPrompt')"
+            >
+              复制提示词
+            </div>
+            <div v-if="data?.seed" class="menu" @click="emitEvent('copySeed')">
+              复制种子值
+            </div>
             <div class="menu" @click="emitEvent('saveImage')">保存图片</div>
             <div class="menu" @click="emitEvent('openFolder')">打开文件夹</div>
           </div>

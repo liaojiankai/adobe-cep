@@ -1,11 +1,22 @@
 import { CEP_Config } from 'vite-cep-plugin';
 
-import { version } from './package.json';
+import { name, version } from './package.json';
+
+const getVersion = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const _month = String(now.getMonth() + 1);
+  const _day = String(now.getDate());
+  const month = _month.length > 1 ? _month : `0${_month}`;
+  const day = _day.length > 1 ? _day : _day;
+  const dateStr = `${year}${month}${day}`;
+  return `${version}-${dateStr}`;
+};
 
 const config: CEP_Config = {
-  version,
-  id: 'com.bolt.cep',
-  displayName: 'ANTA Design',
+  version: getVersion(),
+  id: name,
+  displayName: name,
   symlink: 'local',
   port: 3000,
   servePort: 5000,

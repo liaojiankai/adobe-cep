@@ -123,6 +123,85 @@ export const getPNG = (layerIndex: number, fileName: string) => {
   return file.fsName;
 };
 
+/**
+ * 导出当前选区为PNG图片
+ */
+export const exportSelectionToPNG = (fileName: string) => {
+  if (!app.activeDocument) {
+    alert('No active document found.');
+    return null;
+  }
+
+  const doc = app.activeDocument;
+  const selection = doc.selection;
+
+  if (selection.length === 0) {
+    alert('Please select objects to export.');
+    return null;
+  }
+
+  const selectionBounds = getSelectionBounds(selection);
+  if (!selectionBounds) {
+    alert('Unable to get selection bounds.');
+    return null;
+  }
+
+  doc.artboards.add(selectionBounds as any);
+  const tempArtboardIndex = doc.artboards.length - 1;
+
+  doc.artboards.setActiveArtboardIndex(tempArtboardIndex);
+
+  const exportOptions: any = new ExportOptionsPNG24();
+  exportOptions.antiAliasing = true;
+  exportOptions.transparency = true;
+  exportOptions.artBoardClipping = true;
+  exportOptions.horizontalScale = 1.0;
+  exportOptions.verticalScale = 1.0;
+  exportOptions.matte = false;
+  exportOptions.saveAsHTML = false;
+
+  const file = new File(fileName);
+
+  try {
+    doc.exportFile(file, ExportType.PNG24, exportOptions);
+
+    doc.artboards[tempArtboardIndex].remove();
+
+    return file.fsName;
+  } catch (error) {
+    if (doc.artboards.length > tempArtboardIndex) {
+      doc.artboards[tempArtboardIndex].remove();
+    }
+    alert('Export failed: ' + String(error));
+    return null;
+  }
+};
+
+/**
+ * 获取选区的边界框
+ */
+function getSelectionBounds(selection: any[]): number[] | null {
+  if (selection.length === 0) return null;
+
+  let minX = Infinity;
+  let minY = -Infinity;
+  let maxX = -Infinity;
+  let maxY = Infinity;
+
+  for (let i = 0; i < selection.length; i++) {
+    const item = selection[i];
+    const bounds = item.geometricBounds;
+
+    minX = Math.min(minX, bounds[0]);
+    minY = Math.max(minY, bounds[1]);
+    maxX = Math.max(maxX, bounds[2]);
+    maxY = Math.min(maxY, bounds[3]);
+  }
+
+  const margin = 10;
+  return [minX - margin, minY + margin, maxX + margin, maxY - margin];
+}
+
 let cacheUse = '';
 export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
   if (app.documents.length === 0) {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { Image } from '@/components';
+import { Icon, Image } from '@/components';
 import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
@@ -92,6 +92,11 @@ const clearUploadedImages = () => {
   // 清除已上传的图片缓存
 };
 
+const deleteFile = () => {
+  fileUrl.value = '';
+  selectValue.value = '';
+};
+
 // 暴露清除缓存的方法
 defineExpose({
   clearUploadedImages,
@@ -122,13 +127,20 @@ defineExpose({
   </FormItem>
 
   <div v-loading="loading" class="h-[84px] bg-fill-1 flex-center mb-3">
-    <Image
-      v-if="fileUrl"
-      :key="fileUrl"
-      style="background-color: #fff"
-      :src="fileUrl"
-      fit="scale-down"
-      class="!h-[72px]"
-    />
+    <div v-if="fileUrl" class="relative group">
+      <Image
+        :key="fileUrl"
+        style="background-color: #fff"
+        :src="fileUrl"
+        fit="scale-down"
+        class="!h-[72px]"
+      />
+      <div
+        class="absolute -right-2 -top-2 hidden group-hover:block cursor-pointer"
+        @click="deleteFile"
+      >
+        <Icon name="Closed" />
+      </div>
+    </div>
   </div>
 </template>
