@@ -4,6 +4,7 @@ import { evalTS } from '@lib/utils/bolt';
 import { Icon } from '@/components';
 // import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
+import { useImageInAdobe } from '@/ipc';
 import { downloadImage } from '@/services/file';
 import { copyToClipboard } from '@/utils';
 
@@ -27,7 +28,7 @@ const handleUseImageInApp = async (url: string) => {
   loading.value = true;
 
   const localUrl = await downloadImage(url);
-  evalTS('placeImage', localUrl);
+  useImageInAdobe(localUrl);
   loading.value = false;
   open.value = false;
   toastRef.value?.open('图片已应用到画布');

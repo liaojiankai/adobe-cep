@@ -29,7 +29,8 @@ export const DOWN_FOLDER = EXT_ROOT
   : '';
 
 // export const BASE_API_URL = 'http://10.215.133.170/model_center_dev';
-export const BASE_API_URL = (() => (isCEPEnvironment ? BASE_API : '/local'))();
+export const BASE_API_URL = BASE_API;
+// export const BASE_API_URL = (() => (isCEPEnvironment ? BASE_API : BASE_API))();
 
 if (isCEPEnvironment) {
   console.log('USER_DATA: ', USER_DATA);

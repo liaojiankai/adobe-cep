@@ -16,7 +16,7 @@ export const request = async (options: any) => {
   const { url = '', ...rest } = { ...options, headers };
   const fullUrl = combineURLs(BASE_API_URL, url);
 
-  const response = await instance.request(fullUrl, rest);
+  const response: any = await instance.request(fullUrl, rest);
 
   if (response.statusCode === 200) {
     return response.data?.data;
