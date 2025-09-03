@@ -322,7 +322,6 @@ onMounted(() => {
 
     <!-- 分隔线 -->
     <div class="border-solid border-fill-1 w-full"></div>
-    {{ queues }}
 
     <!-- 工作流生成结果区域 - 可滚动 -->
     <div class="workflow-results-section">
