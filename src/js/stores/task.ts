@@ -29,6 +29,7 @@ const pool = createPollingTaskPool(5 * 1000);
 
 const next = async () => {
   const _nextTask = useTaskStore().getNext();
+  console.log('_nextTask: ', _nextTask);
   if (_nextTask!.max - 1 === _nextTask?.index) {
     pool.removeTask(_nextTask!.id as any);
   }
@@ -52,6 +53,9 @@ pool.setTaskCallback(async (taskId: string) => {
 
   const taskStore = useTaskStore();
   const current = taskStore.findOne(taskId);
+
+  console.log('res: ', res);
+
   if (res.status === 'succeeded') {
     if (!current) {
       return;
@@ -71,6 +75,7 @@ pool.setTaskCallback(async (taskId: string) => {
       const createRes = await createPrediction({ input: current.reqData });
       const id = res.prediction_id;
       const uid = current.uid;
+      pool.clear();
       pool.addTask(createRes.prediction_id);
       taskStore.update({
         id,

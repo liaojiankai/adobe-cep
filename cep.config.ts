@@ -8,7 +8,7 @@ const getVersion = () => {
   const _month = String(now.getMonth() + 1);
   const _day = String(now.getDate());
   const month = _month.length > 1 ? _month : `0${_month}`;
-  const day = _day.length > 1 ? _day : _day;
+  const day = _day.length > 1 ? _day : `0${_day}`;
   const dateStr = `${year}${month}${day}`;
   return `${version}-${dateStr}`;
 };

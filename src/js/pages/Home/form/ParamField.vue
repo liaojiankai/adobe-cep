@@ -91,7 +91,6 @@ const visible = computed(() => {
             :max="field.max_value || 10"
             show-max
             :step="field.max_value === 1 ? 0.01 : 1"
-            show-tooltip
           />
         </template>
 

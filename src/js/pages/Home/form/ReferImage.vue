@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { Icon, Image } from '@/components';
+import { Icon } from '@/components';
 import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
@@ -143,22 +143,23 @@ defineExpose({
   <template v-else>
     <div
       v-loading="loading"
-      class="relative h-8 bg-fill-1 flex-center group bg-white min-w-10"
+      class="relative bg-fill-1 flex-center group bg-white"
     >
-      <Image
+      <img
         v-if="fileUrl"
         :key="fileUrl"
-        style="border: 0.5px solid #fff; background-color: #fff"
         :src="fileUrl"
         fit="scale-down"
-        class="!h-7"
+        class="h-8 border border-spacing-0.5 bg-white"
       />
 
       <div
-        class="absolute -right-2 -top-2 hidden group-hover:block cursor-pointer"
+        class="absolute -right-2.5 -top-2.5 hidden group-hover:block cursor-pointer"
         @click="deleteFile"
       >
-        <Icon name="Closed" />
+        <div class="size-5 rounded-full bg-fill-2 flex-center">
+          <Icon name="Closed" class="size-2.5" />
+        </div>
       </div>
     </div>
   </template>

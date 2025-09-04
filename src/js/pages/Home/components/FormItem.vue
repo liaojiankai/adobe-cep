@@ -37,6 +37,7 @@ withDefaults(defineProps<Props>(), {
         <div
           class="line-clamp-1 pr-2 inline-block truncate"
           :class="{ ' max-w-24': truncate }"
+          :title="label"
         >
           {{ label }}
         </div>

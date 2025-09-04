@@ -25,6 +25,10 @@ export const useLayerOptions = () => {
     }
   };
 
+  onMounted(() => {
+    cepStore.fetchLayer();
+  });
+
   return {
     layerOptions,
     addTemplateOptions,

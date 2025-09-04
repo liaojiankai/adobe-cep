@@ -4,15 +4,17 @@ import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Select } from '@/components/form';
-import { PASSWORD, USERNAME } from '@/constants';
+// import { PASSWORD, USERNAME } from '@/constants';
 import { queryRoles } from '@/services/model_server';
 
 const router = useRouter();
 const authStore = useAuthStore();
+
+const { account } = storeToRefs(authStore);
 // 表单数据
 const form = reactive({
-  username: USERNAME,
-  password: PASSWORD,
+  username: account.value.username,
+  password: account.value.password,
 });
 
 // 状态管理

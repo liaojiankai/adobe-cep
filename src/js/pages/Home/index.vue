@@ -201,7 +201,7 @@ onMounted(() => {
           .filter((item: any) => item.value) || [];
 
       // !todo
-      form.value.model_id = models.value?.[6]?.value || null;
+      form.value.model_id = models.value?.[1]?.value || null;
     })
     .finally(() => {
       loading.value = false;
@@ -358,12 +358,17 @@ onMounted(() => {
             </div>
             <div class="flex flex-wrap gap-2">
               <template v-for="(pic, idx) in item.result" :key="idx">
-                <XImage v-if="pic" :src="pic" :item="item" />
+                <XImage
+                  v-if="pic && pic !== 'failed'"
+                  :src="pic"
+                  :item="item"
+                />
               </template>
               <div
                 v-if="
-                  item.state === 'succeeded' &&
-                  item.result?.every(item => item === '')
+                  item.state === 'failed' ||
+                  (item.state === 'succeeded' &&
+                    item.result!.every(item => item === ''))
                 "
                 class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
               >
@@ -371,24 +376,6 @@ onMounted(() => {
               </div>
               <ImageLoading v-if="item.state === 'running'" />
             </div>
-
-            <!-- 多次请求的进度条显示 -->
-            <!-- <div v-if="item.max && item.index === 0" class="mb-4">
-              <div class="text-sm text-text-2 mb-2">生成进度：</div>
-              <div>
-                <ProgressBar
-                  :label="`第${(item.index || 0) + 1}/${item.max}次请求`"
-                  :progress="99"
-                  :status="'running'"
-                />
-                {{ item }}
-                <div class="flex gap-2 flex-wrap">
-                  <template v-for="(pic, idx) in item.result" :key="idx">
-                    <XImage :src="pic" :item="item" />
-                  </template>
-                </div>
-              </div>
-            </div> -->
 
             <!-- 结果显示 -->
             <div class="flex flex-row items-center gap-2 overflow-x-auto"></div>

@@ -106,10 +106,14 @@ defineExpose({
       >
         <div class="flex flex-col gap-3 text-text-1 text-base">
           <p class="font-semibold mb-2">常用参数</p>
-          
+
           <!-- 请求次数部分 -->
           <div class="flex items-center gap-2">
-            <label class="text-text-2 text-base font-semibold" for="requestCount">请求次数:</label>
+            <label
+              class="text-text-2 text-base font-semibold"
+              for="requestCount"
+              >请求次数:</label
+            >
             <input
               id="requestCount"
               v-model="requestCount"
@@ -123,7 +127,9 @@ defineExpose({
 
           <!-- 种子值部分 -->
           <div v-if="hasSeed" class="flex items-center gap-2">
-            <label class="text-text-2 text-base font-semibold" for="seed">种子值:</label>
+            <label class="text-text-2 text-base font-semibold" for="seed"
+              >种子值:</label
+            >
             <!-- 种子值输入框 -->
             <input
               id="seed"
@@ -157,7 +163,7 @@ defineExpose({
                 <span>取消</span>
               </button>
               <button class="btn btn-dark" @click="handleRemoveActiveTask">
-                <InteractionOutlined /> 
+                <InteractionOutlined />
                 <span>激活</span>
               </button>
               <button class="btn btn-dark" @click="handleRemoveQueuedTask">
@@ -217,16 +223,15 @@ defineExpose({
 }
 
 .btn-logout {
-  background: #333!important;
+  background: #333 !important;
   color: #ffffff !important;
   border: 1px solid #3e3e40 !important;
 }
 
 .separator-line {
-  border-top: 1px solid #4a4a4a;
+  border-top: 1px solid var(--line-2);
   margin: 2px -20px;
 }
-
 
 // 请求次数输入框样式
 .request-count-input {
@@ -290,7 +295,7 @@ defineExpose({
   height: 16px !important;
 }
 
-:deep(.checkbox-root[data-state="checked"]) {
+:deep(.checkbox-root[data-state='checked']) {
   background: #2680ec !important;
   border-color: #2680ec !important;
 }
@@ -300,10 +305,8 @@ defineExpose({
   color: white !important;
 }
 
-:deep(.checkbox-indicator[data-state="checked"]) {
+:deep(.checkbox-indicator[data-state='checked']) {
   background: transparent !important;
   color: white !important;
 }
-
-
 </style>

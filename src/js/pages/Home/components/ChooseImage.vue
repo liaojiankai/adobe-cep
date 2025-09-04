@@ -29,6 +29,15 @@ const fileUrl = defineModel('modelValue', {
   // 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-01/95352f33-e0ef-4d6f-bb5d-4fabdd27d56e.png',
 });
 
+watch(
+  () => layerOptions.value,
+  val => {
+    if (selectValue.value === '') {
+      selectValue.value = val[0].value;
+    }
+  }
+);
+
 const loading = ref(false);
 const selectValue = ref<any>('');
 
@@ -133,13 +142,15 @@ defineExpose({
         style="background-color: #fff"
         :src="fileUrl"
         fit="scale-down"
-        class="!h-[72px]"
+        class="!h-18"
       />
       <div
-        class="absolute -right-2 -top-2 hidden group-hover:block cursor-pointer"
+        class="absolute -right-2.5 -top-2.5 hidden group-hover:block cursor-pointer"
         @click="deleteFile"
       >
-        <Icon name="Closed" />
+        <div class="size-5 rounded-full bg-fill-2 flex-center">
+          <Icon name="Closed" class="size-[10px]" />
+        </div>
       </div>
     </div>
   </div>
