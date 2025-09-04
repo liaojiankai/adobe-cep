@@ -71,6 +71,9 @@ const visible = computed(() => {
           :placeholder="label"
           class="input-base bg-fill-2 rounded-sm w-full px-3 py-2 min-h-[20px]"
         />
+        <div v-if="error" class="pl-[120px] pb-2 text-error">
+          {{ error }}
+        </div>
       </div>
     </template>
 

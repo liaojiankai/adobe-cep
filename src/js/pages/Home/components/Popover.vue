@@ -32,16 +32,6 @@ function genNumber() {
   return generateSeed();
 }
 
-watch(
-  () => isRandom.value,
-  flag => {
-    if (flag) {
-      // const num = genNumber();
-      // seed.value = num;
-    }
-  }
-);
-
 const handleSignout = () => {
   // 执行登出操作
   authStore.logout();
@@ -67,11 +57,18 @@ function handleRandomSeed() {
   }
 }
 
+function resetSeed() {
+  if (!isRandom.value) {
+    seed.value = genNumber();
+  }
+}
+
 defineExpose({
   getData: () => ({
     seed: seed.value,
     requestCount: requestCount.value,
   }),
+  resetSeed,
 });
 </script>
 

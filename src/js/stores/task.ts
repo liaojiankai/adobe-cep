@@ -30,10 +30,11 @@ const pool = createPollingTaskPool(5 * 1000);
 const next = async () => {
   const _nextTask = useTaskStore().getNext();
   console.log('_nextTask: ', _nextTask);
-  if (_nextTask!.max - 1 === _nextTask?.index) {
-    pool.removeTask(_nextTask!.id as any);
-  }
+
   if (_nextTask) {
+    if (_nextTask!.max - 1 === _nextTask?.index) {
+      pool.removeTask(_nextTask!.id as any);
+    }
     const res = await createPrediction({ input: _nextTask.reqData });
     const id = res.prediction_id;
     const uid = _nextTask.uid;

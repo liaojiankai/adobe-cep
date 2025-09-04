@@ -161,6 +161,8 @@ const onSubmit = async () => {
     return;
   }
 
+  popoverRef.value?.resetSeed();
+
   const requestCount = params?.requestCount || 1;
 
   const model_id = data.model_id;
