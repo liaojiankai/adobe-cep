@@ -19,7 +19,8 @@ type Props = {
 
 withDefaults(defineProps<Props>(), {});
 
-const { layerOptions, addTemplateOptions } = useLayerOptions();
+const { layerOptions, addTemplateOptions, removeTemplateOptions } =
+  useLayerOptions();
 
 const fileUrl = defineModel('modelValue', {
   //  modelValue?: string | null;
@@ -29,9 +30,13 @@ const fileUrl = defineModel('modelValue', {
   // 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-01/95352f33-e0ef-4d6f-bb5d-4fabdd27d56e.png',
 });
 
+let temp = false;
 watch(
   () => layerOptions.value,
   val => {
+    if (temp) {
+      return;
+    }
     if (selectValue.value === '') {
       selectValue.value = val[0].value;
     }
@@ -102,6 +107,13 @@ const clearUploadedImages = () => {
 };
 
 const deleteFile = () => {
+  if (typeof selectValue.value === 'string') {
+    removeTemplateOptions(selectValue.value);
+  }
+  temp = true;
+  setTimeout(() => {
+    temp = false;
+  }, 300);
   fileUrl.value = '';
   selectValue.value = '';
 };

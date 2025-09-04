@@ -14,7 +14,8 @@ type Props = {};
 
 withDefaults(defineProps<Props>(), {});
 
-const { layerOptions, addTemplateOptions } = useLayerOptions();
+const { layerOptions, addTemplateOptions, removeTemplateOptions } =
+  useLayerOptions();
 
 const fileUrl = defineModel('modelValue', {
   //  modelValue?: string | null;
@@ -108,6 +109,10 @@ const clearUploadedImages = () => {
 };
 
 const deleteFile = () => {
+  if (typeof selectValue.value === 'string') {
+    removeTemplateOptions(selectValue.value);
+  }
+
   fileUrl.value = '';
   selectValue.value = '';
 };
