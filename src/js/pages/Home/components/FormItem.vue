@@ -46,7 +46,7 @@ withDefaults(defineProps<Props>(), {
 
     <slot></slot>
   </div>
-  <div v-if="error" class="pl-[120px] pb-2 text-error">
+  <div v-if="error" class="pb-2 text-error">
     {{ error }}
   </div>
 </template>

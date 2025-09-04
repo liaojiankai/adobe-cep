@@ -34,6 +34,7 @@ const next = async () => {
   if (_nextTask) {
     if (_nextTask!.max - 1 === _nextTask?.index) {
       pool.removeTask(_nextTask!.id as any);
+      return;
     }
     const res = await createPrediction({ input: _nextTask.reqData });
     const id = res.prediction_id;

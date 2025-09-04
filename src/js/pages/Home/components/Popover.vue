@@ -22,10 +22,10 @@ type Props = {
 withDefaults(defineProps<Props>(), {});
 
 const taskStore = useTaskStore();
-const isRandom = ref(true);
+const isRandom = ref(false);
 const router = useRouter();
 const authStore = useAuthStore();
-const seed = ref<number>(genNumber());
+const seed = ref<number | undefined>();
 const requestCount = ref<number>(1);
 
 function genNumber() {
@@ -260,6 +260,13 @@ defineExpose({
   height: 30px;
   margin-left: 28px;
   transition: border-color 0.2s ease;
+
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
 }
 
 .seed-input:focus {
