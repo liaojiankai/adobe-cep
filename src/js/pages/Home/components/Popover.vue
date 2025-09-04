@@ -13,6 +13,8 @@ import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { generateSeed } from '@/utils';
 
+import Number from './Number.vue';
+
 type Props = {
   hasSeed?: boolean;
 };
@@ -58,25 +60,6 @@ const handleRemovePaddingTask = () => {
   taskStore.removePaddingTask();
 };
 
-// watch(
-//   () => requestCount.value,
-//   val => {
-//     if (val > 10) {
-//       requestCount.value = 10;
-//     } else if (val < 1) {
-//       requestCount.value = 1;
-//     }
-//   }
-// );
-
-function checkCount() {
-  if (requestCount.value > 10) {
-    requestCount.value = 10;
-  } else if (requestCount.value < 1) {
-    requestCount.value = 1;
-  }
-}
-
 function handleRandomSeed() {
   // 只有在未勾选"固定"时才生成新的随机数
   if (!isRandom.value) {
@@ -112,17 +95,24 @@ defineExpose({
             <label
               class="text-text-2 text-base font-semibold"
               for="requestCount"
-              >请求次数:</label
+              >生图数量:</label
             >
-            <input
-              id="requestCount"
+            <Number
               v-model="requestCount"
               class="request-count-input"
+              :min="0"
+              :max="10"
+              placeholder="请输入 1~10"
+            />
+            <!-- <input
+              id="requestCount"
+              v-model="requestCount"
+
               type="number"
               :min="1"
               :max="10"
               @blur="checkCount"
-            />
+            /> -->
           </div>
 
           <!-- 种子值部分 -->
@@ -245,6 +235,10 @@ defineExpose({
   height: 30px;
   margin-left: 15px;
   transition: border-color 0.2s ease;
+
+  &::placeholder {
+    font-size: 13px;
+  }
 }
 
 .request-count-input:focus {
