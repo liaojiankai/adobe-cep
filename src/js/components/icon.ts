@@ -17,7 +17,12 @@ export type IconName =
   | 'Doc'
   | 'Group'
   | 'Closed'
-  | 'Check';
+  | 'Check'
+  | 'Minus'
+  | 'Refresh'
+  | 'Clock'
+  | 'More2'
+  | 'Random2';
 
 // 导出格式化后的图标对象
 export const Icons = Object.entries(modules).reduce(
