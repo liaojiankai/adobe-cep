@@ -65,7 +65,7 @@ function resetSeed() {
 
 defineExpose({
   getData: () => ({
-    seed: seed.value,
+    seed: seed.value || genNumber(),
     requestCount: requestCount.value,
   }),
   resetSeed,
@@ -262,10 +262,11 @@ defineExpose({
   transition: border-color 0.2s ease;
 
   &::-webkit-outer-spin-button {
-    -webkit-appearance: none;
+    // -webkit-appearance: none;
+    background: var(#fff);
   }
   &::-webkit-inner-spin-button {
-    -webkit-appearance: none;
+    // -webkit-appearance: none;
   }
 }
 

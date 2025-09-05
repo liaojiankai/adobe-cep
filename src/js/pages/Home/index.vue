@@ -110,10 +110,28 @@ const check = async (data: Record<string, any>) => {
     const descriptor: Record<string, any> = {};
 
     curFields.value?.params?.forEach((item: any) => {
-      descriptor[item.name] = {
-        required: true,
-        message: `${item.rename} is required`,
-      };
+      console.log('item: ', item);
+      if (item.visibility?.length) {
+        descriptor[item.name] = {
+          message: `${item.rename} 请输入`,
+          validator: (value: any) => {
+            const flag = item.visibility.some((v: any) => {
+              if (v.has_value) {
+                return data[item.controller_name];
+              } else {
+                return !data[item.controller_name];
+              }
+            });
+            if (flag) return !!value;
+            return true;
+          },
+        };
+      } else {
+        descriptor[item.name] = {
+          required: true,
+          message: `${item.rename} 必填`,
+        };
+      }
     });
 
     const validator = new Schema(descriptor);
@@ -372,7 +390,7 @@ onMounted(() => {
                   (item.state === 'succeeded' &&
                     item.result!.every(item => item === ''))
                 "
-                class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
+                class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex items-center justify-center rounded-xs"
               >
                 FAILED
               </div>

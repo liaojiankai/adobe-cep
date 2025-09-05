@@ -156,27 +156,27 @@ export const useTaskStore = defineStore(
   } => {
     // State
     const queues = ref<Task[]>([
-      // {
-      //   label: '线稿提取助手－无人物',
-      //   createdAt: '2025-09-03 13:21:10',
-      //   state: 'succeeded',
-      //   prompt: '',
-      //   seed: 974777616,
-      //   result: [
-      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
-      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
-      //   ],
-      //   reqData: {
-      //     model_id: 'comfyui_extract-line-draft-no-people',
-      //     origin_image:
-      //       'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-      //     seed: 974777616,
-      //   },
-      //   uid: 'c4a70d59d8b9d4fbc9ddc1',
-      //   index: 0,
-      //   max: 1,
-      //   id: '6ba8d5331f75451f9b90ffba94a993fc',
-      // },
+      {
+        label: '线稿提取助手－无人物',
+        createdAt: '2025-09-03 13:21:10',
+        state: 'succeeded',
+        prompt: '',
+        seed: 974777616,
+        result: [
+          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
+          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
+        ],
+        reqData: {
+          model_id: 'comfyui_extract-line-draft-no-people',
+          origin_image:
+            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+          seed: 974777616,
+        },
+        uid: 'c4a70d59d8b9d4fbc9ddc1',
+        index: 0,
+        max: 1,
+        id: '6ba8d5331f75451f9b90ffba94a993fc',
+      },
     ]);
     const pos = ref({
       position: 0,

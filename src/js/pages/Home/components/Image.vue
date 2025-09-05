@@ -68,15 +68,16 @@ const onOpenFolder = () => {
 <template>
   <div class="relative group">
     <div class="image-wrapper">
-      <img
-        :src="src"
-        style="
-          width: 120px;
-          height: 80px;
-          object-fit: cover;
-          border-radius: 4px;
-        "
-      />
+      <div
+        class="h-20 w-20 flex items-center justify-center"
+        style="flex: 0 0 114px"
+      >
+        <img
+          v-if="src"
+          :src="src"
+          class="object-contain max-w-[114px] max-h-16"
+        />
+      </div>
       <!-- <Image
         :src="src"
         fit="contain"
@@ -121,8 +122,10 @@ const onOpenFolder = () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  width: 120px;
-  height: 80px;
+  width: 114px;
+  height: 64px;
+  background: #fff;
+  border-radius: 4px;
 }
 
 .constrained-image {
