@@ -1,10 +1,20 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import Loading from '@/assets/loading.mp4';
+</script>
 
 <template>
-  <div class="loader"></div>
+  <!-- <div class="loader"></div> -->
+  <video loop autoplay muted class="video object-cover">
+    <source :src="Loading" type="video/mp4" />
+  </video>
 </template>
 
 <style lang="scss" scoped>
+.video {
+  width: 114px;
+  height: 64px;
+  border-radius: 4px;
+}
 .loader {
   width: 114px;
   height: 64px;

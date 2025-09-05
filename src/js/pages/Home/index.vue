@@ -2,6 +2,8 @@
 import Schema from 'async-validator';
 import dayjs from 'dayjs';
 
+import QueuedGif from '@/assets/images/queque.gif';
+import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
@@ -74,13 +76,13 @@ const canSubmit = computed(() => {
 });
 const submitText = computed(() => {
   if (isQueued.value) {
-    return '排队中';
+    return '排队中...';
   }
   if (isRunning.value) {
-    return '生成中';
+    return '生成中...';
   }
   if (loading.value) {
-    return '提交中';
+    return '提交中...';
   }
   return '生成';
 });
@@ -319,7 +321,10 @@ onMounted(() => {
             :disabled="!canSubmit"
             @click="onSubmit"
           >
-            <Icon name="Magic" />
+            <img v-if="loading || isQueued" :src="RunningGif" class="size-4" />
+
+            <img v-else-if="isRunning" :src="QueuedGif" class="size-4" />
+            <Icon v-else name="Magic" />
             <span>{{ submitText }}</span>
           </button>
 
@@ -362,7 +367,7 @@ onMounted(() => {
         <template v-else>
           <Progress
             v-if="queues.filter(item => item.state === 'running').length"
-            :key="queues.filter(item => item.state === 'running')[0].uid"
+            :key="queues.filter(item => item.state === 'running')[0].id"
           />
           <div
             v-for="item in queues.filter(item => item.state != 'queued')"

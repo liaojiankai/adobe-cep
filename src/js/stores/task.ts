@@ -31,10 +31,13 @@ const pool = createPollingTaskPool(5 * 1000);
 const genPrediction = async (reqData: any, isRandom: boolean) => {
   const data = Object.assign({}, reqData);
 
-  if (data.seed && isRandom) {
+  console.log('reqData: ', data);
+  console.log('isRandom: ', isRandom);
+
+  if (data.seed && !isRandom) {
     data.seed = generateSeed();
   }
-  return await createPrediction({ input: reqData });
+  return await createPrediction({ input: data });
 };
 
 const next = async () => {
@@ -78,7 +81,7 @@ pool.setTaskCallback(async (taskId: string) => {
       taskStore.update({
         id: taskId,
         state: 'succeeded',
-        result: [...new Set(...result, ...(res.output as string[]))],
+        result: [...result, ...(res.output as string[])],
         index: max - 1,
       });
       pool.removeTask(taskId);
@@ -93,7 +96,7 @@ pool.setTaskCallback(async (taskId: string) => {
         id,
         uid,
         state: 'running',
-        result: [...new Set(...result, ...(res.output as string[]))],
+        result: [...result, ...(res.output as string[])],
         index: index + 1,
       });
     }
