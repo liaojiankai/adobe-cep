@@ -162,7 +162,7 @@ const hasSeed = computed(() => {
 const onSubmit = async () => {
   if (!canSubmit.value) return;
   errors.value = {};
-  const params = popoverRef.value?.getData();
+  const params = popoverRef.value!.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
   const data = toRaw(form.value);
   if (hasSeed.value) {
@@ -201,6 +201,7 @@ const onSubmit = async () => {
       uid: generateRequestId(),
       index: 0,
       max: requestCount,
+      isRandom: params.isRandom,
     })
   );
   closedLoading();
@@ -234,7 +235,12 @@ onMounted(() => {
     <!-- 工作流配置参数区域 - 固定，不滚动 -->
     <div class="workflow-config-section">
       <div class="p-5 max-w-3xl mx-auto">
-        <div class="flex items-center gap-2 mb-3">
+        <div
+          class="flex items-center gap-2 mb-3"
+          :class="{
+            'opacity-80 cursor-not-allowed pointer-events-none': !canSubmit,
+          }"
+        >
           <div
             class="flex gap-1.5 h-8 w-[62px] rounded-sm items-center justify-center"
             style="border: 1.2px solid var(--line-2)"
@@ -308,7 +314,7 @@ onMounted(() => {
           <button
             class="btn-primary flex-1 gap-2 h-10 rounded-[60px] bg-[#2680EC]"
             :class="{
-              'opacity-80 cursor-not-allowed': !canSubmit,
+              'opacity-80 cursor-not-allowed pointer-events-none': !canSubmit,
             }"
             :disabled="!canSubmit"
             @click="onSubmit"

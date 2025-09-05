@@ -4,7 +4,7 @@ import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
 import { useLayerOptions } from '@/composables';
-import { BASE_API_URL } from '@/constants';
+import { BASE_API_URL, isCEPEnvironment } from '@/constants';
 import { getPNG } from '@/ipc';
 import { getFile } from '@/services/file';
 import { upload } from '@/services/model_server';
@@ -30,18 +30,24 @@ const fileUrl = defineModel('modelValue', {
   // 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-01/95352f33-e0ef-4d6f-bb5d-4fabdd27d56e.png',
 });
 
-let temp = false;
-watch(
-  () => layerOptions.value,
-  val => {
-    if (temp) {
-      return;
-    }
-    if (selectValue.value === '') {
-      selectValue.value = val[0].value;
-    }
+// let temp = false;
+// watch(
+//   () => layerOptions.value,
+//   val => {
+//     if (temp) {
+//       return;
+//     }
+//     if (selectValue.value === '') {
+//       selectValue.value = val[0].value;
+//     }
+//   }
+// );
+
+onMounted(() => {
+  if (isCEPEnvironment) {
+    selectValue.value = -1;
   }
-);
+});
 
 const loading = ref(false);
 const selectValue = ref<any>('');
@@ -73,6 +79,8 @@ const layerToUrl = async (index: number, fileName: string) => {
 };
 
 const handleChange = async (value: string | number) => {
+  if (!isCEPEnvironment) return;
+
   loading.value = true;
   if (typeof value === 'string') {
     fileUrl.value = value;
@@ -106,14 +114,12 @@ const clearUploadedImages = () => {
   // 清除已上传的图片缓存
 };
 
+const fileList = ref([]);
 const deleteFile = () => {
   if (typeof selectValue.value === 'string') {
     removeTemplateOptions(selectValue.value);
+    fileList.value = [];
   }
-  temp = true;
-  setTimeout(() => {
-    temp = false;
-  }, 300);
   fileUrl.value = '';
   selectValue.value = '';
 };
@@ -137,6 +143,7 @@ defineExpose({
       @change="handleChange"
     />
     <Upload
+      v-model:file-list="fileList"
       style="flex: 0 0 90px"
       :action="combineURLs(BASE_API_URL, '/private/uploads')"
       :headers="{ token: getToken() }"

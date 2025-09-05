@@ -40,14 +40,19 @@ const handleSignout = () => {
   router.push('/login');
 };
 
+const open = ref(false);
+
 const handleRemoveActiveTask = () => {
   taskStore.removeActiveTask();
+  open.value = false;
 };
 const handleRemoveQueuedTask = () => {
   taskStore.removeQueuedTask();
+  open.value = false;
 };
 const handleRemovePaddingTask = () => {
   taskStore.removePaddingTask();
+  open.value = false;
 };
 
 function handleRandomSeed() {
@@ -58,14 +63,13 @@ function handleRandomSeed() {
 }
 
 function resetSeed() {
-  if (!isRandom.value) {
-    seed.value = genNumber();
-  }
+  seed.value = undefined; // genNumber();
 }
 
 defineExpose({
   getData: () => ({
     seed: seed.value || genNumber(),
+    isRandom: isRandom.value,
     requestCount: requestCount.value,
   }),
   resetSeed,
@@ -73,7 +77,7 @@ defineExpose({
 </script>
 
 <template>
-  <PopoverRoot>
+  <PopoverRoot v-model:open="open">
     <PopoverTrigger class="" aria-label="Update dimensions">
       <slot></slot>
     </PopoverTrigger>
@@ -101,6 +105,7 @@ defineExpose({
               :max="10"
               placeholder="请输入 1~10"
             />
+
             <!-- <input
               id="requestCount"
               v-model="requestCount"
@@ -118,14 +123,20 @@ defineExpose({
               >种子值:</label
             >
             <!-- 种子值输入框 -->
-            <input
+            <Number
+              v-model="seed"
+              class="seed-input"
+              :min="0"
+              :max="2147483647"
+            />
+            <!-- <input
               id="seed"
               v-model="seed"
               :disabled="isRandom"
               class="seed-input"
               type="number"
               min="0"
-            />
+            /> -->
             <!-- 固定种子值复选框 -->
             <div class="flex items-center gap-2">
               <Checkbox v-model="isRandom" />
@@ -143,12 +154,12 @@ defineExpose({
 
           <!-- 状态按钮部分 -->
           <div class="flex items-center gap-2">
-            <label class="text-text-2 text-base font-semibold">状态:</label>
-            <div class="flex gap-1.5 items-center ml-10 w-72 justify-between">
-              <button class="btn btn-no-border" @click="handleRemoveActiveTask">
+            <label class="text-text-2 text-base font-semibold">取消:</label>
+            <div class="flex gap-1.5 items-center ml-10 w-72 justify-end">
+              <!-- <button class="btn btn-no-border" @click="handleRemoveActiveTask">
                 <MinusCircleOutlined />
                 <span>取消</span>
-              </button>
+              </button> -->
               <button class="btn btn-dark" @click="handleRemoveActiveTask">
                 <InteractionOutlined />
                 <span>激活</span>
@@ -191,7 +202,6 @@ defineExpose({
 }
 
 .btn:hover {
-  transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 

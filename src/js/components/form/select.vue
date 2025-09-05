@@ -116,7 +116,7 @@ const displayValue = (val: any) => {
     <ComboboxContent
       class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-3 w-full py-2"
     >
-      <ComboboxViewport class="p-[5px] max-h-[200px] w-full">
+      <ComboboxViewport class="p-[5px] max-h-[200px] w-full overflow-hidden">
         <!-- 加载状态 -->
         <div v-if="loading" class="text-xs font-medium text-center py-2">
           加载中...

@@ -14,7 +14,6 @@ const props = withDefaults(defineProps<Props>(), {
   min: 0,
   max: 100,
   disabled: false,
-  placeholder: '请输入整数',
 });
 
 const numberValue = defineModel<number | undefined>('modelValue', {
