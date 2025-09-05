@@ -71,6 +71,9 @@ const visible = computed(() => {
           :placeholder="label"
           class="input-base bg-fill-2 rounded-sm w-full px-3 py-2 min-h-[20px]"
         />
+        <div v-if="error" class="pb-2 text-error">
+          {{ error }}
+        </div>
       </div>
     </template>
 
@@ -91,7 +94,6 @@ const visible = computed(() => {
             :max="field.max_value || 10"
             show-max
             :step="field.max_value === 1 ? 0.01 : 1"
-            show-tooltip
           />
         </template>
 

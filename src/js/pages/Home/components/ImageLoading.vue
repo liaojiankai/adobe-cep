@@ -1,13 +1,23 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import Loading from '@/assets/loading.mp4';
+</script>
 
 <template>
-  <div class="loader"></div>
+  <!-- <div class="loader"></div> -->
+  <video loop autoplay muted class="video object-cover">
+    <source :src="Loading" type="video/mp4" />
+  </video>
 </template>
 
 <style lang="scss" scoped>
+.video {
+  width: 114px;
+  height: 64px;
+  border-radius: 4px;
+}
 .loader {
-  width: 120px;
-  height: 80px;
+  width: 114px;
+  height: 64px;
   position: relative;
   background: #fff;
   border-radius: 4px;
@@ -20,7 +30,7 @@
   left: 20;
   bottom: 0;
   width: 70px;
-  height: 50px;
+  height: 42px;
   transform: rotate(45deg) translate(30%, 40%);
   background: #ff9371;
   box-shadow: 32px -34px 0 5px #ff3d00;
@@ -30,10 +40,10 @@
 .loader:after {
   content: '';
   position: absolute;
-  left: 30px;
+  left: 35px;
   top: 10px;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: #ff3d00;
   transform: rotate(0deg);

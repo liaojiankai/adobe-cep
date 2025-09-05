@@ -2,6 +2,8 @@
 import Schema from 'async-validator';
 import dayjs from 'dayjs';
 
+import QueuedGif from '@/assets/images/queque.gif';
+import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
@@ -74,13 +76,13 @@ const canSubmit = computed(() => {
 });
 const submitText = computed(() => {
   if (isQueued.value) {
-    return '排队中';
+    return '排队中...';
   }
   if (isRunning.value) {
-    return '生成中';
+    return '生成中...';
   }
   if (loading.value) {
-    return '提交中';
+    return '提交中...';
   }
   return '生成';
 });
@@ -110,10 +112,28 @@ const check = async (data: Record<string, any>) => {
     const descriptor: Record<string, any> = {};
 
     curFields.value?.params?.forEach((item: any) => {
-      descriptor[item.name] = {
-        required: true,
-        message: `${item.rename} is required`,
-      };
+      console.log('item: ', item);
+      if (item.visibility?.length) {
+        descriptor[item.name] = {
+          message: `${item.rename} 请输入`,
+          validator: (value: any) => {
+            const flag = item.visibility.some((v: any) => {
+              if (v.has_value) {
+                return data[item.controller_name];
+              } else {
+                return !data[item.controller_name];
+              }
+            });
+            if (flag) return !!value;
+            return true;
+          },
+        };
+      } else {
+        descriptor[item.name] = {
+          required: true,
+          message: `${item.rename} 必填`,
+        };
+      }
     });
 
     const validator = new Schema(descriptor);
@@ -144,7 +164,7 @@ const hasSeed = computed(() => {
 const onSubmit = async () => {
   if (!canSubmit.value) return;
   errors.value = {};
-  const params = popoverRef.value?.getData();
+  const params = popoverRef.value!.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
   const data = toRaw(form.value);
   if (hasSeed.value) {
@@ -160,6 +180,8 @@ const onSubmit = async () => {
     isLoading.value = false;
     return;
   }
+
+  popoverRef.value?.resetSeed();
 
   const requestCount = params?.requestCount || 1;
 
@@ -181,6 +203,7 @@ const onSubmit = async () => {
       uid: generateRequestId(),
       index: 0,
       max: requestCount,
+      isRandom: params.isRandom,
     })
   );
   closedLoading();
@@ -201,7 +224,7 @@ onMounted(() => {
           .filter((item: any) => item.value) || [];
 
       // !todo
-      form.value.model_id = models.value?.[6]?.value || null;
+      form.value.model_id = models.value?.[1]?.value || null;
     })
     .finally(() => {
       loading.value = false;
@@ -214,7 +237,12 @@ onMounted(() => {
     <!-- 工作流配置参数区域 - 固定，不滚动 -->
     <div class="workflow-config-section">
       <div class="p-5 max-w-3xl mx-auto">
-        <div class="flex items-center gap-2 mb-3">
+        <div
+          class="flex items-center gap-2 mb-3"
+          :class="{
+            'opacity-80 cursor-not-allowed pointer-events-none': !canSubmit,
+          }"
+        >
           <div
             class="flex gap-1.5 h-8 w-[62px] rounded-sm items-center justify-center"
             style="border: 1.2px solid var(--line-2)"
@@ -288,12 +316,15 @@ onMounted(() => {
           <button
             class="btn-primary flex-1 gap-2 h-10 rounded-[60px] bg-[#2680EC]"
             :class="{
-              'opacity-80 cursor-not-allowed': !canSubmit,
+              'opacity-80 cursor-not-allowed pointer-events-none': !canSubmit,
             }"
             :disabled="!canSubmit"
             @click="onSubmit"
           >
-            <Icon name="Magic" />
+            <img v-if="loading || isQueued" :src="RunningGif" class="size-4" />
+
+            <img v-else-if="isRunning" :src="QueuedGif" class="size-4" />
+            <Icon v-else name="Magic" />
             <span>{{ submitText }}</span>
           </button>
 
@@ -319,7 +350,6 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        <div class="px-2"></div>
       </div>
     </div>
 
@@ -336,7 +366,7 @@ onMounted(() => {
         <template v-else>
           <Progress
             v-if="queues.filter(item => item.state === 'running').length"
-            :key="queues.filter(item => item.state === 'running')[0].uid"
+            :key="queues.filter(item => item.state === 'running')[0].id"
           />
           <div
             v-for="item in queues.filter(item => item.state != 'queued')"
@@ -358,37 +388,24 @@ onMounted(() => {
             </div>
             <div class="flex flex-wrap gap-2">
               <template v-for="(pic, idx) in item.result" :key="idx">
-                <XImage v-if="pic" :src="pic" :item="item" />
+                <XImage
+                  v-if="pic && pic !== 'failed'"
+                  :src="pic"
+                  :item="item"
+                />
               </template>
               <div
                 v-if="
-                  item.state === 'succeeded' &&
-                  item.result?.every(item => item === '')
+                  item.state === 'failed' ||
+                  (item.state === 'succeeded' &&
+                    item.result!.every(item => item === ''))
                 "
-                class="bg-[#f5f7fa] text-[#000] w-[120px] h-20 flex items-center justify-center rounded-xs"
+                class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex items-center justify-center rounded-xs"
               >
                 FAILED
               </div>
               <ImageLoading v-if="item.state === 'running'" />
             </div>
-
-            <!-- 多次请求的进度条显示 -->
-            <!-- <div v-if="item.max && item.index === 0" class="mb-4">
-              <div class="text-sm text-text-2 mb-2">生成进度：</div>
-              <div>
-                <ProgressBar
-                  :label="`第${(item.index || 0) + 1}/${item.max}次请求`"
-                  :progress="99"
-                  :status="'running'"
-                />
-                {{ item }}
-                <div class="flex gap-2 flex-wrap">
-                  <template v-for="(pic, idx) in item.result" :key="idx">
-                    <XImage :src="pic" :item="item" />
-                  </template>
-                </div>
-              </div>
-            </div> -->
 
             <!-- 结果显示 -->
             <div class="flex flex-row items-center gap-2 overflow-x-auto"></div>

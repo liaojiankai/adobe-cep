@@ -25,8 +25,17 @@ export const useLayerOptions = () => {
     }
   };
 
+  const removeTemplateOptions = (val: string) => {
+    tempOptions.value = tempOptions.value.filter(item => item.value !== val);
+  };
+
+  onMounted(() => {
+    cepStore.fetchLayer();
+  });
+
   return {
     layerOptions,
     addTemplateOptions,
+    removeTemplateOptions,
   };
 };

@@ -1,6 +1,8 @@
 import CSInterface from '@lib/cep/csinterface';
 import { fs, os, path } from '@lib/cep/node';
 
+import config from '../../cep.config';
+
 // Vite 构建时注入的全局变量
 export const BASE_API = window.__APP__!.AT_BASE_API;
 export const USERNAME = window.__APP__!.AT_USERNAME;
@@ -17,15 +19,17 @@ export const isCEPEnvironment = ((): boolean => {
 export const csi = new CSInterface();
 export const EXT_ROOT = isCEPEnvironment ? csi?.getSystemPath('extension') : '';
 export const USER_DATA = isCEPEnvironment ? csi?.getSystemPath('userData') : '';
+export const OS_TMPDIR = isCEPEnvironment ? os.tmpdir() : '';
 
-console.log('EXT_ROOT: ', EXT_ROOT);
-console.log('USER_DATA: ', USER_DATA);
-
-export const EXP_FOLDER = EXT_ROOT
-  ? path.join(EXT_ROOT, 'assets', 'export')
+export const EXP_FOLDER = OS_TMPDIR
+  ? path.join(OS_TMPDIR, config.id, 'export')
   : '';
-export const DOWN_FOLDER = EXT_ROOT
-  ? path.join(EXT_ROOT, 'assets', 'download')
+export const DOWN_FOLDER = OS_TMPDIR
+  ? path.join(OS_TMPDIR, config.id, 'download')
+  : '';
+
+export const TMP_FOLDER = OS_TMPDIR
+  ? path.join(OS_TMPDIR, config.id, 'tmp')
   : '';
 
 // export const BASE_API_URL = 'http://10.215.133.170/model_center_dev';
@@ -34,7 +38,10 @@ export const BASE_API_URL = BASE_API;
 
 if (isCEPEnvironment) {
   console.log('USER_DATA: ', USER_DATA);
-  console.log('os.tmpdir(): ', os.tmpdir());
+  console.log('OS_TMPDIR: ', os.tmpdir());
+  console.log('DOWN_FOLDER: ', DOWN_FOLDER);
+  console.log('EXP_FOLDER: ', EXP_FOLDER);
+  console.log('BASE_API_URL: ', BASE_API_URL);
 }
 
 export const initFolders = () => {

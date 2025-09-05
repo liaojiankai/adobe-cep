@@ -6,7 +6,7 @@ import {
   getPrediction,
   queryQueuePosition,
 } from '@/services/model_server';
-import { to } from '@/utils';
+import { generateSeed, to } from '@/utils';
 import { createPollingTaskPool } from '@/utils/polling-pool';
 
 type State = 'queued' | 'running' | 'failed' | 'succeeded';
@@ -22,18 +22,34 @@ type Task = {
   reqData: Record<string, any>;
   index: number;
   max: number;
+  isRandom: boolean;
   [KEY: string]: any;
 };
 
 const pool = createPollingTaskPool(5 * 1000);
 
+const genPrediction = async (reqData: any, isRandom: boolean) => {
+  const data = Object.assign({}, reqData);
+
+  console.log('reqData: ', data);
+  console.log('isRandom: ', isRandom);
+
+  if (data.seed && !isRandom) {
+    data.seed = generateSeed();
+  }
+  return await createPrediction({ input: data });
+};
+
 const next = async () => {
   const _nextTask = useTaskStore().getNext();
-  if (_nextTask!.max - 1 === _nextTask?.index) {
-    pool.removeTask(_nextTask!.id as any);
-  }
+  console.log('_nextTask: ', _nextTask);
+
   if (_nextTask) {
-    const res = await createPrediction({ input: _nextTask.reqData });
+    if (_nextTask!.max - 1 === _nextTask?.index) {
+      pool.removeTask(_nextTask!.id as any);
+      return;
+    }
+    const res = await genPrediction(_nextTask.reqData, _nextTask.isRandom);
     const id = res.prediction_id;
     const uid = _nextTask.uid;
     // useTaskStore().getPos(id);
@@ -52,6 +68,9 @@ pool.setTaskCallback(async (taskId: string) => {
 
   const taskStore = useTaskStore();
   const current = taskStore.findOne(taskId);
+
+  console.log('res: ', res);
+
   if (res.status === 'succeeded') {
     if (!current) {
       return;
@@ -68,9 +87,10 @@ pool.setTaskCallback(async (taskId: string) => {
       pool.removeTask(taskId);
       next();
     } else {
-      const createRes = await createPrediction({ input: current.reqData });
+      const createRes = await genPrediction(current.reqData, current.isRandom);
       const id = res.prediction_id;
       const uid = current.uid;
+      pool.clear();
       pool.addTask(createRes.prediction_id);
       taskStore.update({
         id,
@@ -89,7 +109,7 @@ pool.setTaskCallback(async (taskId: string) => {
     const result = current.result || [];
 
     if (index + 1 < max) {
-      const createRes = await createPrediction({ input: current.reqData });
+      const createRes = await genPrediction(current.reqData, current.isRandom);
       const id = res.prediction_id;
       const uid = current.uid;
       pool.addTask(createRes.prediction_id);
@@ -149,27 +169,28 @@ export const useTaskStore = defineStore(
   } => {
     // State
     const queues = ref<Task[]>([
-      // {
-      //   label: '线稿提取助手－无人物',
-      //   createdAt: '2025-09-03 13:21:10',
-      //   state: 'succeeded',
-      //   prompt: '',
-      //   seed: 974777616,
-      //   result: [
-      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
-      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
-      //   ],
-      //   reqData: {
-      //     model_id: 'comfyui_extract-line-draft-no-people',
-      //     origin_image:
-      //       'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-      //     seed: 974777616,
-      //   },
-      //   uid: 'c4a70d59d8b9d4fbc9ddc1',
-      //   index: 0,
-      //   max: 1,
-      //   id: '6ba8d5331f75451f9b90ffba94a993fc',
-      // },
+      {
+        label: '线稿提取助手－无人物',
+        createdAt: '2025-09-03 13:21:10',
+        state: 'succeeded',
+        prompt: '',
+        seed: 974777616,
+        result: [
+          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
+          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
+        ],
+        reqData: {
+          model_id: 'comfyui_extract-line-draft-no-people',
+          origin_image:
+            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+          seed: 974777616,
+        },
+        uid: 'c4a70d59d8b9d4fbc9ddc1',
+        index: 0,
+        max: 1,
+        isRandom: false,
+        id: '6ba8d5331f75451f9b90ffba94a993fc',
+      },
     ]);
     const pos = ref({
       position: 0,
@@ -178,11 +199,18 @@ export const useTaskStore = defineStore(
 
     // Getters
     onMounted(() => {
+      // timer = setInterval(() => {
       const token = localStorage.getItem('token');
       if (!token) return;
       const { currentTask } = pool.getStatus();
 
       getPos(currentTask || '0');
+      // }, 1000);
+      // onUnmounted(() => {
+      //   if (timer) {
+      //     clearInterval(timer);
+      //   }
+      // });
     });
 
     // Actions

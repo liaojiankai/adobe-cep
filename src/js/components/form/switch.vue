@@ -86,7 +86,7 @@ const toggle = () => {
 }
 
 .switch:hover:not(.disabled) {
-  background: #4a4a4a;
+  background: var(--line-2);
 }
 
 .switch.active {

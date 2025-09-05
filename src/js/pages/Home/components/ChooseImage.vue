@@ -4,7 +4,7 @@ import { Select, Upload } from '@/components/form';
 import { UploadFile } from '@/components/form/upload.vue';
 import { vLoading } from '@/components/loading';
 import { useLayerOptions } from '@/composables';
-import { BASE_API_URL } from '@/constants';
+import { BASE_API_URL, isCEPEnvironment } from '@/constants';
 import { getPNG } from '@/ipc';
 import { getFile } from '@/services/file';
 import { upload } from '@/services/model_server';
@@ -19,7 +19,8 @@ type Props = {
 
 withDefaults(defineProps<Props>(), {});
 
-const { layerOptions, addTemplateOptions } = useLayerOptions();
+const { layerOptions, addTemplateOptions, removeTemplateOptions } =
+  useLayerOptions();
 
 const fileUrl = defineModel('modelValue', {
   //  modelValue?: string | null;
@@ -27,6 +28,25 @@ const fileUrl = defineModel('modelValue', {
   type: String,
   default: '',
   // 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-01/95352f33-e0ef-4d6f-bb5d-4fabdd27d56e.png',
+});
+
+// let temp = false;
+// watch(
+//   () => layerOptions.value,
+//   val => {
+//     if (temp) {
+//       return;
+//     }
+//     if (selectValue.value === '') {
+//       selectValue.value = val[0].value;
+//     }
+//   }
+// );
+
+onMounted(() => {
+  if (isCEPEnvironment) {
+    selectValue.value = -1;
+  }
 });
 
 const loading = ref(false);
@@ -59,6 +79,8 @@ const layerToUrl = async (index: number, fileName: string) => {
 };
 
 const handleChange = async (value: string | number) => {
+  if (!isCEPEnvironment) return;
+
   loading.value = true;
   if (typeof value === 'string') {
     fileUrl.value = value;
@@ -92,7 +114,12 @@ const clearUploadedImages = () => {
   // 清除已上传的图片缓存
 };
 
+const fileList = ref([]);
 const deleteFile = () => {
+  if (typeof selectValue.value === 'string') {
+    removeTemplateOptions(selectValue.value);
+    fileList.value = [];
+  }
   fileUrl.value = '';
   selectValue.value = '';
 };
@@ -116,6 +143,7 @@ defineExpose({
       @change="handleChange"
     />
     <Upload
+      v-model:file-list="fileList"
       style="flex: 0 0 90px"
       :action="combineURLs(BASE_API_URL, '/private/uploads')"
       :headers="{ token: getToken() }"
@@ -133,13 +161,15 @@ defineExpose({
         style="background-color: #fff"
         :src="fileUrl"
         fit="scale-down"
-        class="!h-[72px]"
+        class="!h-18"
       />
       <div
-        class="absolute -right-2 -top-2 hidden group-hover:block cursor-pointer"
+        class="absolute -right-2.5 -top-2.5 hidden group-hover:block cursor-pointer"
         @click="deleteFile"
       >
-        <Icon name="Closed" />
+        <div class="size-5 rounded-full bg-fill-2 flex-center">
+          <Icon name="Closed" class="size-[10px]" />
+        </div>
       </div>
     </div>
   </div>

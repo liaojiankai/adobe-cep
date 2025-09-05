@@ -2,46 +2,46 @@
 import { evalTS } from '@lib/utils/bolt';
 
 import { Icon } from '@/components';
+import { useToast } from '@/composables';
 // import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
 import { useImageInAdobe } from '@/ipc';
-import { downloadImage } from '@/services/file';
+import { downloadImage, downloadTmpImage } from '@/services/file';
 import { copyToClipboard } from '@/utils';
 
 // import { copyToClipboard } from '@/services/node';
 import HoverCard from './HoverCard.vue';
-import Toast from './Toast.vue';
 
 type Props = {
   src: string;
   item: Record<string, any>;
 };
 
+useToast();
+
 const props = withDefaults(defineProps<Props>(), {});
 
 const loading = ref(false);
-const toastRef = ref<InstanceType<typeof Toast> | null>(null);
 const open = ref(false);
 
 const handleUseImageInApp = async (url: string) => {
   if (loading.value) return;
   loading.value = true;
 
-  const localUrl = await downloadImage(url);
+  const localUrl = await downloadTmpImage(url);
   useImageInAdobe(localUrl);
   loading.value = false;
   open.value = false;
-  toastRef.value?.open('图片已应用到画布');
 };
 
 const onCopyPrompt = async () => {
   try {
     await copyToClipboard(props.item.prompt || '');
     open.value = false;
-    toastRef.value?.open('提示词已复制');
+    useToast().success('提示词已复制');
   } catch (error) {
     console.error('Copy prompt failed:', error);
-    toastRef.value?.open('复制失败，请手动复制');
+    useToast().error('复制失败');
   }
 };
 
@@ -49,15 +49,15 @@ const onCopySeed = async () => {
   try {
     await copyToClipboard(props.item.seed.toString());
     open.value = false;
-    toastRef.value?.open('种子已复制');
+    useToast().success('种子值已复制');
   } catch (error) {
     console.error('Copy seed failed:', error);
-    toastRef.value?.open('复制失败，请手动复制');
+    useToast().error('复制失败');
   }
 };
 const onSaveImage = async () => {
   await downloadImage(props.src);
-  toastRef.value?.open('图片已保存');
+  useToast().success('图片已保存');
 };
 const onOpenFolder = () => {
   evalTS('openFolder', DOWN_FOLDER);
@@ -68,15 +68,16 @@ const onOpenFolder = () => {
 <template>
   <div class="relative group">
     <div class="image-wrapper">
-      <img
-        :src="src"
-        style="
-          width: 120px;
-          height: 80px;
-          object-fit: cover;
-          border-radius: 4px;
-        "
-      />
+      <div
+        class="h-20 w-20 flex items-center justify-center"
+        style="flex: 0 0 114px"
+      >
+        <img
+          v-if="src"
+          :src="src"
+          class="object-contain max-w-[114px] max-h-16"
+        />
+      </div>
       <!-- <Image
         :src="src"
         fit="contain"
@@ -121,8 +122,10 @@ const onOpenFolder = () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  width: 120px;
-  height: 80px;
+  width: 114px;
+  height: 64px;
+  background: #fff;
+  border-radius: 4px;
 }
 
 .constrained-image {

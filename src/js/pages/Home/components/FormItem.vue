@@ -37,6 +37,7 @@ withDefaults(defineProps<Props>(), {
         <div
           class="line-clamp-1 pr-2 inline-block truncate"
           :class="{ ' max-w-24': truncate }"
+          :title="label"
         >
           {{ label }}
         </div>
@@ -45,7 +46,7 @@ withDefaults(defineProps<Props>(), {
 
     <slot></slot>
   </div>
-  <div v-if="error" class="pl-[120px] pb-2 text-error">
+  <div v-if="error" class="pb-2 text-error">
     {{ error }}
   </div>
 </template>

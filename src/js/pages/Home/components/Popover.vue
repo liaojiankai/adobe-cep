@@ -12,6 +12,7 @@ import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { generateSeed } from '@/utils';
 
+
 type Props = {
   hasSeed?: boolean;
 };
@@ -19,25 +20,15 @@ type Props = {
 withDefaults(defineProps<Props>(), {});
 
 const taskStore = useTaskStore();
-const isRandom = ref(true);
+const isRandom = ref(false);
 const router = useRouter();
 const authStore = useAuthStore();
-const seed = ref<number>(genNumber());
+const seed = ref<number | undefined>();
 const requestCount = ref<number>(1);
 
 function genNumber() {
   return generateSeed();
 }
-
-watch(
-  () => isRandom.value,
-  flag => {
-    if (flag) {
-      // const num = genNumber();
-      // seed.value = num;
-    }
-  }
-);
 
 const handleSignout = () => {
   // 执行登出操作
@@ -47,34 +38,20 @@ const handleSignout = () => {
   router.push('/login');
 };
 
+const open = ref(false);
+
 const handleRemoveActiveTask = () => {
   taskStore.removeActiveTask();
+  open.value = false;
 };
 const handleRemoveQueuedTask = () => {
   taskStore.removeQueuedTask();
+  open.value = false;
 };
 const handleRemovePaddingTask = () => {
   taskStore.removePaddingTask();
+  open.value = false;
 };
-
-// watch(
-//   () => requestCount.value,
-//   val => {
-//     if (val > 10) {
-//       requestCount.value = 10;
-//     } else if (val < 1) {
-//       requestCount.value = 1;
-//     }
-//   }
-// );
-
-function checkCount() {
-  if (requestCount.value > 10) {
-    requestCount.value = 10;
-  } else if (requestCount.value < 1) {
-    requestCount.value = 1;
-  }
-}
 
 function handleRandomSeed() {
   // 只有在未勾选"固定"时才生成新的随机数
@@ -83,16 +60,22 @@ function handleRandomSeed() {
   }
 }
 
+function resetSeed() {
+  seed.value = undefined; // genNumber();
+}
+
 defineExpose({
   getData: () => ({
-    seed: seed.value,
+    seed: seed.value || genNumber(),
+    isRandom: isRandom.value,
     requestCount: requestCount.value,
   }),
+  resetSeed,
 });
 </script>
 
 <template>
-  <PopoverRoot>
+  <PopoverRoot v-model:open="open">
     <PopoverTrigger class="" aria-label="Update dimensions">
       <slot></slot>
     </PopoverTrigger>
@@ -116,12 +99,9 @@ defineExpose({
             <input
               id="requestCount"
               v-model="requestCount"
-              class="input-request-count-new"
-              type="number"
-              :min="1"
-              :max="10"
-              @blur="checkCount"
-            />
+              class="input-request-count-new"/>
+
+             
           </div>
 
           <!-- 种子值部分 -->
@@ -202,7 +182,6 @@ defineExpose({
 </template>
 
 <style lang="scss" scoped>
-
 
 
 </style>

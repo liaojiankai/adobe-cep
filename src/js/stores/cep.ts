@@ -14,24 +14,10 @@ export const useCepStore = defineStore('cep', () => {
   // State
   const layers = ref<any>([]);
 
-  // useRefreshOnWindowFocus(async () => {
-  //   console.log('xxxx');
-  //   await fetchLayer();
-  // });
-
-  watch(
-    () => layers.value,
-    val => {
-      console.log(val);
-    }
-  );
-
   const fetchLayer = async () => {
     if (!isCEPEnvironment) return;
 
     const _layers = await getLayers();
-
-    console.log('_layers: ', _layers);
 
     const options = _layers
       .filter(layer => layer.visible)
