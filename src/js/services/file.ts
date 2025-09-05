@@ -2,7 +2,7 @@
 import { fs, http, https, os, path } from '@lib/cep/node';
 import { ns } from '@shared/shared';
 
-import { DOWN_FOLDER, isCEPEnvironment } from '../constants';
+import { DOWN_FOLDER, isCEPEnvironment, TMP_FOLDER } from '../constants';
 
 export const TEMP_PATH = (() => {
   if (!isCEPEnvironment) return '';
@@ -255,6 +255,66 @@ export const downloadImage = async (url: string): Promise<string> => {
   try {
     // 创建下载目录
     const downloadDir = path.join(DOWN_FOLDER || '');
+
+    if (!fs.existsSync(downloadDir)) {
+      fs.mkdirSync(downloadDir, { recursive: true });
+    }
+
+    const urlObj = new URL(url);
+    let fileName = path.basename(urlObj.pathname);
+
+    if (!fileName || fileName === '/') {
+      fileName = `image-${Date.now()}.png`;
+    }
+
+    const localFilePath = path.join(downloadDir, fileName);
+
+    return new Promise((resolve, reject) => {
+      if (fs.existsSync(localFilePath)) {
+        resolve(localFilePath);
+        return;
+      }
+      const client = url.startsWith('https://') ? https : http;
+
+      client
+        .get(url, response => {
+          if (response.statusCode !== 200) {
+            reject(
+              new Error(
+                `HTTP ${response.statusCode}: ${response.statusMessage}`
+              )
+            );
+            return;
+          }
+
+          const fileStream = fs.createWriteStream(localFilePath);
+
+          response.pipe(fileStream);
+
+          fileStream.on('finish', () => {
+            fileStream.close();
+            resolve(localFilePath);
+          });
+
+          fileStream.on('error', err => {
+            fs.unlink(localFilePath, () => {}); // 删除不完整的文件
+            reject(err);
+          });
+        })
+        .on('error', err => {
+          reject(err);
+        });
+    });
+  } catch (error) {
+    console.error('下载图片失败:', error);
+    throw error;
+  }
+};
+
+export const downloadTmpImage = async (url: string): Promise<string> => {
+  try {
+    // 创建下载目录
+    const downloadDir = path.join(TMP_FOLDER || '');
 
     if (!fs.existsSync(downloadDir)) {
       fs.mkdirSync(downloadDir, { recursive: true });

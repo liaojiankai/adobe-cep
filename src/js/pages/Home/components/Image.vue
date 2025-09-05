@@ -6,7 +6,7 @@ import { useToast } from '@/composables';
 // import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
 import { useImageInAdobe } from '@/ipc';
-import { downloadImage } from '@/services/file';
+import { downloadImage, downloadTmpImage } from '@/services/file';
 import { copyToClipboard } from '@/utils';
 
 // import { copyToClipboard } from '@/services/node';
@@ -28,7 +28,7 @@ const handleUseImageInApp = async (url: string) => {
   if (loading.value) return;
   loading.value = true;
 
-  const localUrl = await downloadImage(url);
+  const localUrl = await downloadTmpImage(url);
   useImageInAdobe(localUrl);
   loading.value = false;
   open.value = false;

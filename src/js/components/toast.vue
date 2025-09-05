@@ -1,63 +1,59 @@
 <script setup lang="ts">
-import {
-  ToastDescription,
-  ToastProvider,
-  ToastRoot,
-  ToastViewport,
-} from 'reka-ui';
+import { onMounted, ref } from 'vue';
 
-import { type ToastType, useToast } from '../composables/hooks/use-toast';
+import { type Toast, type ToastType } from '../composables/hooks/use-toast';
 
-const { toasts, removeToast } = useToast();
+interface Props {
+  toast: Toast;
+}
+
+const props = defineProps<Props>();
+
+const emit = defineEmits<{
+  close: [id: string];
+}>();
+
+const visible = ref(false);
 
 const getToastStyles = (type: ToastType) => {
-  const baseStyles = 'px-3 py-2  rounded-md';
+  const baseStyles =
+    'px-4 py-2 rounded-md cursor-pointer shadow-lg border transition-all duration-300 transform';
 
   const typeStyles = {
-    success: 'border-green-200 bg-green-50',
-    error: 'border-red-200 bg-red-50',
-    warning: 'border-yellow-200 bg-yellow-50',
-    info: 'border-blue-200 bg-blue-50',
+    success: 'border-green-200 bg-green-50 text-green-800',
+    error: 'border-red-200 bg-red-50 text-red-800',
+    warning: 'border-yellow-200 bg-yellow-50 text-yellow-800',
+    info: 'border-blue-200 bg-blue-50 text-blue-800',
   };
 
-  return `${baseStyles} ${typeStyles[type]}`;
+  const animationClass = visible.value
+    ? 'translate-x-0 opacity-100'
+    : 'translate-x-full opacity-0';
+
+  return `${baseStyles} ${typeStyles[type]} ${animationClass}`;
 };
 
-const getDescriptionStyles = (type: ToastType) => {
-  const baseStyles = '[grid-area:_description] m-0 text-xs leading-[1.3]';
-
-  const typeStyles = {
-    success: 'text-green-700',
-    error: 'text-red-700',
-    warning: 'text-yellow-700',
-    info: 'text-blue-700',
-  };
-
-  return `${baseStyles} ${typeStyles[type]}`;
+const handleClose = () => {
+  visible.value = false;
+  setTimeout(() => {
+    emit('close', props.toast.id);
+  }, 300); // 等待动画完成
 };
+
+onMounted(() => {
+  // 让Toast滑入
+  setTimeout(() => {
+    visible.value = true;
+  }, 10);
+});
 </script>
 
 <template>
-  <ToastProvider>
-    <ToastRoot
-      v-for="toast in toasts"
-      :key="toast.id"
-      :open="true"
-      :duration="toast.duration"
-      :class="getToastStyles(toast.type)"
-      @update:open="open => !open && removeToast(toast.id)"
-      @click="removeToast(toast.id)"
-    >
-      <ToastDescription
-        :class="getDescriptionStyles(toast.type)"
-        class="[grid-area:_description] m-0 text-slate11 text-xs leading-[1.3]"
-      >
-        {{ toast.message }}
-      </ToastDescription>
-    </ToastRoot>
-
-    <ToastViewport
-      class="fixed top-6 left-1/2 transform -translate-x-1/2 flex flex-col m-0 list-none z-[2147483647] outline-none"
-    />
-  </ToastProvider>
+  <div :class="getToastStyles(props.toast.type)" @click="handleClose">
+    <div class="flex items-center justify-between">
+      <span class="text-sm font-medium flex-1">
+        {{ props.toast.message }}
+      </span>
+    </div>
+  </div>
 </template>
