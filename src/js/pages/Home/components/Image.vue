@@ -2,6 +2,7 @@
 import { evalTS } from '@lib/utils/bolt';
 
 import { Icon } from '@/components';
+import { useToast } from '@/composables';
 // import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
 import { useImageInAdobe } from '@/ipc';
@@ -10,17 +11,17 @@ import { copyToClipboard } from '@/utils';
 
 // import { copyToClipboard } from '@/services/node';
 import HoverCard from './HoverCard.vue';
-import Toast from './Toast.vue';
 
 type Props = {
   src: string;
   item: Record<string, any>;
 };
 
+useToast();
+
 const props = withDefaults(defineProps<Props>(), {});
 
 const loading = ref(false);
-const toastRef = ref<InstanceType<typeof Toast> | null>(null);
 const open = ref(false);
 
 const handleUseImageInApp = async (url: string) => {
@@ -31,17 +32,16 @@ const handleUseImageInApp = async (url: string) => {
   useImageInAdobe(localUrl);
   loading.value = false;
   open.value = false;
-  toastRef.value?.open('图片已应用到画布');
 };
 
 const onCopyPrompt = async () => {
   try {
     await copyToClipboard(props.item.prompt || '');
     open.value = false;
-    toastRef.value?.open('提示词已复制');
+    useToast().success('提示词已复制');
   } catch (error) {
     console.error('Copy prompt failed:', error);
-    toastRef.value?.open('复制失败，请手动复制');
+    useToast().error('复制失败');
   }
 };
 
@@ -49,15 +49,15 @@ const onCopySeed = async () => {
   try {
     await copyToClipboard(props.item.seed.toString());
     open.value = false;
-    toastRef.value?.open('种子已复制');
+    useToast().success('种子值已复制');
   } catch (error) {
     console.error('Copy seed failed:', error);
-    toastRef.value?.open('复制失败，请手动复制');
+    useToast().error('复制失败');
   }
 };
 const onSaveImage = async () => {
   await downloadImage(props.src);
-  toastRef.value?.open('图片已保存');
+  useToast().success('图片已保存');
 };
 const onOpenFolder = () => {
   evalTS('openFolder', DOWN_FOLDER);

@@ -10,6 +10,8 @@ import { useRouter } from 'vue-router';
 import { handleUnauthorized } from '@/router/auth';
 import { ITheme } from '@/stores/app';
 
+import Toast from './components/toast.vue';
+
 const authStore = useAuthStore();
 const appStore = useAppStore();
 const router = useRouter();
@@ -38,6 +40,7 @@ onMounted(() => {
 </script>
 
 <template>
+  <Toast />
   <div
     class="app r h-full text-sm text-text-1 min-h-[100vh] bg-fill-2"
     :class="appStore.theme"

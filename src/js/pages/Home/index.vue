@@ -350,7 +350,6 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        <div class="px-2"></div>
       </div>
     </div>
 
