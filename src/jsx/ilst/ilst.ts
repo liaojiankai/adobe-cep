@@ -80,7 +80,7 @@ export const getPNG = (layerIndex: number, fileName: string) => {
     const exportOptions: any = new ExportOptionsPNG24();
     exportOptions.transparency = true;
     exportOptions.antiAliasing = true;
-    exportOptions.artBoardClipping = false;
+    exportOptions.artBoardClipping = true;
 
     const file = new File(fileName);
 
@@ -203,6 +203,8 @@ function getSelectionBounds(selection: any[]): number[] | null {
 }
 
 let cacheUse = '';
+
+const layerName = 'TemplateLayer';
 export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
   if (app.documents.length === 0) {
     alert('No active document found.');
@@ -217,7 +219,6 @@ export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
     return null;
   }
 
-  const layerName = 'TemplateLayer';
   let targetLayer: any = null;
 
   const temp = cacheUse === imagePath;
@@ -274,11 +275,72 @@ export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
 
   // 嵌入图片
   placedItem.embed();
+};
 
-  return {
-    layer: targetLayer,
-    placedItem: placedItem,
-    layerName: layerName,
-    imagePath: imagePath,
-  };
+export const delTemplateLayer = () => {
+  const doc = app.activeDocument;
+  for (let i = 0; i < doc.layers.length; i++) {
+    if (doc.layers[i].name === layerName) {
+      doc.layers[i].remove();
+      break;
+    }
+  }
+};
+
+export const placedImage = (imagePath: string) => {
+  if (app.documents.length === 0) {
+    alert('No active document found.');
+    return null;
+  }
+
+  const doc = app.activeDocument;
+  const imageFile = new File(imagePath);
+
+  if (!imageFile.exists) {
+    alert('image file not found' + imagePath);
+    return null;
+  }
+
+  let targetLayer: any = null;
+
+  targetLayer = doc.layers.add();
+  targetLayer.name = Date.now();
+
+  doc.activeLayer = targetLayer;
+
+  const placedItem = targetLayer.placedItems.add();
+  placedItem.file = imageFile;
+
+  const artboard = doc.artboards[doc.artboards.getActiveArtboardIndex()];
+  const artboardRect = artboard.artboardRect;
+  const artboardWidth = artboardRect[2] - artboardRect[0];
+  const artboardHeight = artboardRect[1] - artboardRect[3];
+
+  placedItem.position = [artboardRect[0], artboardRect[1]];
+
+  const imageWidth = placedItem.width;
+  const imageHeight = placedItem.height;
+
+  const maxWidth = artboardWidth * 0.8;
+  const maxHeight = artboardHeight * 0.8;
+
+  const scaleX = maxWidth / imageWidth;
+  const scaleY = maxHeight / imageHeight;
+  const scale = Math.min(scaleX, scaleY, 1);
+
+  if (scale < 1) {
+    placedItem.width = imageWidth * scale;
+    placedItem.height = imageHeight * scale;
+  }
+
+  const centerX = artboardRect[0] + artboardWidth / 2;
+  const centerY = artboardRect[1] - artboardHeight / 2;
+
+  placedItem.position = [
+    centerX - placedItem.width / 2,
+    centerY + placedItem.height / 2,
+  ];
+
+  // 嵌入图片
+  placedItem.embed();
 };

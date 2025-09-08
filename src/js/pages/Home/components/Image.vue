@@ -5,22 +5,28 @@ import { Icon } from '@/components';
 import { useToast } from '@/composables';
 // import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
-import { useImageInAdobe } from '@/ipc';
+import { placedImage } from '@/ipc';
 import { downloadImage, downloadTmpImage } from '@/services/file';
 import { copyToClipboard } from '@/utils';
 
 // import { copyToClipboard } from '@/services/node';
 import HoverCard from './HoverCard.vue';
+import ImageUse from './ImageUse.vue';
 
 type Props = {
   src: string;
   item: Record<string, any>;
 };
 
-useToast();
+interface Emits {
+  (e: 'preview', src: string): void;
+}
+const emit = defineEmits<Emits>();
 
 const props = withDefaults(defineProps<Props>(), {});
-
+const handleEmitPreview = (src: string) => {
+  emit('preview', src);
+};
 const loading = ref(false);
 const open = ref(false);
 
@@ -29,7 +35,7 @@ const handleUseImageInApp = async (url: string) => {
   loading.value = true;
 
   const localUrl = await downloadTmpImage(url);
-  useImageInAdobe(localUrl);
+  placedImage(localUrl);
   loading.value = false;
   open.value = false;
 };
@@ -68,16 +74,18 @@ const onOpenFolder = () => {
 <template>
   <div class="relative group">
     <div class="image-wrapper">
-      <div
-        class="h-20 w-20 flex items-center justify-center"
+      <!-- <div
+        class="h-20 w-20 flex items-center justify-center cursor-pointer"
         style="flex: 0 0 114px"
+        @click="handleUseImageInApp(src)"
       >
         <img
           v-if="src"
           :src="src"
           class="object-contain max-w-[114px] max-h-16"
         />
-      </div>
+      </div> -->
+      <ImageUse :src="src" @preview="handleEmitPreview" />
       <!-- <Image
         :src="src"
         fit="contain"

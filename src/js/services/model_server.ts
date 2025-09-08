@@ -18,6 +18,7 @@ type PredictionRes = {
   predict_time: number;
   prediction_id: string;
   status: 'queued' | 'running' | 'cancelled' | 'succeeded' | 'failed';
+  err_msg: string;
 };
 export const getPrediction = (predictionId: string): Promise<PredictionRes> => {
   return request({

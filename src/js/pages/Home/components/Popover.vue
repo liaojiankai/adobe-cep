@@ -12,6 +12,7 @@ import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { generateSeed } from '@/utils';
 
+import Number from './Number.vue';
 
 type Props = {
   hasSeed?: boolean;
@@ -90,18 +91,25 @@ defineExpose({
           <div class="title-container-common">
             <p class="title-text-common">常用参数</p>
           </div>
-          
+
           <!-- 请求次数部分 -->
           <div class="label-container-request-count">
-            <label class="label-text-request-count" for="requestCount">请求次数:</label>
+            <label class="label-text-request-count" for="requestCount"
+              >请求次数:</label
+            >
           </div>
           <div class="input-container-request-count-new">
-            <input
+            <!-- <input
               id="requestCount"
               v-model="requestCount"
-              class="input-request-count-new"/>
-
-             
+              class="input-request-count-new"
+            /> -->
+            <Number
+              v-model="requestCount"
+              :min="0"
+              :max="10"
+              class="input-request-count-new"
+            />
           </div>
 
           <!-- 种子值部分 -->
@@ -111,8 +119,8 @@ defineExpose({
               <label class="seed-label" for="seed">种子值:</label>
               <div class="seed-checkbox-container">
                 <input
-                  type="checkbox"
                   v-model="isRandom"
+                  type="checkbox"
                   class="seed-checkbox"
                 />
                 <span class="seed-fixed-text">固定</span>
@@ -121,13 +129,20 @@ defineExpose({
             <!-- 种子值输入框和随机按钮 -->
             <div class="seed-input-row">
               <div class="seed-input-box">
-                <input
+                <!-- <input
                   id="seed"
                   v-model="seed"
                   :disabled="isRandom"
                   class="seed-input-field"
                   type="number"
                   min="0"
+                /> -->
+                <Number
+                  v-model="seed"
+                  :disabled="isRandom"
+                  :min="0"
+                  :max="2147483647"
+                  class="seed-input-field"
                 />
               </div>
               <div class="seed-random-container">
@@ -142,21 +157,33 @@ defineExpose({
 
           <!-- 状态按钮部分 -->
           <div class="status-container">
-            <label class="status-label">状态:</label>
-            <div class="status-buttons-container">
-              <button class="status-btn status-btn-no-border" @click="handleRemoveActiveTask">
-               <Icon name="Minus" class="status-btn-icon" />
+            <label class="status-label">取消:</label>
+            <div class="status-buttons-container flex justify-end">
+              <!-- <button
+                class="status-btn status-btn-no-border"
+                @click="handleRemoveActiveTask"
+              >
+                <Icon name="Minus" class="status-btn-icon" />
                 <span>取消</span>
-              </button>
-              <button class="status-btn status-btn-dark" @click="handleRemoveActiveTask">
+              </button> -->
+              <button
+                class="status-btn status-btn-dark"
+                @click="handleRemoveActiveTask"
+              >
                 <Icon name="Refresh" class="status-btn-icon" />
                 <span>激活</span>
               </button>
-              <button class="status-btn status-btn-dark" @click="handleRemoveQueuedTask">
+              <button
+                class="status-btn status-btn-dark"
+                @click="handleRemoveQueuedTask"
+              >
                 <Icon name="Clock" class="status-btn-icon" />
                 <span>排队</span>
               </button>
-              <button class="status-btn status-btn-dark" @click="handleRemovePaddingTask">
+              <button
+                class="status-btn status-btn-dark"
+                @click="handleRemovePaddingTask"
+              >
                 <Icon name="More2" class="status-btn-icon" />
                 <span>全部</span>
               </button>
@@ -167,10 +194,7 @@ defineExpose({
           <div class="separator-line"></div>
 
           <!-- Logout 按钮 -->
-          <button
-            class="btn-logout"
-            @click="handleSignout"
-          >
+          <button class="btn-logout" @click="handleSignout">
             <span class="btn-logout-text">Logout</span>
           </button>
         </div>
@@ -181,7 +205,4 @@ defineExpose({
   </PopoverRoot>
 </template>
 
-<style lang="scss" scoped>
-
-
-</style>
+<style lang="scss" scoped></style>

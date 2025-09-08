@@ -19,13 +19,20 @@ export const useImageInAdobe = (localUrl: string) => {
   return evalTS('createTemplateLayerAndPlaceImage', localUrl);
 };
 
-export const createTemplateLayerAndPlaceImage = (localUrl: string) => {
-  return evalTS('placeImage', localUrl);
-};
+// export const createTemplateLayerAndPlaceImage = (localUrl: string) => {
+//   return evalTS('placeImage', localUrl);
+// };
 
 export const getSelectionToPNG = async () => {
-  const res = await evalTS('exportSelectionToPNG', 'aaaaaaselect');
-  console.log('res: ', res);
+  return evalTS('exportSelectionToPNG', 'aaaaaaselect');
+};
+
+export const delTemplateLayer = () => {
+  return evalTS('delTemplateLayer');
+};
+
+export const placedImage = (localUrl: string) => {
+  return evalTS('placedImage', localUrl);
 };
 
 // export const getCanvasMainImage = (fileName: string) => {
