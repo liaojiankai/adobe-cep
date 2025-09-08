@@ -92,7 +92,7 @@ const displayValue = (val: any) => {
     @update:open="onOpenChange"
   >
     <ComboboxAnchor
-      class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-3 flex items-center"
+      class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-3 flex items-center "
       :class="[open ? 'border-brand-1' : 'border-line-2']"
     >
       <ComboboxTrigger class="flex w-full items-center">
