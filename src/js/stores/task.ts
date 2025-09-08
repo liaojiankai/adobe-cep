@@ -9,16 +9,22 @@ import {
 import { generateSeed, to } from '@/utils';
 import { createPollingTaskPool } from '@/utils/polling-pool';
 
-type State = 'queued' | 'running' | 'failed' | 'succeeded';
-type Task = {
+export type State = 'queued' | 'running' | 'failed' | 'succeeded';
+export type TaskResult = {
+  src: string; // 结果图片 URL 或 'failed'
+  seed: number; // 对应的 seed
+  err_msg?: string; // 错误信息（如果有的话）
+};
+
+export type Task = {
   uid: string;
   id?: string;
   createdAt: string;
   state: State;
   label: string;
-  result?: string[];
+  result?: TaskResult[]; // 改为对象数组
   prompt?: string;
-  seed?: number;
+  seed?: number; // 当前任务使用的 seed
   reqData: Record<string, any>;
   index: number;
   max: number;
@@ -34,26 +40,141 @@ const genPrediction = async (reqData: any, isRandom: boolean) => {
   if (data.seed && !isRandom) {
     data.seed = generateSeed();
   }
-  return await createPrediction({ input: data });
+
+  const prediction = await createPrediction({ input: data });
+
+  return {
+    ...prediction,
+    usedSeed: data.seed, // 返回实际使用的 seed
+  };
 };
 
-const next = async () => {
-  const _nextTask = useTaskStore().getNext();
-  console.log('_nextTask: ', _nextTask);
+// next函数不再需要，任务管理完全由callback处理
 
-  if (_nextTask) {
-    if (_nextTask!.max - 1 === _nextTask?.index) {
-      pool.removeTask(_nextTask!.id as any);
-      return;
-    }
-    const res = await genPrediction(_nextTask.reqData, _nextTask.isRandom);
-    const id = res.prediction_id;
-    const uid = _nextTask.uid;
-    // useTaskStore().getPos(id);
-    pool.addTask(res.prediction_id);
-    useTaskStore().update({
-      id,
-      uid,
+// 处理任务成功状态
+const handleTaskSuccess = async (
+  taskId: string,
+  current: Task,
+  res: any,
+  taskStore: any
+) => {
+  const { max = 1, index = 0 } = current;
+  const result = current.result || [];
+  const currentSeed = current.seed || 0;
+
+  // 构建新的结果对象，包含 src 和 seed
+  const newResultItems: TaskResult[] = (res.output as string[]).map(
+    (src: string) => ({
+      src,
+      seed: currentSeed,
+    })
+  );
+
+  const newResult = [...result, ...newResultItems];
+
+  const nextIndex = index + 1;
+
+  // 检查是否完成所有任务
+  if (nextIndex >= max) {
+    // 完成所有任务
+    taskStore.update({
+      id: taskId,
+      state: 'succeeded',
+      result: newResult,
+      index: nextIndex - 1, // 保持最后完成的index
+    });
+    pool.clear();
+  } else {
+    // 继续下一个任务
+    pool.clear(); // 先移除当前任务
+    const createRes = await genPrediction(current.reqData, current.isRandom);
+    const newTaskId = createRes.prediction_id;
+    pool.addTask(newTaskId);
+
+    taskStore.update({
+      id: newTaskId,
+      uid: current.uid,
+      state: 'running',
+      result: newResult,
+      seed: createRes.usedSeed,
+      index: nextIndex,
+    });
+  }
+};
+
+// 处理任务失败状态
+const handleTaskFailure = async (
+  taskId: string,
+  current: Task,
+  res: any,
+  taskStore: any
+) => {
+  const { max = 1, index = 0 } = current;
+  const result = current.result || [];
+  const currentSeed = current.seed || 0;
+
+  // 构建失败结果对象
+  const failedResult: TaskResult = {
+    src: 'failed',
+    seed: currentSeed,
+    err_msg: res.err_msg || '任务执行失败', // 从响应中获取错误信息
+  };
+
+  const newResult = [...result, failedResult];
+  const nextIndex = index + 1;
+
+  if (nextIndex < max) {
+    // 继续尝试下一个任务
+    pool.clear(); // 先移除当前任务
+    const createRes = await genPrediction(current.reqData, current.isRandom);
+    const newTaskId = createRes.prediction_id;
+    pool.addTask(newTaskId);
+
+    taskStore.update({
+      id: newTaskId,
+      uid: current.uid,
+      state: 'running', // 新任务初始为 queued，等待 callback 更新为 running
+      result: newResult,
+      seed: createRes.usedSeed,
+      index: nextIndex,
+    });
+  } else {
+    // 所有任务都执行完了，根据结果决定最终状态
+    const hasSuccess = newResult.some(item => item.src !== 'failed');
+    const finalState = hasSuccess ? 'succeeded' : 'failed';
+
+    taskStore.update({
+      id: taskId,
+      state: finalState,
+      result: newResult,
+      index: nextIndex - 1,
+    });
+    pool.clear();
+  }
+};
+
+// 处理排队和运行状态
+const handleTaskPending = (
+  taskId: string,
+  current: Task | undefined,
+  status: string,
+  taskStore: any
+) => {
+  if (status === 'queued') {
+    const state =
+      current && current.index > 0
+        ? current.state === 'queued'
+          ? 'queued'
+          : current.state
+        : 'queued';
+
+    taskStore.update({
+      id: taskId,
+      state,
+    });
+  } else if (status === 'running') {
+    taskStore.update({
+      id: taskId,
       state: 'running',
     });
   }
@@ -61,86 +182,34 @@ const next = async () => {
 
 pool.setTaskCallback(async (taskId: string) => {
   const res = await getPrediction(taskId);
-  useTaskStore().getPos(taskId);
-
   const taskStore = useTaskStore();
+
+  // 更新队列位置
+  taskStore.getPos(taskId);
+
   const current = taskStore.findOne(taskId);
 
-  if (res.status === 'succeeded') {
-    if (!current) {
-      return;
-    }
-    const { max = 1, index = 0 } = current;
-    const result = current.result || [];
-    if (max - index === 1) {
-      taskStore.update({
-        id: taskId,
-        state: 'succeeded',
-        result: [...result, ...(res.output as string[])],
-        index: max - 1,
-      });
-      pool.removeTask(taskId);
-      next();
-    } else {
-      const createRes = await genPrediction(current.reqData, current.isRandom);
-      const id = res.prediction_id;
-      const uid = current.uid;
-      pool.clear();
-      pool.addTask(createRes.prediction_id);
-      taskStore.update({
-        id,
-        uid,
-        state: 'running',
-        result: [...result, ...(res.output as string[])],
-        index: index + 1,
-      });
-    }
-  } else if (res.status === 'failed') {
-    pool.removeTask(taskId);
-    if (!current) {
-      return;
-    }
-    const { max = 1, index = 0 } = current;
-    const result = current.result || [];
+  // 根据任务状态进行处理
+  switch (res.status) {
+    case 'succeeded':
+      if (current) {
+        await handleTaskSuccess(taskId, current, res, taskStore);
+      }
+      break;
 
-    if (index < max - 1) {
-      const createRes = await genPrediction(current.reqData, current.isRandom);
-      const id = res.prediction_id;
-      const uid = current.uid;
-      pool.addTask(createRes.prediction_id);
-      taskStore.update({
-        id,
-        uid,
-        state: 'running',
-        result: [...result, 'failed'],
-        index: index + 1,
-      });
-    } else {
-      taskStore.update({
-        id: taskId,
-        state: 'failed',
-        result: [...result, 'failed'],
-        index: index + 1,
-      });
-      taskStore.remove(taskId);
-      next();
-    }
-  } else if (res.status === 'queued') {
-    let _state: any = 'queued';
-    if (current!.index > 0) {
-      _state = current?.state === 'queued' ? 'queued' : current?.state;
-    }
-    useTaskStore().update({
-      id: taskId,
-      state: current?.state === 'queued' ? 'queued' : current?.state,
-    });
-  } else if (res.status === 'running') {
-    useTaskStore().update({
-      id: taskId,
-      state: 'running',
-    });
-  } else {
-    console.warn('未处理状态： ', res.status);
+    case 'failed':
+      if (current) {
+        await handleTaskFailure(taskId, current, res, taskStore);
+      }
+      break;
+
+    case 'queued':
+    case 'running':
+      handleTaskPending(taskId, current, res.status, taskStore);
+      break;
+
+    default:
+      console.warn('未处理状态：', res.status);
   }
 });
 
@@ -152,7 +221,6 @@ export const useTaskStore = defineStore(
     push: (data: Task) => Promise<void>;
     update: (data: Partial<Task> & Pick<Task, 'id'>) => void;
     remove: (id: string) => void;
-    getNext: () => Task | undefined;
     getPos: (id: string) => Promise<void>;
     removePaddingTask: () => void;
     removeActiveTask: () => void;
@@ -162,28 +230,40 @@ export const useTaskStore = defineStore(
   } => {
     // State
     const queues = ref<Task[]>([
-      // {
-      //   label: '线稿提取助手－无人物',
-      //   createdAt: '2025-09-03 13:21:10',
-      //   state: 'succeeded',
-      //   prompt: '',
-      //   seed: 974777616,
-      //   result: [
-      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
-      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
-      //   ],
-      //   reqData: {
-      //     model_id: 'comfyui_extract-line-draft-no-people',
-      //     origin_image:
-      //       'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-      //     seed: 974777616,
-      //   },
-      //   uid: 'c4a70d59d8b9d4fbc9ddc1',
-      //   index: 0,
-      //   max: 1,
-      //   isRandom: false,
-      //   id: '6ba8d5331f75451f9b90ffba94a993fc',
-      // },
+      {
+        label: '线稿提取助手－无人物',
+        createdAt: '2025-09-03 13:21:10',
+        state: 'succeeded',
+        prompt: '',
+        seed: 974777616,
+        result: [
+          {
+            src: 'failed',
+            seed: 974777616,
+            err_msg: '任务执行失败',
+          },
+          {
+            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
+            seed: 974777616,
+          },
+          {
+            src: 'failed',
+            seed: 974777616,
+            err_msg: '任务执行失败',
+          },
+        ],
+        reqData: {
+          model_id: 'comfyui_extract-line-draft-no-people',
+          origin_image:
+            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+          seed: 974777616,
+        },
+        uid: 'c4a70d59d8b9d4fbc9ddc1',
+        index: 0,
+        max: 1,
+        isRandom: false,
+        id: '6ba8d5331f75451f9b90ffba94a993fc',
+      },
     ]);
     const pos = ref({
       position: 0,
@@ -217,42 +297,31 @@ export const useTaskStore = defineStore(
       pos.value = res;
     };
     const push = async (data: Task) => {
-      // pool.addTask(taskId);
-      const { isRunning } = pool.getStatus();
-      if (!isRunning) {
-        const createRes = await createPrediction({ input: data.reqData });
-        const taskId = createRes.prediction_id;
-        getPos(taskId);
-        const res = await getPrediction(taskId);
-        pool.addTask(taskId);
+      // 创建第一个任务
+      const createRes = await genPrediction(data.reqData, data.isRandom);
+      const taskId = createRes.prediction_id;
+      const usedSeed = createRes.usedSeed;
 
-        queues.value = [
-          {
-            ...data,
-            state: (res.status as State) || 'queued',
-            id: taskId,
-          },
-          ...queues.value,
-        ];
-      } else {
-        queues.value = [{ ...data, state: 'queued' }, ...queues.value];
-      }
+      getPos(taskId);
+      pool.addTask(taskId);
+
+      queues.value = [
+        {
+          ...data,
+          state: 'queued', // 初始状态总是 queued
+          id: taskId,
+          seed: usedSeed, // 保存实际使用的 seed
+          result: [], // 初始化结果数组
+          index: 0, // 从第 0 次开始
+        },
+        ...queues.value,
+      ];
     };
 
-    const getNext = () => {
-      const hasRunning = queues.value.some(item => item.state === 'running');
-      if (hasRunning) {
-        return;
-      }
-      const queued = queues.value.filter(item => item.state === 'queued');
-
-      if (queued.length) {
-        return queued[queued.length - 1];
-      }
-    };
+    // getNext函数不再需要，任务完全由callback管理
 
     const findOne = (id: string) => {
-      return queues.value.find(item => (item.id = id));
+      return queues.value.find(item => item.id === id);
     };
 
     const update = (data: Partial<Task> & Pick<Task, 'id'>) => {
@@ -266,7 +335,7 @@ export const useTaskStore = defineStore(
       }
     };
     const remove = (id: string) => {
-      const index = queues.value.findIndex(item => item.id !== id);
+      const index = queues.value.findIndex(item => item.id === id);
       if (index > -1) {
         queues.value.splice(index, 1);
       }
@@ -282,10 +351,7 @@ export const useTaskStore = defineStore(
         }
         queues.value.splice(index, 1);
       }
-      const nextTask = getNext();
-      if (nextTask) {
-        next();
-      }
+      // 任务管理现在完全由callback处理，不需要手动触发next
     };
     const removeQueuedTask = () => {
       queues.value = queues.value.filter(item => item.state !== 'queued');
@@ -312,7 +378,6 @@ export const useTaskStore = defineStore(
       push,
       update,
       remove,
-      getNext,
       findOne,
       clear,
 

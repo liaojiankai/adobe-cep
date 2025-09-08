@@ -56,9 +56,9 @@ const handleRemovePaddingTask = () => {
 
 function handleRandomSeed() {
   // 只有在未勾选"固定"时才生成新的随机数
-  if (!isRandom.value) {
-    seed.value = genNumber();
-  }
+  // if (!isRandom.value) {
+  seed.value = genNumber();
+  // }
 }
 
 function resetSeed() {

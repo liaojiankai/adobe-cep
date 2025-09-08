@@ -10,8 +10,8 @@ onMounted(() => {
     if (progressValue.value > 98) {
       return;
     }
-    progressValue.value = progressValue.value + 1;
-  }, 1000);
+    progressValue.value = progressValue.value + Math.random();
+  }, 1200);
 });
 
 const start = () => {
@@ -22,8 +22,9 @@ const start = () => {
       return;
     }
 
-    progressValue.value = progressValue.value + 1;
-  }, 1000);
+    progressValue.value =
+      progressValue.value + Math.floor(Math.random() * 10 + 1) / 10;
+  }, 500);
 };
 
 const complete = (call: () => void) => {
@@ -63,7 +64,7 @@ defineExpose({
         class="h-5 rounded-md bg-[#2680EC] w-[38px] text-xs flex-center z-10 absolute -top-2 duration-[660ms] ease-[cubic-bezier(0.65, 0, 0.35, 1)]"
         :style="`left: calc(${progressValue}% + 4px)`"
       >
-        {{ progressValue }}%
+        {{ progressValue.toFixed(1) }}%
       </div>
     </div>
     <div class="w-[38px] h-1 bg-[#252525]"></div>

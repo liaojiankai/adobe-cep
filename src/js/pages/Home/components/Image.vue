@@ -16,6 +16,7 @@ import ImageUse from './ImageUse.vue';
 type Props = {
   src: string;
   item: Record<string, any>;
+  resultItem: Record<string, any>;
 };
 
 interface Emits {
@@ -53,7 +54,7 @@ const onCopyPrompt = async () => {
 
 const onCopySeed = async () => {
   try {
-    await copyToClipboard(props.item.seed.toString());
+    await copyToClipboard(props.resultItem.seed.toString());
     open.value = false;
     useToast().success('种子值已复制');
   } catch (error) {
@@ -95,9 +96,7 @@ const onOpenFolder = () => {
       /> -->
     </div>
     <div class="hidden group-hover:block" :class="{ '!block': open }">
-      <div
-        class="absolute bottom-1.5 right-1.5 w-full flex justify-end gap-1.5"
-      >
+      <div class="absolute bottom-1 right-1 w-full flex justify-end gap-1.5">
         <div
           class="flex-center gap-1 bg-fill-4 min-w-16 px-2 py-1 rounded-xs cursor-pointer"
           @click="handleUseImageInApp(src)"

@@ -406,24 +406,46 @@ onMounted(() => {
               </span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <template v-for="(pic, idx) in item.result" :key="idx">
-                <XImage
-                  v-if="pic && pic !== 'failed'"
-                  :src="pic"
-                  :item="item"
-                  @preview="handlePreview"
-                />
+              <!-- @ts-ignore Vue template type inference issue -->
+              <template
+                v-for="(resultItem, idx) in item.result || []"
+                :key="`result-${idx}`"
+              >
+                <!-- 成功的图片 -->
+                <div
+                  v-if="
+                    (resultItem as any)?.src &&
+                    (resultItem as any).src !== 'failed'
+                  "
+                  class="relative group"
+                >
+                  <XImage
+                    :src="(resultItem as any).src"
+                    :item="item"
+                    :result-item="resultItem"
+                    @preview="handlePreview"
+                  />
+                </div>
+                <!-- 失败的结果 -->
+                <div
+                  v-else-if="(resultItem as any)?.src === 'failed'"
+                  class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex flex-col items-center justify-center rounded-xs text-xs relative"
+                  :title="resultItem.err_msg"
+                >
+                  <span>{{ resultItem.err_msg }}</span>
+                  <!-- <span>FAILED</span> -->
+                </div>
               </template>
+
+              <!-- 整体任务失败且没有任何结果 -->
               <div
-                v-if="
-                  item.state === 'failed' ||
-                  (item.state === 'succeeded' &&
-                    item.result!.every(item => item === ''))
-                "
+                v-if="item.state === 'failed' && !item.result?.length"
                 class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex items-center justify-center rounded-xs"
               >
                 FAILED
               </div>
+
+              <!-- 运行中的加载状态 -->
               <ImageLoading v-if="item.state === 'running'" />
             </div>
 
