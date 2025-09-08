@@ -66,8 +66,6 @@ pool.setTaskCallback(async (taskId: string) => {
   const taskStore = useTaskStore();
   const current = taskStore.findOne(taskId);
 
-  console.log('res: ', res);
-
   if (res.status === 'succeeded') {
     if (!current) {
       return;
@@ -105,7 +103,6 @@ pool.setTaskCallback(async (taskId: string) => {
     const { max = 1, index = 0 } = current;
     const result = current.result || [];
 
-    console.log(' max = 1, index = 0 ', max, index);
     if (index < max - 1) {
       const createRes = await genPrediction(current.reqData, current.isRandom);
       const id = res.prediction_id;
