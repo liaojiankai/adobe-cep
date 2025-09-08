@@ -93,7 +93,7 @@ defineExpose({
           <div class="flex">
             <p class="text-white text-sm font-normal w-16">常用参数</p>
           </div>
-          
+
           <!-- 请求次数部分 -->
           <div class="flex flex-col gap-2">
             <div class="flex items-center gap-4">
@@ -112,10 +112,10 @@ defineExpose({
             <div class="flex items-center gap-4">
               <label class="text-text-2 text-sm w-16" for="seed">种子值:</label>
               <div class="flex items-center gap-2 ml-[17px]">
-                <input
-                  type="checkbox"
-                  v-model="isRandom"
-                  class="w-4 h-4 bg-blue-500 border-2 border-black rounded cursor-pointer checked:bg-blue-500 checked:border-black"
+                  <input
+                    type="checkbox"
+                    v-model="isRandom"
+                    class="w-4 h-4 cursor-pointer appearance-none"
                 />
                 <span class="text-text-2 text-sm">固定</span>
               </div>
@@ -190,6 +190,27 @@ defineExpose({
 </template>
 
 <style lang="scss" scoped>
+input[type="checkbox"] {
+  position: relative;
+  background-color: white;
+  border: 1px solid #000000;
+  transition: all 0.2s ease;
+}
 
+input[type="checkbox"]:checked {
+  background-color: #3B82F6;
+  border: 1px solid #000000;
+}
 
+input[type="checkbox"]:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #000000;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+}
 </style>

@@ -31,9 +31,6 @@ const pool = createPollingTaskPool(5 * 1000);
 const genPrediction = async (reqData: any, isRandom: boolean) => {
   const data = Object.assign({}, reqData);
 
-  console.log('reqData: ', data);
-  console.log('isRandom: ', isRandom);
-
   if (data.seed && !isRandom) {
     data.seed = generateSeed();
   }
@@ -108,7 +105,8 @@ pool.setTaskCallback(async (taskId: string) => {
     const { max = 1, index = 0 } = current;
     const result = current.result || [];
 
-    if (index + 1 < max) {
+    console.log(' max = 1, index = 0 ', max, index);
+    if (index < max - 1) {
       const createRes = await genPrediction(current.reqData, current.isRandom);
       const id = res.prediction_id;
       const uid = current.uid;
@@ -117,7 +115,7 @@ pool.setTaskCallback(async (taskId: string) => {
         id,
         uid,
         state: 'running',
-        result: [...result, ''],
+        result: [...result, 'failed'],
         index: index + 1,
       });
     } else {
@@ -127,19 +125,17 @@ pool.setTaskCallback(async (taskId: string) => {
         result: [...result, 'failed'],
         index: index + 1,
       });
+      taskStore.remove(taskId);
       next();
-      // taskStore.remove(taskId);
     }
   } else if (res.status === 'queued') {
     let _state: any = 'queued';
-    console.log(current?.state === 'queued', current?.state);
-    console.log(current);
     if (current!.index > 0) {
       _state = current?.state === 'queued' ? 'queued' : current?.state;
     }
     useTaskStore().update({
       id: taskId,
-      state: 'running',
+      state: current?.state === 'queued' ? 'queued' : current?.state,
     });
   } else if (res.status === 'running') {
     useTaskStore().update({
@@ -169,28 +165,28 @@ export const useTaskStore = defineStore(
   } => {
     // State
     const queues = ref<Task[]>([
-      {
-        label: '线稿提取助手－无人物',
-        createdAt: '2025-09-03 13:21:10',
-        state: 'succeeded',
-        prompt: '',
-        seed: 974777616,
-        result: [
-          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
-          'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
-        ],
-        reqData: {
-          model_id: 'comfyui_extract-line-draft-no-people',
-          origin_image:
-            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-          seed: 974777616,
-        },
-        uid: 'c4a70d59d8b9d4fbc9ddc1',
-        index: 0,
-        max: 1,
-        isRandom: false,
-        id: '6ba8d5331f75451f9b90ffba94a993fc',
-      },
+      // {
+      //   label: '线稿提取助手－无人物',
+      //   createdAt: '2025-09-03 13:21:10',
+      //   state: 'succeeded',
+      //   prompt: '',
+      //   seed: 974777616,
+      //   result: [
+      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/d4614f2c-9ed5-4201-a67a-96b701906856.png',
+      //     'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
+      //   ],
+      //   reqData: {
+      //     model_id: 'comfyui_extract-line-draft-no-people',
+      //     origin_image:
+      //       'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //     seed: 974777616,
+      //   },
+      //   uid: 'c4a70d59d8b9d4fbc9ddc1',
+      //   index: 0,
+      //   max: 1,
+      //   isRandom: false,
+      //   id: '6ba8d5331f75451f9b90ffba94a993fc',
+      // },
     ]);
     const pos = ref({
       position: 0,

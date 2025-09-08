@@ -204,23 +204,6 @@
     background-color: var(--fill-2);
     border: 1px solid var(--line-1);
   }
-
-  /* 常用参数弹窗样式 - 已移至组件内部使用 Tailwind 原子类 */
-
-  /* 标题相关样式 - 已移至组件内部使用 Tailwind 原子类 */
-
-  /* 请求次数相关样式 - 已移至组件内部使用 Tailwind 原子类 */
-
-
-  /* 种子值相关样式 - 已移至组件内部使用 Tailwind 原子类 */
-  /* 状态按钮相关样式 - 已移至组件内部使用 Tailwind 原子类 */
-
-  /* 分割线和 Logout 按钮样式 - 已移至组件内部使用 Tailwind 原子类 */
-
-
-
-
-
   /* ==================== 加载和状态样式 ==================== */
   .loading-spinner {
     @apply w-4 h-4 border rounded-full animate-spin;

@@ -2,12 +2,15 @@
 import Schema from 'async-validator';
 import dayjs from 'dayjs';
 
-import QueuedGif from '@/assets/images/queque.gif';
+import QueuedGif from '@/assets/images/queued.gif';
 import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
+import { useClickOutside } from '@/composables';
+import { isCEPEnvironment } from '@/constants';
 import { useRefreshOnWindowFocus } from '@/hooks';
+import { delTemplateLayer } from '@/ipc';
 import { queryModels } from '@/services/model_server';
 import { useAuthStore, useCepStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
@@ -26,6 +29,21 @@ type Options = {
 
 const taskStore = useTaskStore();
 const authStore = useAuthStore();
+
+const target = useTemplateRef<HTMLElement>('target');
+
+const preview = ref();
+const handlePreview = (_preview: string) => {
+  preview.value = _preview;
+};
+
+useClickOutside(target, () => {
+  if (!isCEPEnvironment) return;
+
+  if (!preview.value) return;
+  delTemplateLayer();
+  preview.value = undefined;
+});
 
 useRefreshOnWindowFocus(() => {
   useCepStore().fetchLayer();
@@ -155,6 +173,7 @@ const errors = ref<Record<string, any>>({});
 
 const handleModelChange = () => {
   errors.value = {};
+  popoverRef.value?.resetSeed();
 };
 
 const hasSeed = computed(() => {
@@ -358,7 +377,7 @@ onMounted(() => {
 
     <!-- 工作流生成结果区域 - 可滚动 -->
     <div class="workflow-results-section">
-      <div class="p-4 max-w-3xl mx-auto">
+      <div ref="target" class="p-4 max-w-3xl mx-auto">
         <div v-if="!queues?.length" class="flex items-center justify-center">
           <Empty />
         </div>
@@ -392,6 +411,7 @@ onMounted(() => {
                   v-if="pic && pic !== 'failed'"
                   :src="pic"
                   :item="item"
+                  @preview="handlePreview"
                 />
               </template>
               <div
