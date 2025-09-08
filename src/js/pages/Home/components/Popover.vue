@@ -12,6 +12,8 @@ import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { generateSeed } from '@/utils';
 
+import Number from './Number.vue';
+
 type Props = {
   hasSeed?: boolean;
 };
@@ -102,9 +104,15 @@ defineExpose({
                 >请求次数:</label
               >
               <div class="flex-1 h-8 bg-white border-2 border-blue-500 rounded">
-                <input
+                <!-- <input
                   id="requestCount"
                   v-model="requestCount"
+                  class="w-full h-full px-2 text-sm outline-none bg-transparent text-gray-800"
+                /> -->
+                <Number
+                  v-model="requestCount"
+                  :min="0"
+                  :max="10"
                   class="w-full h-full px-2 text-sm outline-none bg-transparent text-gray-800"
                 />
               </div>
@@ -125,7 +133,7 @@ defineExpose({
               </div>
               <div class="flex-1 flex justify-end">
                 <div class="relative w-[225px]">
-                  <input
+                  <!-- <input
                     id="seed"
                     v-model="seed"
                     class="w-full h-8 px-2 pr-8 text-sm rounded text-white outline-none"
@@ -135,6 +143,16 @@ defineExpose({
                     "
                     type="number"
                     min="0"
+                  /> -->
+                  <Number
+                    v-model="seed"
+                    :min="0"
+                    :max="2147483647"
+                    class="w-full h-8 px-2 pr-8 text-sm rounded text-white outline-none"
+                    style="
+                      background-color: var(--fill-1);
+                      border: 1px solid var(--line-2);
+                    "
                   />
                   <div
                     class="absolute right-2 top-1/2 transform -translate-y-1/2"
@@ -153,16 +171,16 @@ defineExpose({
           <!-- 状态按钮部分 -->
           <div class="flex flex-col gap-2">
             <div class="flex items-center gap-4">
-              <label class="text-text-2 text-sm w-16">状态:</label>
+              <label class="text-text-2 text-sm w-16">取消:</label>
               <div class="flex-1 flex justify-end">
                 <div class="flex gap-2">
-                  <button
+                  <!-- <button
                     class="flex items-center gap-2 w-17 h-8 px-2 text-sm bg-transparent text-text-2 hover:text-text-1 transition-colors rounded"
                     @click="handleRemoveActiveTask"
                   >
                     <Icon name="Minus" class="w-5 h-5" />
                     <span>取消</span>
-                  </button>
+                  </button> -->
                   <button
                     class="flex items-center gap-2 w-17 h-8 px-2 text-sm text-white hover:opacity-80 transition-colors rounded"
                     style="
