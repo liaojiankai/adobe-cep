@@ -7,10 +7,7 @@ import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
-import { useClickOutside } from '@/composables';
-import { isCEPEnvironment } from '@/constants';
 import { useRefreshOnWindowFocus } from '@/hooks';
-import { delTemplateLayer } from '@/ipc';
 import { queryModels } from '@/services/model_server';
 import { useAuthStore, useCepStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
@@ -37,13 +34,13 @@ const handlePreview = (_preview: string) => {
   preview.value = _preview;
 };
 
-useClickOutside(target, () => {
-  if (!isCEPEnvironment) return;
+// useClickOutside(target, () => {
+//   if (!isCEPEnvironment) return;
 
-  if (!preview.value) return;
-  delTemplateLayer();
-  preview.value = undefined;
-});
+//   if (!preview.value) return;
+//   delTemplateLayer();
+//   preview.value = undefined;
+// });
 
 useRefreshOnWindowFocus(() => {
   useCepStore().fetchLayer();
