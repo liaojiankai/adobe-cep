@@ -163,7 +163,7 @@ defineExpose({
         @click="deleteFile"
       >
         <div class="size-5 rounded-full bg-fill-2 flex-center">
-          <Icon name="Closed" class="size-2.5" />
+          <Icon name="Closed" class="size-2" />
         </div>
       </div>
     </div>

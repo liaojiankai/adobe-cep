@@ -85,7 +85,7 @@ defineExpose({
         side="bottom"
         prioritize-position
         :collision-padding="{ top: 10, right: 20 }"
-        class="z-30 w-[425px] min-h-[200px] p-4 rounded"
+        class="z-30 w-[390px] min-h-[200px] p-4 rounded"
         style="
           background-color: var(--fill-1);
           border: 1px solid var(--line-2);
@@ -123,7 +123,7 @@ defineExpose({
           <div v-if="hasSeed" class="flex flex-col gap-2">
             <div class="flex items-center gap-4">
               <label class="text-text-2 text-sm w-16" for="seed">种子值:</label>
-              <div class="flex items-center gap-2 ml-[17px]">
+              <div class="flex items-center gap-2">
                 <input
                   v-model="isRandom"
                   type="checkbox"
@@ -131,19 +131,8 @@ defineExpose({
                 />
                 <span class="text-text-2 text-sm">固定</span>
               </div>
-              <div class="flex-1 flex justify-end">
-                <div class="relative w-[225px]">
-                  <!-- <input
-                    id="seed"
-                    v-model="seed"
-                    class="w-full h-8 px-2 pr-8 text-sm rounded text-white outline-none"
-                    style="
-                      background-color: var(--fill-1);
-                      border: 1px solid var(--line-2);
-                    "
-                    type="number"
-                    min="0"
-                  /> -->
+              <div class="flex-1 w-fit">
+                <div class="relative">
                   <Number
                     v-model="seed"
                     :min="0"
@@ -174,13 +163,6 @@ defineExpose({
               <label class="text-text-2 text-sm w-16">取消:</label>
               <div class="flex-1 flex justify-end">
                 <div class="flex gap-2">
-                  <!-- <button
-                    class="flex items-center gap-2 w-17 h-8 px-2 text-sm bg-transparent text-text-2 hover:text-text-1 transition-colors rounded"
-                    @click="handleRemoveActiveTask"
-                  >
-                    <Icon name="Minus" class="w-5 h-5" />
-                    <span>取消</span>
-                  </button> -->
                   <button
                     class="flex items-center gap-2 w-17 h-8 px-2 text-sm text-white hover:opacity-80 transition-colors rounded"
                     style="
@@ -189,7 +171,7 @@ defineExpose({
                     "
                     @click="handleRemoveActiveTask"
                   >
-                    <Icon name="Refresh" class="w-5 h-5" />
+                    <Icon name="Refresh" class="size-3" />
                     <span>激活</span>
                   </button>
                   <button
@@ -200,7 +182,7 @@ defineExpose({
                     "
                     @click="handleRemoveQueuedTask"
                   >
-                    <Icon name="Clock" class="w-5 h-5" />
+                    <Icon name="Clock" class="size-3" />
                     <span>排队</span>
                   </button>
                   <button
@@ -211,7 +193,7 @@ defineExpose({
                     "
                     @click="handleRemovePaddingTask"
                   >
-                    <Icon name="More2" class="w-5 h-5" />
+                    <Icon name="More2" class="size-3" />
                     <span>全部</span>
                   </button>
                 </div>

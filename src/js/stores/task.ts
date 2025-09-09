@@ -56,11 +56,6 @@ const handleTaskSuccess = async (taskId: string, current: Task, res: any) => {
   const { max = 1, index = 0 } = current;
   const result = current.result || [];
   const currentSeed = current.seed || 0;
-  console.log('max', max);
-  console.log('index', index);
-  console.log('result', result);
-  console.log('currentSeed', currentSeed);
-
   // 构建新的结果对象，包含 src 和 seed
   const newResultItems: TaskResult[] = (res.output as string[]).map(
     (src: string) => ({
