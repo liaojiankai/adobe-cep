@@ -27,7 +27,7 @@ withDefaults(defineProps<Props>(), {
       <slot name="tooltip">
         <template v-if="tooltip">
           <Icon
-            :name="icon!"
+            name="Question"
             :title="tooltip"
             class="size-[13px] cursor-pointer mr-0.5"
           />

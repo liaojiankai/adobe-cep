@@ -220,6 +220,10 @@ export const useTaskStore = defineStore(
       //       seed: 974777616,
       //     },
       //     {
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //       seed: 974777616,
+      //     },
+      //     {
       //       src: 'failed',
       //       seed: 974777616,
       //       err_msg: '任务执行失败',

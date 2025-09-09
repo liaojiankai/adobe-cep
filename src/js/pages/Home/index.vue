@@ -420,7 +420,7 @@ onMounted(() => {
                     :item="item"
                     :result-item="resultItem"
                     style=""
-                    :class="{ 'selected-image': preview === resultItem.src }"
+                    :is-active="preview === resultItem.src"
                     @preview="handlePreview"
                   />
                 </div>
@@ -455,10 +455,20 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss">
 .selected-image {
-  border: 1px solid var(--brand-1);
-  border-radius: 4px;
+  position: relative;
+  border: 1px solid red;
+
+  &:before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: red;
+    z-index: 10;
+  }
 }
 /* 主容器 - 使用flex布局 */
 .workflow-container {
