@@ -59,7 +59,7 @@ const config: CEP_Config = {
   ],
   maxWidth: 600,
   maxHeight: 1080,
-  width: 425,
+  width: 390,
   height: 450,
 
   panels: [
@@ -68,7 +68,7 @@ const config: CEP_Config = {
       name: 'main',
       panelDisplayName: '智能体',
       autoVisible: true,
-      minWidth: 425,
+      minWidth: 390,
       minHeight: 450,
     },
   ],
