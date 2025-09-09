@@ -412,17 +412,16 @@ onMounted(() => {
               >
                 <!-- 成功的图片 -->
                 <div
-                  v-if="
-                    (resultItem as any)?.src &&
-                    (resultItem as any).src !== 'failed'
-                  "
+                  v-if="resultItem.src && resultItem.src !== 'failed'"
                   class="relative group"
                 >
+                  {{ preview === resultItem.src }}
                   <XImage
-                    :src="(resultItem as any).src"
+                    :src="resultItem.src"
                     :item="item"
                     :result-item="resultItem"
-                    style="border: 1px solid red"
+                    style=""
+                    :class="{ 'selected-image': preview === resultItem.src }"
                     @preview="handlePreview"
                   />
                 </div>
@@ -458,6 +457,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.selected-image {
+  border: 1px solid var(--brand-1);
+  border-radius: 4px;
+}
 /* 主容器 - 使用flex布局 */
 .workflow-container {
   display: flex;

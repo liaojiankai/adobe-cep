@@ -19,8 +19,9 @@ const handleUseImageInApp = async (url: string) => {
   loading.value = true;
 
   const localUrl = await downloadTmpImage(url);
-  useImageInAdobe(localUrl);
-  emit('preview', localUrl);
+  const result = await useImageInAdobe(localUrl);
+  emit('preview', (result as any) ? localUrl : '');
+
   loading.value = false;
 };
 </script>

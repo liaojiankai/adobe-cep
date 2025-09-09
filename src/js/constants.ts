@@ -36,6 +36,10 @@ export const TMP_FOLDER = OS_TMPDIR
 export const BASE_API_URL = BASE_API;
 // export const BASE_API_URL = (() => (isCEPEnvironment ? BASE_API : BASE_API))();
 
+export const getFilePath = (dir: string, filename: string) => {
+  return path.join(dir, filename);
+};
+
 if (isCEPEnvironment) {
   console.log('USER_DATA: ', USER_DATA);
   console.log('OS_TMPDIR: ', os.tmpdir());

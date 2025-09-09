@@ -1,6 +1,8 @@
 import { evalTS } from '@lib/utils/bolt';
 import { ArtboardInfo, LayerInfo } from '@shared/universals';
 
+import { EXP_FOLDER, getFilePath } from '@/constants';
+
 export type { ArtboardInfo, LayerInfo };
 
 export const getArtboards = (): Promise<ArtboardInfo[]> => {
@@ -12,7 +14,8 @@ export const getLayers = (): Promise<LayerInfo[]> => {
 };
 
 export const getPNG = (layerIndex: number, fileName: string) => {
-  return evalTS('getPNG', layerIndex, fileName);
+  const _fileName = getFilePath(EXP_FOLDER, fileName);
+  return evalTS('getPNG', layerIndex, _fileName);
 };
 
 export const useImageInAdobe = (localUrl: string) => {

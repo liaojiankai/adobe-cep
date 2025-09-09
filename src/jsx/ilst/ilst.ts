@@ -238,7 +238,9 @@ export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
     }
   }
 
-  if (temp && layerExists) return;
+  if (temp && layerExists) {
+    return false;
+  }
 
   targetLayer = doc.layers.add();
   targetLayer.name = layerName;
@@ -280,6 +282,7 @@ export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
 
   // 嵌入图片
   placedItem.embed();
+  return true;
 };
 
 export const delTemplateLayer = () => {

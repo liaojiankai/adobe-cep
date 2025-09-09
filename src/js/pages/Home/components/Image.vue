@@ -25,8 +25,8 @@ interface Emits {
 const emit = defineEmits<Emits>();
 
 const props = withDefaults(defineProps<Props>(), {});
-const handleEmitPreview = (src: string) => {
-  emit('preview', src);
+const handleEmitPreview = () => {
+  emit('preview', props.src);
 };
 const loading = ref(false);
 const open = ref(false);
@@ -129,7 +129,7 @@ const onOpenFolder = () => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  width: 114px;
+  width: 112px;
   height: 64px;
   background: #fff;
   border-radius: 4px;
