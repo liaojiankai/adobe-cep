@@ -6,7 +6,7 @@ import { getLayers } from '@/ipc';
 
 const canvasOption = {
   label: '当前画布',
-  value: -1,
+  value: '当前画布',
   isCanvas: true,
 };
 

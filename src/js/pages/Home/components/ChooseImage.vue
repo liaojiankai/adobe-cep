@@ -45,7 +45,7 @@ const fileUrl = defineModel('modelValue', {
 
 onMounted(() => {
   if (isCEPEnvironment) {
-    selectValue.value = -1;
+    selectValue.value = '当前画布';
   }
 });
 
@@ -81,14 +81,15 @@ const layerToUrl = async (index: number, fileName: string) => {
 
 const handleChange = async (value: string | number) => {
   if (!isCEPEnvironment) return;
+  const _value = value === '当前画布' ? -1 : value;
 
   loading.value = true;
-  if (typeof value === 'string') {
-    fileUrl.value = value;
+  if (typeof _value === 'string') {
+    fileUrl.value = _value;
     loading.value = false;
     return;
   }
-  const index = Number(value);
+  const index = Number(_value);
   const [err, url] = await to(layerToUrl(index, 'exported_layer.png'));
   loading.value = false;
   if (err) {

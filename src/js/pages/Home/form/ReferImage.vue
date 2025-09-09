@@ -75,12 +75,13 @@ watch(
   () => selectValue.value,
   async value => {
     loading.value = true;
-    if (typeof value === 'string') {
-      fileUrl.value = value;
+    const _value = value === '当前画布' ? -1 : value;
+    if (typeof _value === 'string') {
+      fileUrl.value = _value;
       loading.value = false;
       return;
     }
-    const index = Number(value);
+    const index = Number(_value);
     const [err, url] = await to(layerToUrl(index, 'exported_layer.png'));
     loading.value = false;
     if (err) {
@@ -159,11 +160,11 @@ defineExpose({
       />
 
       <div
-        class="absolute -right-2.5 -top-2.5 hidden group-hover:block cursor-pointer"
+        class="absolute -right-2 -top-2 hidden group-hover:block cursor-pointer"
         @click="deleteFile"
       >
-        <div class="size-5 rounded-full bg-fill-2 flex-center">
-          <Icon name="Closed" class="size-2" />
+        <div class="size-4 rounded-full bg-fill-2 flex-center">
+          <Icon name="Closed" class="w-[10px] h-[10px]" />
         </div>
       </div>
     </div>
