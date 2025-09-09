@@ -104,6 +104,7 @@ export default defineConfig(({ mode }) => {
     root,
     clearScreen: false,
     server: {
+      host: '0.0.0.0',
       port: cepConfig.port,
       proxy: {
         '^/local': {

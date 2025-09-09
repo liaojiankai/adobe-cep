@@ -51,7 +51,7 @@ export const initFolders = () => {
   }
 
   const genFolders = () => {
-    [EXP_FOLDER, DOWN_FOLDER].forEach(item => {
+    [EXP_FOLDER, DOWN_FOLDER, TMP_FOLDER].forEach(item => {
       if (item && !fs.existsSync(item)) {
         fs.mkdirSync(item, { recursive: true });
       }
@@ -60,3 +60,5 @@ export const initFolders = () => {
 
   genFolders();
 };
+
+initFolders();

@@ -240,7 +240,7 @@ onMounted(() => {
           .filter((item: any) => item.value) || [];
 
       // !todo
-      form.value.model_id = models.value?.[1]?.value || null;
+      form.value.model_id = models.value?.[0]?.value || null;
     })
     .finally(() => {
       loading.value = false;
@@ -385,7 +385,9 @@ onMounted(() => {
             :key="queues.filter(item => item.state === 'running')[0].id"
           />
           <div
-            v-for="item in queues.filter(item => item.state != 'queued')"
+            v-for="item in queues.filter(
+              item => item.result?.length || item.state === 'running'
+            )"
             :key="item.id"
           >
             <div class="py-2 flex justify-between">
@@ -420,6 +422,7 @@ onMounted(() => {
                     :src="(resultItem as any).src"
                     :item="item"
                     :result-item="resultItem"
+                    style="border: 1px solid red"
                     @preview="handlePreview"
                   />
                 </div>
@@ -441,7 +444,6 @@ onMounted(() => {
               >
                 FAILED
               </div>
-
               <!-- 运行中的加载状态 -->
               <ImageLoading v-if="item.state === 'running'" />
             </div>

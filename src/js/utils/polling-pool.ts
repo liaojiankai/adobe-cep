@@ -100,6 +100,8 @@ export class PollingTaskPool {
       return;
     }
 
+    console.log('stop');
+
     this.isRunning = false;
     if (this.pollingTimer) {
       clearTimeout(this.pollingTimer);

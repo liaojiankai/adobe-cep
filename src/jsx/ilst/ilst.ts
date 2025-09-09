@@ -1,5 +1,4 @@
 import { ArtboardInfo, LayerInfo } from '../../shared/universals';
-
 /**
  * 将图片放置到当前文档
  */
@@ -83,6 +82,9 @@ export const getPNG = (layerIndex: number, fileName: string) => {
     exportOptions.artBoardClipping = true;
 
     const file = new File(fileName);
+    if (file.parent && !file.parent.exists) {
+      file.parent.create();
+    }
 
     doc.exportFile(file, ExportType.PNG24, exportOptions);
     return file.fsName;
@@ -113,6 +115,9 @@ export const getPNG = (layerIndex: number, fileName: string) => {
   exportOptions.artBoardClipping = false;
 
   const file = new File(fileName);
+  if (file.parent && !file.parent.exists) {
+    file.parent.create();
+  }
 
   doc.exportFile(file, ExportType.PNG24, exportOptions);
 

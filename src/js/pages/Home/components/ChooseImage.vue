@@ -73,6 +73,7 @@ const handleUploadError = (file: any, error: Error) => {
 
 const layerToUrl = async (index: number, fileName: string) => {
   const localPath = await getPNG(index, fileName);
+
   const file = await getFile(localPath!);
   const res = await upload(file);
   return res.url;
