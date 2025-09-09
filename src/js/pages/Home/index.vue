@@ -415,7 +415,6 @@ onMounted(() => {
                   v-if="resultItem.src && resultItem.src !== 'failed'"
                   class="relative group"
                 >
-                  {{ preview === resultItem.src }}
                   <XImage
                     :src="resultItem.src"
                     :item="item"
