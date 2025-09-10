@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { evalTS } from '@lib/utils/bolt';
 
+import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { useToast } from '@/composables';
 // import { Icon, Image } from '@/components';
@@ -93,6 +94,11 @@ const onOpenFolder = () => {
           v-if="src"
           :src="src"
           class="object-contain max-w-[114px] max-h-16"
+        />
+        <img
+          v-if="loading"
+          :src="RunningGif"
+          class="size-4 absolute top-0.5 left-0.5 rounded-[2px]"
         />
       </div>
       <div

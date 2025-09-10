@@ -39,7 +39,6 @@ const changePreview = (val: string) => {
 useClickOutside(
   target,
   () => {
-    console.log('-------------');
     if (!isCEPEnvironment) return;
 
     if (!preview.value) return;

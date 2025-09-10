@@ -1,7 +1,7 @@
 export interface UseClickOutsideOptions {
   /**
    * 事件类型
-   * @default 'pointerdown'
+   * @default 'click'
    */
   event?: 'click' | 'pointerdown' | 'mousedown';
   /**
@@ -35,7 +35,7 @@ export type UseClickOutsideHandler = (event: Event) => void;
  *
  * @example
  * ```ts
- * // 基本使用
+ * // 基本使用 - 默认监听 click 事件
  * useClickOutside(targetRef, () => console.log('点击了外部'));
  *
  * // 忽略特定元素
@@ -43,8 +43,9 @@ export type UseClickOutsideHandler = (event: Event) => void;
  *   ignore: '.ignore-click'  // 忽略所有 .ignore-click 类的元素
  * });
  *
- * // 忽略多个元素
+ * // 忽略多个元素并自定义事件类型
  * useClickOutside(targetRef, handler, {
+ *   event: 'mousedown',  // 可选：使用其他事件类型
  *   ignore: ['.btn', document.querySelector('.modal'), ignoreRef]
  * });
  * ```
@@ -55,7 +56,7 @@ export function useClickOutside(
   options: UseClickOutsideOptions = {}
 ) {
   const {
-    event = 'pointerdown',
+    event = 'click',
     capture = true,
     ignoreTouchEvents = false,
     ignore,
@@ -104,7 +105,7 @@ export function useClickOutside(
     });
   };
 
-  const onPointerDown = (e: Event) => {
+  const onEvent = (e: Event) => {
     if (ignoreTouchEvents && isTouch) {
       isTouch = false;
       return;
@@ -135,14 +136,14 @@ export function useClickOutside(
           passive: true,
         });
       }
-      document.addEventListener(event, onPointerDown, capture);
+      document.addEventListener(event, onEvent, capture);
     });
 
     onUnmounted(() => {
       if (ignoreTouchEvents) {
         document.removeEventListener('touchstart', onTouchStart);
       }
-      document.removeEventListener(event, onPointerDown, capture);
+      document.removeEventListener(event, onEvent, capture);
     });
   }
 
@@ -154,7 +155,7 @@ export function useClickOutside(
       if (ignoreTouchEvents) {
         document.removeEventListener('touchstart', onTouchStart);
       }
-      document.removeEventListener(event, onPointerDown, capture);
+      document.removeEventListener(event, onEvent, capture);
     },
   };
 }
