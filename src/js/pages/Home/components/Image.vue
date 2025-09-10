@@ -3,7 +3,7 @@ import { evalTS } from '@lib/utils/bolt';
 
 import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
-import { useToast } from '@/composables';
+import { useLayerOptions, useToast } from '@/composables';
 // import { Icon, Image } from '@/components';
 import { DOWN_FOLDER } from '@/constants';
 import { placedImage, useImageInAdobe } from '@/ipc';
@@ -49,6 +49,8 @@ const handleUseImageInApp = async (url: string) => {
   placedImage(localUrl);
   loading.value = false;
   open.value = false;
+  useToast().success('应用成功');
+  useLayerOptions().updateLayer();
 };
 
 const onCopyPrompt = async () => {
@@ -88,7 +90,7 @@ const onOpenFolder = () => {
       <div
         class="flex items-center justify-center cursor-pointer"
         style="flex: 0 0 114px"
-        @click="() => handlePreview(src)"
+        @click.stop="() => handlePreview(src)"
       >
         <img
           v-if="src"
@@ -104,14 +106,14 @@ const onOpenFolder = () => {
       <div
         v-if="isActive"
         class="absolute size-full top-0 bg-black opacity-40 cursor-pointer"
-        @click="() => handlePreview(src)"
+        @click.stop="() => handlePreview(src)"
       ></div>
     </div>
     <div class="hidden" :class="{ '!block': isActive }">
       <div class="absolute bottom-1 right-1 w-full flex justify-end gap-1.5">
         <div
           class="flex-center gap-1 bg-fill-4 min-w-16 px-2 py-1 rounded-xs cursor-pointer"
-          @click="handleUseImageInApp(src)"
+          @click.stop="handleUseImageInApp(src)"
         >
           <Icon v-if="!loading" name="Gou" />
           <span>{{ loading ? '下载中...' : '应用' }}</span>

@@ -7,7 +7,6 @@ import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
-import { useClickOutside } from '@/composables';
 import { isCEPEnvironment } from '@/constants';
 import { useRefreshOnWindowFocus } from '@/hooks';
 import { delTemplateLayer } from '@/ipc';
@@ -30,23 +29,33 @@ type Options = {
 const taskStore = useTaskStore();
 const authStore = useAuthStore();
 
-const target = useTemplateRef<HTMLElement>('target');
+// const target = useTemplateRef<HTMLElement>('target');
 
-const preview = ref();
+const preview = ref(
+  'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png'
+);
 const changePreview = (val: string) => {
   preview.value = val;
 };
-useClickOutside(
-  target,
-  () => {
-    if (!isCEPEnvironment) return;
 
-    if (!preview.value) return;
-    delTemplateLayer();
-    preview.value = undefined;
-  },
-  { ignore: '.ignore-click' }
-);
+const removePreview = () => {
+  if (!isCEPEnvironment) return;
+
+  if (!preview.value) return;
+  delTemplateLayer();
+  preview.value = '';
+};
+// useClickOutside(
+//   target,
+//   () => {
+//     if (!isCEPEnvironment) return;
+
+//     if (!preview.value) return;
+//     delTemplateLayer();
+//     preview.value = '';
+//   },
+//   { ignore: '.ignore-click' }
+// );
 
 useRefreshOnWindowFocus(() => {
   useCepStore().fetchLayer();
@@ -188,7 +197,7 @@ const onSubmit = async () => {
   errors.value = {};
   const params = popoverRef.value!.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
-  const data = toRaw(form.value);
+  const data = { ...form.value };
   if (hasSeed.value) {
     data.seed = params?.seed;
   }
@@ -300,12 +309,13 @@ onMounted(() => {
 
           <div
             v-if="curFields?.advanced_params?.length"
-            class="relative pb-6 mb-1"
+            class="relative pb-6 mb-1 transition-all ease-in-out"
             style="box-sizing: content-box"
-            :class="[!expand ? 'h-0 overflow-hidden' : '']"
+            :class="[!expand ? '!h-0 overflow-hidden' : '']"
           >
             <div
-              class="z-50 absolute bottom-0 h-6 pb-1 flex items-center justify-center bg-background w-full text-center text-text-1"
+              class="z-50 bottom-0 h-6 pb-1 flex items-center justify-center w-full text-center text-text-1"
+              :class="{ absolute: expand }"
             >
               <div
                 class="cursor-pointer"
@@ -378,8 +388,10 @@ onMounted(() => {
     <!-- 分隔线 -->
     <div class="border-solid border-fill-1 w-full"></div>
 
+    {{ queues }}
+
     <!-- 工作流生成结果区域 - 可滚动 -->
-    <div class="workflow-results-section">
+    <div class="workflow-results-section" @click="removePreview()">
       <div class="p-4 max-w-3xl mx-auto">
         <div v-if="!queues?.length" class="flex items-center justify-center">
           <Empty />
@@ -404,7 +416,7 @@ onMounted(() => {
                 </template>
                 <template v-if="item.state === 'running'">
                   <template v-if="item.max && item.max > 1">
-                    生成进度：{{ item.index || 0 }} / {{ item.max }}
+                    生成进度：{{ (item.index || 0) + 1 }} / {{ item.max }}
                   </template>
                 </template>
                 <!-- <template v-if="item.state === 'succeeded'"> 已完成 </template> -->

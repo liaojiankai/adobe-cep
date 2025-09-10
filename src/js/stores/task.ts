@@ -198,44 +198,48 @@ export const useTaskStore = defineStore(
   } => {
     // State
     const queues = ref<Task[]>([
-      {
-        label: '线稿提取助手－无人物',
-        createdAt: '2025-09-03 13:21:10',
-        state: 'queued',
-        prompt: '',
-        seed: 974777616,
-        result: [
-          {
-            src: 'failed',
-            seed: 974777616,
-            err_msg: '任务执行失败',
-          },
-          {
-            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
-            seed: 974777616,
-          },
-          {
-            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-            seed: 974777616,
-          },
-          {
-            src: 'failed',
-            seed: 974777616,
-            err_msg: '任务执行失败',
-          },
-        ],
-        reqData: {
-          model_id: 'comfyui_extract-line-draft-no-people',
-          origin_image:
-            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-          seed: 974777616,
-        },
-        uid: 'c4a70d59d8b9d4fbc9ddc1',
-        index: 0,
-        max: 1,
-        isRandom: false,
-        id: '6ba8d5331f75451f9b90ffba94a993fc',
-      },
+      // {
+      //   label: '线稿提取助手－无人物',
+      //   createdAt: '2025-09-03 13:21:10',
+      //   state: 'queued',
+      //   prompt: '',
+      //   seed: 974777616,
+      //   result: [
+      //     {
+      //       src: 'failed',
+      //       seed: 974777616,
+      //       err_msg: '任务执行失败',
+      //     },
+      //     {
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
+      //       seed: 974777616,
+      //     },
+      //     {
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //       seed: 974777616,
+      //     },
+      //     {
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //       seed: 974777616,
+      //     },
+      //     {
+      //       src: 'failed',
+      //       seed: 974777616,
+      //       err_msg: '任务执行失败',
+      //     },
+      //   ],
+      //   reqData: {
+      //     model_id: 'comfyui_extract-line-draft-no-people',
+      //     origin_image:
+      //       'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //     seed: 974777616,
+      //   },
+      //   uid: 'c4a70d59d8b9d4fbc9ddc1',
+      //   index: 0,
+      //   max: 1,
+      //   isRandom: false,
+      //   id: '6ba8d5331f75451f9b90ffba94a993fc',
+      // },
     ]);
     const pos = ref({
       position: 0,
@@ -320,29 +324,137 @@ export const useTaskStore = defineStore(
       }
     };
 
-    const removeActiveTask = () => {
-      const index = queues.value.findIndex(item => item.state === 'running');
-
-      if (index > -1) {
-        const task = queues.value[index];
-        if (task.id) {
-          pool.removeTask(task.id);
-        }
-        queues.value.splice(index, 1);
+    const removeActiveTask = async () => {
+      const current = queues.value[0];
+      if (!current) return;
+      if (!['queued', 'running'].includes(current.state)) {
+        return;
       }
+      const currentTask = pool.getStatus().currentTask;
+      if (!currentTask) return;
+      pool.removeTask(currentTask);
+      const { max, index } = current;
+      const nextIndex = index + 1;
+      // 检查是否完成所有任务
+      if (nextIndex < max) {
+        // 继续下一个任务 - 替换当前任务而不是添加新任务
+        console.log('继续下一个任务: ');
+        const createRes = await genPrediction(
+          current.reqData,
+          current.isRandom
+        );
+        const newTaskId = createRes.prediction_id;
+
+        // 关键改动：先移除当前任务，再添加新任务
+        pool.removeTask(currentTask);
+        pool.addTask(newTaskId);
+
+        // 通过 uid 更新现有任务的 id 和状态
+        update({
+          uid: current.uid, // 通过 uid 定位任务
+          id: newTaskId, // 更新为新的任务 id
+          state: 'queued', // 新任务初始为 queued，等待 callback 更新为 running
+          seed: createRes.usedSeed,
+          index: nextIndex,
+        });
+      } else {
+        if (max === 1) {
+          remove(current.id!);
+          getPos('0');
+          return;
+        }
+        update({
+          uid: current.uid,
+          id: current.id,
+          state: 'succeeded',
+          index: nextIndex,
+        });
+      }
+
+      // const index = queues.value.findIndex(item => item.state === 'running');
+      // if (index > -1) {
+      //   const task = queues.value[index];
+      //   if (task.id) {
+      //     pool.removeTask(task.id);
+      //   }
+      //   queues.value.splice(index, 1);
+      // }
       // 任务管理现在完全由callback处理，不需要手动触发next
     };
-    const removeQueuedTask = () => {
-      queues.value = queues.value.filter(item => item.state !== 'queued');
-      pool.stop();
-      pool.clear();
+    const removeQueuedTask = async () => {
+      const current = queues.value[0];
+      if (!current) return;
+      if (!['queued', 'running'].includes(current.state)) {
+        return;
+      }
+      const currentTask = pool.getStatus().currentTask;
+      if (!currentTask) return;
+      const { max } = current;
+
+      if (current.state === 'queued') {
+        pool.removeTask(currentTask);
+        getPos('0');
+
+        if (!current.result?.length) {
+          remove(current.id!);
+          return;
+        } else {
+          update({
+            uid: current.uid,
+            id: current.id,
+            index: current.max - 1,
+            state: 'succeeded',
+          });
+        }
+      }
+      if (max === 1) {
+        remove(current.id!);
+        return;
+      }
+      update({
+        uid: current.uid,
+        id: current.id,
+        index: current.max - 1,
+      });
+
+      // update({
+      //   uid: current.uid, // 通过 uid 定位任务
+      //   state: 'queued', // 新任务初始为 queued，等待 callback 更新为 running
+      //   seed: createRes.usedSeed,
+      //   index: nextIndex,
+      // });
+      // queues.value = queues.value.filter(item => item.state !== 'queued');
+      // pool.stop();
+      // pool.clear();
     };
     const removePaddingTask = () => {
-      queues.value = queues.value.filter(
-        item => !['running', 'queued'].includes(item.state)
-      );
-      pool.stop();
-      pool.clear();
+      const current = queues.value[0];
+      if (!current) return;
+      if (!['queued', 'running'].includes(current.state)) {
+        return;
+      }
+      const currentTask = pool.getStatus().currentTask;
+      if (!currentTask) return;
+      pool.removeTask(currentTask);
+
+      const { max } = current;
+      if (max === 1 || !current.result?.length) {
+        remove(current.id!);
+        return;
+      }
+
+      update({
+        uid: current.uid,
+        id: current.id,
+        index: max - 1,
+        state: 'succeeded',
+      });
+      getPos('0');
+      // queues.value = queues.value.filter(
+      //   item => !['running', 'queued'].includes(item.state)
+      // );
+      // pool.stop();
+      // pool.clear();
     };
 
     const clear = () => {
