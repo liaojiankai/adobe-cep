@@ -11,6 +11,8 @@ import {
 } from 'reka-ui';
 import { ref, watch } from 'vue';
 
+import { useClickOutside } from '@/composables';
+
 // type AcceptableValue = string | number | bigint | Record<string, any> | null;
 
 type Options = {
@@ -34,6 +36,12 @@ const value = defineModel('modelValue', {
   //  type:
   type: String,
   default: null,
+});
+const target = useTemplateRef<HTMLElement>('target');
+useClickOutside(target, () => {
+  if (open.value) {
+    open.value = false;
+  }
 });
 
 watch(value, val => {
@@ -88,6 +96,7 @@ const displayValue = (val: any) => {
 
 <template>
   <ComboboxRoot
+    ref="target"
     v-model="value"
     class="relative w-full"
     @update:open="onOpenChange"

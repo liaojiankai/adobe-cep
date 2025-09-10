@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import {
+  HoverCardContent,
+  HoverCardPortal,
+  HoverCardRoot,
+  HoverCardTrigger,
+} from 'reka-ui';
+
+type EventType = 'copyPrompt' | 'copySeed' | 'saveImage' | 'openFolder';
+interface Emits {
+  (e: 'copyPrompt'): void;
+  (e: 'copySeed'): void;
+  (e: 'saveImage'): void;
+  (e: 'openFolder'): void;
+}
+const emit = defineEmits<Emits>();
+
+type Props = {
+  data?: any;
+};
+
+withDefaults(defineProps<Props>(), {});
+
+const hoverState = defineModel('open', {
+  type: Boolean,
+  default: false,
+});
+
+const emitEvent = (event: EventType) => {
+  emit(event as any);
+};
+</script>
+
+<template>
+  <HoverCardRoot v-model:open="hoverState" :open-delay="1">
+    <HoverCardTrigger class="" target="_blank" rel="noreferrer noopener">
+      <slot></slot>
+    </HoverCardTrigger>
+    <HoverCardPortal>
+      <HoverCardContent class="" :side-offset="5">
+        <div class="bg-fill-1 p-2 rounded-sm">
+          <div class="flex flex-col gap-2.5 text-text-1 text-base">
+            <div
+              v-if="data?.prompt"
+              class="menu"
+              @click="emitEvent('copyPrompt')"
+            >
+              复制提示词
+            </div>
+            <div v-if="data?.seed" class="menu" @click="emitEvent('copySeed')">
+              复制种子值
+            </div>
+            <div class="menu" @click="emitEvent('saveImage')">保存图片</div>
+            <div class="menu" @click="emitEvent('openFolder')">打开文件夹</div>
+          </div>
+        </div>
+      </HoverCardContent>
+    </HoverCardPortal>
+  </HoverCardRoot>
+</template>
+
+<style lang="scss" scoped>
+.menu {
+  @apply hover:bg-fill-3 cursor-pointer py-1 px-2.5 rounded-xs;
+
+  &:hover {
+    background-color: #3b82f61a;
+    color: var(--brand-1);
+  }
+}
+</style>

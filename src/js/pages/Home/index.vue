@@ -7,7 +7,10 @@ import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
+import { useClickOutside } from '@/composables';
+import { isCEPEnvironment } from '@/constants';
 import { useRefreshOnWindowFocus } from '@/hooks';
+import { delTemplateLayer } from '@/ipc';
 import { queryModels } from '@/services/model_server';
 import { useAuthStore, useCepStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
@@ -30,17 +33,21 @@ const authStore = useAuthStore();
 const target = useTemplateRef<HTMLElement>('target');
 
 const preview = ref();
-const handlePreview = (_preview: string) => {
-  preview.value = _preview;
+const changePreview = (val: string) => {
+  preview.value = val;
 };
+useClickOutside(
+  target,
+  () => {
+    console.log('-------------');
+    if (!isCEPEnvironment) return;
 
-// useClickOutside(target, () => {
-//   if (!isCEPEnvironment) return;
-
-//   if (!preview.value) return;
-//   delTemplateLayer();
-//   preview.value = undefined;
-// });
+    if (!preview.value) return;
+    delTemplateLayer();
+    preview.value = undefined;
+  },
+  { ignore: '.ignore-click' }
+);
 
 useRefreshOnWindowFocus(() => {
   useCepStore().fetchLayer();
@@ -374,7 +381,7 @@ onMounted(() => {
 
     <!-- 工作流生成结果区域 - 可滚动 -->
     <div class="workflow-results-section">
-      <div ref="target" class="p-4 max-w-3xl mx-auto">
+      <div class="p-4 max-w-3xl mx-auto">
         <div v-if="!queues?.length" class="flex items-center justify-center">
           <Empty />
         </div>
@@ -419,9 +426,8 @@ onMounted(() => {
                     :src="resultItem.src"
                     :item="item"
                     :result-item="resultItem"
-                    style=""
-                    :is-active="preview === resultItem.src"
-                    @preview="handlePreview"
+                    :is-active="resultItem.src === preview"
+                    @preview="changePreview"
                   />
                 </div>
                 <!-- 失败的结果 -->
