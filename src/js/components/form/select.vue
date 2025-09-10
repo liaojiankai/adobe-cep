@@ -89,6 +89,7 @@ const displayValue = (val: any) => {
 <template>
   <ComboboxRoot
     v-model="value"
+    v-model:open="open"
     class="relative w-full"
     @update:open="onOpenChange"
   >
@@ -113,6 +114,15 @@ const displayValue = (val: any) => {
         </div>
       </ComboboxTrigger>
     </ComboboxAnchor>
+
+    <!-- 透明全屏遮罩：点击外部区域时关闭下拉框（CEP/macOS 兼容） -->
+    <div
+      v-if="open"
+      class="fixed inset-0 z-[998]"
+      style="background: transparent;"
+      @mousedown.stop="open = false"
+      @click.stop="open = false"
+    ></div>
 
     <ComboboxContent
       class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-3 w-full py-2"
