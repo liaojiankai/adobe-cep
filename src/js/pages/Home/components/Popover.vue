@@ -8,6 +8,7 @@ import {
 } from 'reka-ui';
 
 import { Icon } from '@/components';
+import { isCEPEnvironment } from '@/constants';
 import { useTaskStore } from '@/stores';
 import { useAuthStore } from '@/stores/auth';
 import { generateSeed } from '@/utils';
@@ -40,6 +41,54 @@ const handleSignout = () => {
 };
 
 const open = ref(false);
+
+// 标记触发器与内容元素，便于 CEP 环境中做路径判断
+const triggerEl = ref<HTMLElement | null>(null);
+const contentEl = ref<HTMLElement | null>(null);
+
+// CEP: 在部分宿主下 document 事件冒泡不稳定，这里同时监听捕获与冒泡，并且监听 focusin
+if (isCEPEnvironment) {
+  const isEventInside = (event: Event) => {
+    const t = event.target as HTMLElement | null;
+    const path = (event as any).composedPath ? (event as any).composedPath() as Array<EventTarget> : [];
+    const trigger = triggerEl.value;
+    const content = contentEl.value;
+    if (!t) return false;
+    // 路径包含则视为内部
+    if (path && path.length) {
+      if ((trigger && path.includes(trigger)) || (content && path.includes(content))) return true;
+    }
+    // 回退：使用 contains 判断
+    if ((trigger && trigger.contains(t)) || (content && content.contains(t))) return true;
+    // data 属性标记回退
+    if ((t.closest && t.closest('[data-common-params-popover="true"]'))) return true;
+    return false;
+  };
+
+  const handleMaybeOutside = (event: Event) => {
+    if (!open.value) return;
+    if (isEventInside(event)) return;
+    open.value = false;
+  };
+
+  onMounted(() => {
+    // 捕获阶段 + 冒泡阶段
+    document.addEventListener('click', handleMaybeOutside, true);
+    document.addEventListener('mousedown', handleMaybeOutside, true);
+    document.addEventListener('click', handleMaybeOutside);
+    document.addEventListener('mousedown', handleMaybeOutside);
+    // 焦点变更
+    document.addEventListener('focusin', handleMaybeOutside, true);
+  });
+
+  onUnmounted(() => {
+    document.removeEventListener('click', handleMaybeOutside, true);
+    document.removeEventListener('mousedown', handleMaybeOutside, true);
+    document.removeEventListener('click', handleMaybeOutside);
+    document.removeEventListener('mousedown', handleMaybeOutside);
+    document.removeEventListener('focusin', handleMaybeOutside, true);
+  });
+}
 
 const handleRemoveActiveTask = () => {
   taskStore.removeActiveTask();
@@ -77,11 +126,25 @@ defineExpose({
 
 <template>
   <PopoverRoot v-model:open="open">
-    <PopoverTrigger class="" aria-label="Update dimensions">
+    <PopoverTrigger
+      ref="triggerEl"
+      data-common-params-popover="true"
+      class=""
+      aria-label="Update dimensions"
+    >
       <slot></slot>
     </PopoverTrigger>
     <PopoverPortal>
+      <!-- 全屏透明遮罩：点击立即收起（覆盖宿主事件差异） -->
+      <div
+        v-if="open"
+        class="fixed inset-0 z-20"
+        style="background: transparent;"
+        @click="open = false"
+      ></div>
       <PopoverContent
+        ref="contentEl"
+        data-common-params-popover="true"
         side="bottom"
         prioritize-position
         :collision-padding="{ top: 10, right: 20 }"
