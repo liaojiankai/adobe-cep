@@ -193,7 +193,7 @@ const hasSeed = computed(() => {
 });
 
 const onSubmit = async () => {
-  if (!canSubmit.value) return;
+  if (!canSubmit.value || isLoading.value) return;
   errors.value = {};
   const params = popoverRef.value!.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
@@ -228,7 +228,7 @@ const onSubmit = async () => {
       createdAt,
       state: 'running',
       prompt: data.prompt || '',
-      seed: data.seed ?? (params?.seed || 0),
+      seed: data.seed || 0,
       result: [],
       reqData: data,
       uid: generateRequestId(),
@@ -254,6 +254,7 @@ onMounted(() => {
           }))
           .filter((item: any) => item.value) || [];
 
+      console.log('models.value', models.value);
       // !todo
       form.value.model_id = models.value?.[0]?.value || null;
     })
@@ -387,8 +388,6 @@ onMounted(() => {
 
     <!-- 分隔线 -->
     <div class="border-solid border-fill-1 w-full"></div>
-
-    {{ queues }}
 
     <!-- 工作流生成结果区域 - 可滚动 -->
     <div class="workflow-results-section" @click="removePreview()">

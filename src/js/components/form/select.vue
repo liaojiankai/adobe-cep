@@ -86,68 +86,71 @@ const onOpenChange = (isOpen: boolean) => {
   }
 };
 
-const displayValue = (val: any) => {
+const displayValue = () => {
   const selectedOption = resolvedOptions.value?.find(
-    option => option.value === val
+    option => option.value === value.value
   );
+  console.log('value.value: ', value.value);
+  console.log('value.value: ', selectedOption);
   return selectedOption ? selectedOption.label : value.value;
 };
 </script>
 
 <template>
-  <ComboboxRoot
-    ref="target"
-    v-model="value"
-    v-model:open="open"
-    class="relative w-full"
-    @update:open="onOpenChange"
-  >
-    <ComboboxAnchor
-      class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-3 flex items-center"
-      :class="[open ? 'border-brand-1' : 'border-line-2']"
+  <div ref="target" class="w-full">
+    <ComboboxRoot
+      v-model="value"
+      v-model:open="open"
+      class="relative w-full"
+      @update:open="onOpenChange"
     >
-      <ComboboxTrigger class="flex w-full items-center">
-        <slot name="prepend"></slot>
-        <ComboboxInput
-          v-model="search"
-          class="!bg-transparent outline-none selection:bg-grass5 placeholder-stone-400 h-8 w-full"
-          :placeholder="placeholder"
-          :display-value="displayValue"
-        />
-        <div :class="{ 'rotate-180': open }">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"
-            />
-          </svg>
-        </div>
-      </ComboboxTrigger>
-    </ComboboxAnchor>
+      <ComboboxAnchor
+        class="rounded-sm border border-solid px-[15px] text-xs leading-none h-8 bg-fill-3 flex items-center"
+        :class="[open ? 'border-brand-1' : 'border-line-2']"
+      >
+        <ComboboxTrigger class="flex w-full items-center">
+          <slot name="prepend"></slot>
+          <ComboboxInput
+            v-model="search"
+            class="!bg-transparent outline-none selection:bg-grass5 placeholder-stone-400 h-8 w-full"
+            :placeholder="placeholder"
+            :display-value="displayValue"
+          />
+          <div :class="{ 'rotate-180': open }">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"
+              />
+            </svg>
+          </div>
+        </ComboboxTrigger>
+      </ComboboxAnchor>
 
-    <ComboboxContent
-      class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-3 w-full py-2"
-    >
-      <ComboboxViewport class="p-[5px] max-h-[200px] w-full overflow-hidden">
-        <!-- 加载状态 -->
-        <div v-if="loading" class="text-xs font-medium text-center py-2">
-          加载中...
-        </div>
+      <ComboboxContent
+        class="absolute z-[999] mt-1 overflow-hidden rounded-xs bg-fill-3 w-full py-2"
+      >
+        <ComboboxViewport class="p-[5px] max-h-[200px] w-full overflow-hidden">
+          <!-- 加载状态 -->
+          <div v-if="loading" class="text-xs font-medium text-center py-2">
+            加载中...
+          </div>
 
-        <!-- 空状态 -->
-        <ComboboxEmpty v-else class="text-xs font-medium text-center py-2" />
+          <!-- 空状态 -->
+          <ComboboxEmpty v-else class="text-xs font-medium text-center py-2" />
 
-        <!-- 选项列表 -->
-        <template v-for="item in resolvedOptions" :key="item.value">
-          <ComboboxItem
-            v-if="!loading"
-            :value="item.value"
-            :class="{ 'select-option-selected': item.value == value }"
-            class="select-option relative rounded-xs flex items-center px-2 h-[25px] text-xs"
-          >
-            <span> {{ item.label }} </span>
-          </ComboboxItem>
-        </template>
-      </ComboboxViewport>
-    </ComboboxContent>
-  </ComboboxRoot>
+          <!-- 选项列表 -->
+          <template v-for="item in resolvedOptions" :key="item.value">
+            <ComboboxItem
+              v-if="!loading"
+              :value="item.value"
+              :class="{ 'select-option-selected': item.value == value }"
+              class="select-option relative rounded-xs flex items-center px-2 h-[25px] text-xs"
+            >
+              <span> {{ item.label }} </span>
+            </ComboboxItem>
+          </template>
+        </ComboboxViewport>
+      </ComboboxContent>
+    </ComboboxRoot>
+  </div>
 </template>

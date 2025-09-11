@@ -37,6 +37,8 @@ const pool = createPollingTaskPool(5 * 1000);
 const genPrediction = async (reqData: any, isRandom: boolean) => {
   const data = Object.assign({}, reqData);
 
+  console.log('reqData: ', reqData);
+
   if (data.seed && !isRandom) {
     data.seed = generateSeed();
   }
@@ -111,7 +113,7 @@ const handleTaskFailure = async (taskId: string, current: Task, res: any) => {
   const failedResult: TaskResult = {
     src: 'failed',
     seed: currentSeed,
-    err_msg: res.err_msg || '任务执行失败',
+    err_msg: res.err_msg || '生图失败',
   };
   const newResult = [...result, failedResult];
   const nextIndex = index + 1;
@@ -286,7 +288,7 @@ export const useTaskStore = defineStore(
           ...data,
           state: 'queued', // 初始状态总是 queued
           id: taskId,
-          seed: usedSeed, // 保存实际使用的 seed
+          seed: data.max === 1 ? data.seed : usedSeed, // 保存实际使用的 seed
           result: [], // 初始化结果数组
           index: 0, // 从第 0 次开始
         },
