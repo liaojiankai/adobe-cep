@@ -86,12 +86,12 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="target">
+  <div id="popover-target" ref="target">
     <PopoverRoot v-model:open="open">
       <PopoverTrigger>
         <slot></slot>
       </PopoverTrigger>
-      <PopoverPortal>
+      <PopoverPortal to="#popover-target">
         <!-- 全屏透明遮罩：点击立即收起（覆盖宿主事件差异） -->
         <PopoverContent
           side="bottom"
