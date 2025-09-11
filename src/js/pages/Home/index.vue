@@ -240,6 +240,7 @@ const onSubmit = async () => {
   closedLoading();
 };
 
+const open = ref(false);
 const loading = ref(false);
 onMounted(() => {
   loading.value = true;
@@ -363,12 +364,14 @@ onMounted(() => {
 
           <Popover
             ref="popoverRef"
+            v-model="open"
             :has-seed="
               curFields?.params?.some((item: any) => item.name === 'seed')
             "
           >
             <div
               class="bg-fill-3 size-9 rounded-full border !border-line-2 flex-center"
+              :class="{ 'rotate-180': open }"
             >
               <Icon name="Down" class="size-5" />
             </div>

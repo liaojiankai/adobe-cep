@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { Icon } from '@/components';
 import { IconName } from '@/components/icon';
+import Tooltip from '@/components/tooltip.vue';
 
 type Props = {
   label: string;
@@ -26,21 +27,20 @@ withDefaults(defineProps<Props>(), {
     >
       <slot name="tooltip">
         <template v-if="tooltip">
-          <Icon
-            name="Question"
-            :title="tooltip"
-            class="size-[13px] cursor-pointer mr-0.5"
-          />
+          <Tooltip :content="tooltip">
+            <Icon name="Question" class="size-[13px] cursor-pointer mr-0.5" />
+          </Tooltip>
         </template>
       </slot>
       <slot name="label">
-        <div
-          class="line-clamp-1 pr-2 inline-block truncate"
-          :class="{ ' max-w-24': truncate }"
-          :title="label"
-        >
-          {{ label }}
-        </div>
+        <Tooltip :content="label">
+          <div
+            class="line-clamp-1 pr-2 inline-block truncate"
+            :class="{ ' max-w-24': truncate }"
+          >
+            {{ label }}
+          </div>
+        </Tooltip>
       </slot>
     </div>
 
