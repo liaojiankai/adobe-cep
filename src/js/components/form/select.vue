@@ -90,8 +90,6 @@ const displayValue = () => {
   const selectedOption = resolvedOptions.value?.find(
     option => option.value === value.value
   );
-  console.log('value.value: ', value.value);
-  console.log('value.value: ', selectedOption);
   return selectedOption ? selectedOption.label : value.value;
 };
 </script>

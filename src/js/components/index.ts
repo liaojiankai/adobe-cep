@@ -7,6 +7,7 @@ import Forms from './form';
 import Icon from './icon.vue';
 import Image from './image.vue';
 import Loading, { useVLoading } from './loading';
+import OverflowTooltip from './overflow-tooltip.vue';
 
 // 组件映射对象
 const componentMap = {
@@ -15,6 +16,7 @@ const componentMap = {
   Image,
   Icon,
   Loading,
+  OverflowTooltip,
 } as const;
 
 // 默认导出所有组件（整体导入）
@@ -35,4 +37,4 @@ export const componentNames = installer.createComponentNamesProxy();
 
 export * from './form';
 export type { IconName } from './icon';
-export { Icon, Image };
+export { Icon, Image, OverflowTooltip };

@@ -34,12 +34,14 @@ export type Task = {
 
 const pool = createPollingTaskPool(5 * 1000);
 
-const genPrediction = async (reqData: any, isRandom: boolean) => {
+const genPrediction = async (
+  reqData: any,
+  isRandom: boolean,
+  isFirst: boolean = false
+) => {
   const data = Object.assign({}, reqData);
 
-  console.log('reqData: ', reqData);
-
-  if (data.seed && !isRandom) {
+  if (data.seed && !isRandom && !isFirst) {
     data.seed = generateSeed();
   }
 
@@ -161,9 +163,7 @@ pool.setTaskCallback(async (taskId: string) => {
   // 根据任务状态进行处理
   switch (res.status) {
     case 'succeeded':
-      if (current) {
-        handleTaskSuccess(taskId, current, res);
-      }
+      handleTaskSuccess(taskId, current!, res);
       break;
 
     case 'failed':
@@ -276,7 +276,7 @@ export const useTaskStore = defineStore(
     };
     const push = async (data: Task) => {
       // 创建第一个任务
-      const createRes = await genPrediction(data.reqData, data.isRandom);
+      const createRes = await genPrediction(data.reqData, data.isRandom, true);
       const taskId = createRes.prediction_id;
       const usedSeed = createRes.usedSeed;
 
