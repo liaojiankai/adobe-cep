@@ -110,7 +110,10 @@ const clearUploadedImages = () => {
 };
 
 const deleteFile = () => {
-  if (typeof selectValue.value === 'string') {
+  if (
+    typeof selectValue.value === 'string' &&
+    selectValue.value !== '当前画布'
+  ) {
     removeTemplateOptions(selectValue.value);
   }
 
