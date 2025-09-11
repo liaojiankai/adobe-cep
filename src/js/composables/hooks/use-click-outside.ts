@@ -1,3 +1,5 @@
+import { onMounted, onUnmounted, Ref, unref } from 'vue';
+
 export interface UseClickOutsideOptions {
   /**
    * 事件类型
@@ -69,13 +71,58 @@ export function useClickOutside(
   };
 
   /**
+   * 获取事件路径（兼容 Safari）
+   */
+  const getEventPath = (event: Event): HTMLElement[] => {
+    // 优先使用 composedPath()（现代浏览器）
+    if (event.composedPath) {
+      return event.composedPath() as HTMLElement[];
+    }
+
+    // Safari 降级方案：手动构建事件路径
+    const path: HTMLElement[] = [];
+    let element = event.target as HTMLElement;
+
+    while (element) {
+      path.push(element);
+      element = element.parentElement as HTMLElement;
+      if (!element) break;
+    }
+
+    return path;
+  };
+
+  /**
+   * 检查元素是否匹配选择器（兼容 Safari）
+   */
+  const elementMatches = (element: HTMLElement, selector: string): boolean => {
+    if (!element || typeof selector !== 'string') return false;
+
+    // 优先使用标准方法
+    if (element.matches) {
+      return element.matches(selector);
+    }
+
+    // Safari 降级方案
+    if ((element as any).webkitMatchesSelector) {
+      return (element as any).webkitMatchesSelector(selector);
+    }
+
+    if ((element as any).msMatchesSelector) {
+      return (element as any).msMatchesSelector(selector);
+    }
+
+    return false;
+  };
+
+  /**
    * 检查事件目标是否应该被忽略
    */
   const shouldIgnore = (event: Event): boolean => {
     if (!ignore) return false;
 
     const eventTarget = event.target as HTMLElement;
-    const composedPath = event.composedPath() as HTMLElement[];
+    const eventPath = getEventPath(event);
 
     // 转换为数组进行统一处理
     const ignoreList = Array.isArray(ignore) ? ignore : [ignore];
@@ -84,21 +131,21 @@ export function useClickOutside(
       // 处理字符串选择器
       if (typeof item === 'string') {
         // 检查事件目标本身是否匹配选择器
-        if (eventTarget.matches?.(item)) return true;
+        if (elementMatches(eventTarget, item)) return true;
         // 检查事件路径中是否有元素匹配选择器
-        return composedPath.some(el => el.matches?.(item));
+        return eventPath.some(el => elementMatches(el, item));
       }
 
       // 处理 Ref 类型
       if (typeof item === 'object' && 'value' in item) {
         const element = unref(item);
         if (!element) return false;
-        return element === eventTarget || composedPath.includes(element);
+        return element === eventTarget || eventPath.includes(element);
       }
 
       // 处理 HTMLElement
       if (item instanceof HTMLElement) {
-        return item === eventTarget || composedPath.includes(item);
+        return item === eventTarget || eventPath.includes(item);
       }
 
       return false;
@@ -117,11 +164,7 @@ export function useClickOutside(
     }
 
     const element = unref(target);
-    if (
-      !element ||
-      element === e.target ||
-      e.composedPath().includes(element)
-    ) {
+    if (!element || element === e.target || getEventPath(e).includes(element)) {
       return;
     }
 
