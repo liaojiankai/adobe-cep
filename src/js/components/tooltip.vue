@@ -17,7 +17,7 @@ withDefaults(defineProps<Props>(), {});
 <template>
   <TooltipProvider>
     <TooltipRoot>
-      <TooltipTrigger class="cursor-default">
+      <TooltipTrigger class="cursor-default truncate" as="div">
         <slot />
       </TooltipTrigger>
       <TooltipPortal>

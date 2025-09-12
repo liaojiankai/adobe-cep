@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { Icon } from '@/components';
 import { IconName } from '@/components/icon';
-import OverflowTooltip from '@/components/overflow-tooltip.vue';
 import Tooltip from '@/components/tooltip.vue';
 
 type Props = {
@@ -39,7 +38,14 @@ withDefaults(defineProps<Props>(), {
           class="line-clamp-1 pr-2 inline-block truncate"
           :class="{ ' max-w-24': truncate }"
         >
-          <OverflowTooltip :content="label"> {{ label }}</OverflowTooltip>
+          <Tooltip :content="label">
+            {{ label }}
+          </Tooltip>
+          <!-- <OverflowTooltip :content="label">
+            <div class="text-ellipsis overflow-hidden">
+              {{ label }}
+            </div>
+          </OverflowTooltip> -->
         </div>
         <!-- </Tooltip> -->
       </slot>

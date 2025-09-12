@@ -1,3 +1,4 @@
+import { subscribeDocumentAfterActivate } from '@lib/utils/bolt';
 import { defineStore } from 'pinia';
 
 import { isCEPEnvironment } from '@/constants';
@@ -28,6 +29,15 @@ export const useCepStore = defineStore('cep', () => {
       }));
     layers.value = [canvasOption, ...options];
   };
+
+  onMounted(() => {
+    if (isCEPEnvironment) {
+      subscribeDocumentAfterActivate(() => {
+        // console.log('-subscribeDocumentAfterActivate-');
+        fetchLayer();
+      });
+    }
+  });
 
   return {
     // State

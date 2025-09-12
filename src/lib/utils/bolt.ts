@@ -259,6 +259,16 @@ export const subscribeBackgroundColor = (callback: (color: string) => void) => {
   );
 };
 
+export const subscribeDocumentAfterActivate = (callback: () => void) => {
+  csi.addEventListener(
+    'documentAfterActivate',
+    () => {
+      callback();
+    },
+    {}
+  );
+};
+
 // vulcan
 
 declare type IVulcanMessageObject = {

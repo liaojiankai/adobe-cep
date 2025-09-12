@@ -39,7 +39,7 @@ const emitEvent = (event: EventType) => {
       </HoverCardTrigger>
       <HoverCardPortal>
         <HoverCardContent class="" :side-offset="5">
-          <div class="bg-fill-1 p-2 rounded-sm">
+          <div v-if="open" class="bg-fill-1 p-2 rounded-sm">
             <div class="flex flex-col gap-2.5 text-text-1 text-base">
               <div
                 v-if="data?.prompt"

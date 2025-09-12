@@ -8,10 +8,10 @@ import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
 import { isCEPEnvironment } from '@/constants';
-import { useRefreshOnWindowFocus } from '@/hooks';
+// import { useRefreshOnWindowFocus } from '@/hooks';
 import { delTemplateLayer } from '@/ipc';
 import { queryModels } from '@/services/model_server';
-import { useAuthStore, useCepStore, useTaskStore } from '@/stores';
+import { useAuthStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
 
 import XImage from './components/Image.vue';
@@ -57,9 +57,14 @@ const removePreview = () => {
 //   { ignore: '.ignore-click' }
 // );
 
-useRefreshOnWindowFocus(() => {
-  useCepStore().fetchLayer();
-});
+// useRefreshOnWindowFocus(() => {
+//   useCepStore().fetchLayer();
+// });s
+
+// subscribeDocumentAfterActivate(() => {
+//   // console.log('-subscribeDocumentAfterActivate-');
+//   useCepStore().fetchLayer();
+// });
 // onMounted(() => {
 
 // });
@@ -255,8 +260,6 @@ onMounted(() => {
           }))
           .filter((item: any) => item.value) || [];
 
-      console.log('models.value', models.value);
-      // !todo
       form.value.model_id = models.value?.[0]?.value || null;
     })
     .finally(() => {
