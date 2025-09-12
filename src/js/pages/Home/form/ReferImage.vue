@@ -86,7 +86,6 @@ watch(
     loading.value = false;
     if (err) {
       console.error('导出图层失败:', err);
-      alert('导出图层失败');
       return;
     }
     fileUrl.value = url!;
@@ -110,7 +109,10 @@ const clearUploadedImages = () => {
 };
 
 const deleteFile = () => {
-  if (typeof selectValue.value === 'string') {
+  if (
+    typeof selectValue.value === 'string' &&
+    selectValue.value !== '当前画布'
+  ) {
     removeTemplateOptions(selectValue.value);
   }
 

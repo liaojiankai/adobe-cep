@@ -6,7 +6,7 @@ import {
   getPrediction,
   queryQueuePosition,
 } from '@/services/model_server';
-import { generateSeed, to } from '@/utils';
+import { generateRequestId, generateSeed, to } from '@/utils';
 import { createPollingTaskPool } from '@/utils/polling-pool';
 
 export type State = 'queued' | 'running' | 'failed' | 'succeeded';
@@ -14,6 +14,7 @@ export type TaskResult = {
   src: string; // 结果图片 URL 或 'failed'
   seed: number; // 对应的 seed
   err_msg?: string; // 错误信息（如果有的话）
+  id: string;
 };
 
 export type Task = {
@@ -34,10 +35,14 @@ export type Task = {
 
 const pool = createPollingTaskPool(5 * 1000);
 
-const genPrediction = async (reqData: any, isRandom: boolean) => {
+const genPrediction = async (
+  reqData: any,
+  isRandom: boolean,
+  isFirst: boolean = false
+) => {
   const data = Object.assign({}, reqData);
 
-  if (data.seed && !isRandom) {
+  if (data.seed && !isRandom && !isFirst) {
     data.seed = generateSeed();
   }
 
@@ -59,14 +64,13 @@ const handleTaskSuccess = async (taskId: string, current: Task, res: any) => {
   // 构建新的结果对象，包含 src 和 seed
   const newResultItems: TaskResult[] = (res.output as string[]).map(
     (src: string) => ({
+      id: generateRequestId(),
       src,
       seed: currentSeed,
     })
   );
   const newResult = [...result, ...newResultItems];
   const nextIndex = index + 1;
-  console.log('newResult: ', newResult);
-  console.log('nextIndex: ', nextIndex);
 
   // 检查是否完成所有任务
   if (nextIndex < max) {
@@ -111,7 +115,8 @@ const handleTaskFailure = async (taskId: string, current: Task, res: any) => {
   const failedResult: TaskResult = {
     src: 'failed',
     seed: currentSeed,
-    err_msg: res.err_msg || '任务执行失败',
+    err_msg: res.err_msg || '生图失败',
+    id: generateRequestId(),
   };
   const newResult = [...result, failedResult];
   const nextIndex = index + 1;
@@ -159,9 +164,7 @@ pool.setTaskCallback(async (taskId: string) => {
   // 根据任务状态进行处理
   switch (res.status) {
     case 'succeeded':
-      if (current) {
-        handleTaskSuccess(taskId, current, res);
-      }
+      handleTaskSuccess(taskId, current!, res);
       break;
 
     case 'failed':
@@ -201,27 +204,34 @@ export const useTaskStore = defineStore(
       // {
       //   label: '线稿提取助手－无人物',
       //   createdAt: '2025-09-03 13:21:10',
-      //   state: 'queued',
+      //   state: 'running',
       //   prompt: '',
       //   seed: 974777616,
       //   result: [
       //     {
-      //       src: 'failed',
-      //       seed: 974777616,
-      //       err_msg: '任务执行失败',
-      //     },
-      //     {
       //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
       //       seed: 974777616,
+      //       id: generateRequestId(),
       //     },
       //     {
       //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
       //       seed: 974777616,
+      //       id: generateRequestId(),
       //     },
       //     {
-      //       src: 'failed',
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
       //       seed: 974777616,
-      //       err_msg: '任务执行失败',
+      //       id: generateRequestId(),
+      //     },
+      //     {
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //       seed: 974777616,
+      //       id: generateRequestId(),
+      //     },
+      //     {
+      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+      //       seed: 974777616,
+      //       id: generateRequestId(),
       //     },
       //   ],
       //   reqData: {
@@ -270,7 +280,7 @@ export const useTaskStore = defineStore(
     };
     const push = async (data: Task) => {
       // 创建第一个任务
-      const createRes = await genPrediction(data.reqData, data.isRandom);
+      const createRes = await genPrediction(data.reqData, data.isRandom, true);
       const taskId = createRes.prediction_id;
       const usedSeed = createRes.usedSeed;
 
@@ -282,7 +292,7 @@ export const useTaskStore = defineStore(
           ...data,
           state: 'queued', // 初始状态总是 queued
           id: taskId,
-          seed: usedSeed, // 保存实际使用的 seed
+          seed: data.max === 1 ? data.seed : usedSeed, // 保存实际使用的 seed
           result: [], // 初始化结果数组
           index: 0, // 从第 0 次开始
         },
@@ -320,29 +330,137 @@ export const useTaskStore = defineStore(
       }
     };
 
-    const removeActiveTask = () => {
-      const index = queues.value.findIndex(item => item.state === 'running');
-
-      if (index > -1) {
-        const task = queues.value[index];
-        if (task.id) {
-          pool.removeTask(task.id);
-        }
-        queues.value.splice(index, 1);
+    const removeActiveTask = async () => {
+      const current = queues.value[0];
+      if (!current) return;
+      if (!['queued', 'running'].includes(current.state)) {
+        return;
       }
+      const currentTask = pool.getStatus().currentTask;
+      if (!currentTask) return;
+      pool.removeTask(currentTask);
+      const { max, index } = current;
+      const nextIndex = index + 1;
+      // 检查是否完成所有任务
+      if (nextIndex < max) {
+        // 继续下一个任务 - 替换当前任务而不是添加新任务
+        console.log('继续下一个任务: ');
+        const createRes = await genPrediction(
+          current.reqData,
+          current.isRandom
+        );
+        const newTaskId = createRes.prediction_id;
+
+        // 关键改动：先移除当前任务，再添加新任务
+        pool.removeTask(currentTask);
+        pool.addTask(newTaskId);
+
+        // 通过 uid 更新现有任务的 id 和状态
+        update({
+          uid: current.uid, // 通过 uid 定位任务
+          id: newTaskId, // 更新为新的任务 id
+          state: 'queued', // 新任务初始为 queued，等待 callback 更新为 running
+          seed: createRes.usedSeed,
+          index: nextIndex,
+        });
+      } else {
+        if (max === 1) {
+          remove(current.id!);
+          getPos('0');
+          return;
+        }
+        update({
+          uid: current.uid,
+          id: current.id,
+          state: 'succeeded',
+          index: nextIndex,
+        });
+      }
+
+      // const index = queues.value.findIndex(item => item.state === 'running');
+      // if (index > -1) {
+      //   const task = queues.value[index];
+      //   if (task.id) {
+      //     pool.removeTask(task.id);
+      //   }
+      //   queues.value.splice(index, 1);
+      // }
       // 任务管理现在完全由callback处理，不需要手动触发next
     };
-    const removeQueuedTask = () => {
-      queues.value = queues.value.filter(item => item.state !== 'queued');
-      pool.stop();
-      pool.clear();
+    const removeQueuedTask = async () => {
+      const current = queues.value[0];
+      if (!current) return;
+      if (!['queued', 'running'].includes(current.state)) {
+        return;
+      }
+      const currentTask = pool.getStatus().currentTask;
+      if (!currentTask) return;
+      const { max } = current;
+
+      if (current.state === 'queued') {
+        pool.removeTask(currentTask);
+        getPos('0');
+
+        if (!current.result?.length) {
+          remove(current.id!);
+          return;
+        } else {
+          update({
+            uid: current.uid,
+            id: current.id,
+            index: current.max - 1,
+            state: 'succeeded',
+          });
+        }
+      }
+      if (max === 1) {
+        remove(current.id!);
+        return;
+      }
+      update({
+        uid: current.uid,
+        id: current.id,
+        index: current.max - 1,
+      });
+
+      // update({
+      //   uid: current.uid, // 通过 uid 定位任务
+      //   state: 'queued', // 新任务初始为 queued，等待 callback 更新为 running
+      //   seed: createRes.usedSeed,
+      //   index: nextIndex,
+      // });
+      // queues.value = queues.value.filter(item => item.state !== 'queued');
+      // pool.stop();
+      // pool.clear();
     };
     const removePaddingTask = () => {
-      queues.value = queues.value.filter(
-        item => !['running', 'queued'].includes(item.state)
-      );
-      pool.stop();
-      pool.clear();
+      const current = queues.value[0];
+      if (!current) return;
+      if (!['queued', 'running'].includes(current.state)) {
+        return;
+      }
+      const currentTask = pool.getStatus().currentTask;
+      if (!currentTask) return;
+      pool.removeTask(currentTask);
+
+      const { max } = current;
+      if (max === 1 || !current.result?.length) {
+        remove(current.id!);
+        return;
+      }
+
+      update({
+        uid: current.uid,
+        id: current.id,
+        index: max - 1,
+        state: 'succeeded',
+      });
+      getPos('0');
+      // queues.value = queues.value.filter(
+      //   item => !['running', 'queued'].includes(item.state)
+      // );
+      // pool.stop();
+      // pool.clear();
     };
 
     const clear = () => {

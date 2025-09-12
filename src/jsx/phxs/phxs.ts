@@ -21,4 +21,7 @@ export const getLayersTree = (): LayerInfo[] => {
 
 export const getLayerToPNG = (layerIndex: number, fileName: string) => {};
 
-export const createTemplateLayerAndPlaceImage = (imagePath: string) => {};
+export const createTemplateLayerAndPlaceImage = (
+  imagePath: string,
+  id: string
+) => {};

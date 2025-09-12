@@ -7,9 +7,11 @@ import RunningGif from '@/assets/images/running.gif';
 import { Icon } from '@/components';
 import { Empty } from '@/components/business';
 import { Select } from '@/components/form';
-import { useRefreshOnWindowFocus } from '@/hooks';
+import { isCEPEnvironment } from '@/constants';
+// import { useRefreshOnWindowFocus } from '@/hooks';
+import { delTemplateLayer } from '@/ipc';
 import { queryModels } from '@/services/model_server';
-import { useAuthStore, useCepStore, useTaskStore } from '@/stores';
+import { useAuthStore, useTaskStore } from '@/stores';
 import { generateRequestId, to } from '@/utils';
 
 import XImage from './components/Image.vue';
@@ -27,24 +29,41 @@ type Options = {
 const taskStore = useTaskStore();
 const authStore = useAuthStore();
 
-const target = useTemplateRef<HTMLElement>('target');
+// const target = useTemplateRef<HTMLElement>('target');
 
-const preview = ref();
-const handlePreview = (_preview: string) => {
-  preview.value = _preview;
+const preview = ref<any>();
+
+const changePreview = (val: string) => {
+  preview.value = val;
 };
 
-// useClickOutside(target, () => {
-//   if (!isCEPEnvironment) return;
+const removePreview = () => {
+  if (!isCEPEnvironment) return;
 
-//   if (!preview.value) return;
-//   delTemplateLayer();
-//   preview.value = undefined;
+  if (!preview.value) return;
+  delTemplateLayer();
+  preview.value = '';
+};
+// useClickOutside(
+//   target,
+//   () => {
+//     if (!isCEPEnvironment) return;
+
+//     if (!preview.value) return;
+//     delTemplateLayer();
+//     preview.value = '';
+//   },
+//   { ignore: '.ignore-click' }
+// );
+
+// useRefreshOnWindowFocus(() => {
+//   useCepStore().fetchLayer();
+// });s
+
+// subscribeDocumentAfterActivate(() => {
+//   // console.log('-subscribeDocumentAfterActivate-');
+//   useCepStore().fetchLayer();
 // });
-
-useRefreshOnWindowFocus(() => {
-  useCepStore().fetchLayer();
-});
 // onMounted(() => {
 
 // });
@@ -178,11 +197,11 @@ const hasSeed = computed(() => {
 });
 
 const onSubmit = async () => {
-  if (!canSubmit.value) return;
+  if (!canSubmit.value || isLoading.value) return;
   errors.value = {};
   const params = popoverRef.value!.getData();
   // const data: any = { ...params, ...toRaw(form.value) };
-  const data = toRaw(form.value);
+  const data = { ...form.value };
   if (hasSeed.value) {
     data.seed = params?.seed;
   }
@@ -213,7 +232,7 @@ const onSubmit = async () => {
       createdAt,
       state: 'running',
       prompt: data.prompt || '',
-      seed: data.seed ?? (params?.seed || 0),
+      seed: data.seed || 0,
       result: [],
       reqData: data,
       uid: generateRequestId(),
@@ -225,6 +244,7 @@ const onSubmit = async () => {
   closedLoading();
 };
 
+const open = ref(false);
 const loading = ref(false);
 onMounted(() => {
   loading.value = true;
@@ -239,7 +259,6 @@ onMounted(() => {
           }))
           .filter((item: any) => item.value) || [];
 
-      // !todo
       form.value.model_id = models.value?.[0]?.value || null;
     })
     .finally(() => {
@@ -294,12 +313,13 @@ onMounted(() => {
 
           <div
             v-if="curFields?.advanced_params?.length"
-            class="relative pb-6 mb-1"
+            class="relative pb-6 mb-1 transition-all ease-in-out"
             style="box-sizing: content-box"
-            :class="[!expand ? 'h-0 overflow-hidden' : '']"
+            :class="[!expand ? '!h-0 overflow-hidden' : '']"
           >
             <div
-              class="z-50 absolute bottom-0 h-6 pb-1 flex items-center justify-center bg-background w-full text-center text-text-1"
+              class="z-50 bottom-0 h-6 pb-1 flex items-center justify-center w-full text-center text-text-1"
+              :class="{ absolute: expand }"
             >
               <div
                 class="cursor-pointer"
@@ -346,12 +366,14 @@ onMounted(() => {
 
           <Popover
             ref="popoverRef"
+            v-model="open"
             :has-seed="
               curFields?.params?.some((item: any) => item.name === 'seed')
             "
           >
             <div
               class="bg-fill-3 size-9 rounded-full border !border-line-2 flex-center"
+              :class="{ 'rotate-180': open }"
             >
               <Icon name="Down" class="size-5" />
             </div>
@@ -373,8 +395,8 @@ onMounted(() => {
     <div class="border-solid border-fill-1 w-full"></div>
 
     <!-- 工作流生成结果区域 - 可滚动 -->
-    <div class="workflow-results-section">
-      <div ref="target" class="p-4 max-w-3xl mx-auto">
+    <div class="workflow-results-section" @click="removePreview()">
+      <div class="p-4 max-w-3xl mx-auto">
         <div v-if="!queues?.length" class="flex items-center justify-center">
           <Empty />
         </div>
@@ -398,7 +420,7 @@ onMounted(() => {
                 </template>
                 <template v-if="item.state === 'running'">
                   <template v-if="item.max && item.max > 1">
-                    生成进度：{{ item.index || 0 }} / {{ item.max }}
+                    生成进度：{{ (item.index || 0) + 1 }} / {{ item.max }}
                   </template>
                 </template>
                 <!-- <template v-if="item.state === 'succeeded'"> 已完成 </template> -->
@@ -419,15 +441,14 @@ onMounted(() => {
                     :src="resultItem.src"
                     :item="item"
                     :result-item="resultItem"
-                    style=""
-                    :is-active="preview === resultItem.src"
-                    @preview="handlePreview"
+                    :is-active="preview === resultItem.id"
+                    @preview="changePreview"
                   />
                 </div>
                 <!-- 失败的结果 -->
                 <div
                   v-else-if="(resultItem as any)?.src === 'failed'"
-                  class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex flex-col items-center justify-center rounded-xs text-xs relative"
+                  class="bg-[#f5f7fa] text-[#000] w-[112px] h-16 flex flex-col items-center justify-center rounded-xs text-xs relative"
                   :title="resultItem.err_msg"
                 >
                   <span>{{ resultItem.err_msg }}</span>
@@ -438,7 +459,7 @@ onMounted(() => {
               <!-- 整体任务失败且没有任何结果 -->
               <div
                 v-if="item.state === 'failed' && !item.result?.length"
-                class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex items-center justify-center rounded-xs"
+                class="bg-[#f5f7fa] text-[#000] w-[112px] h-16 flex items-center justify-center rounded-xs"
               >
                 FAILED
               </div>

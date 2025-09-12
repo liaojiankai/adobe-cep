@@ -1,6 +1,5 @@
 import { createComponentInstaller } from '@/utils/install';
 
-import ProgressBar from '../ProgressBar.vue';
 import Checkbox from './checkbox.vue';
 import Prompt from './prompt.vue';
 import Select from './select.vue';
@@ -9,14 +8,13 @@ import Switch from './switch.vue';
 import Upload from './upload.vue';
 
 // 导出单个组件（按需导入）
-export { ProgressBar, Prompt, Select, Slider, Switch, Upload };
+export { Prompt, Select, Slider, Switch, Upload };
 
 // 组件映射对象
 const componentMap = {
   Switch,
   Slider,
   Prompt,
-  ProgressBar,
   Upload,
   Select,
   Checkbox,

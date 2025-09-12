@@ -11,12 +11,12 @@ import Loading from '@/assets/loading.mp4';
 
 <style lang="scss" scoped>
 .video {
-  width: 114px;
+  width: 112px;
   height: 64px;
   border-radius: 4px;
 }
 .loader {
-  width: 114px;
+  width: 112px;
   height: 64px;
   position: relative;
   background: #fff;

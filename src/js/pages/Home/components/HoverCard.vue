@@ -21,6 +21,8 @@ type Props = {
 
 withDefaults(defineProps<Props>(), {});
 
+const target = shallowRef();
+
 const hoverState = defineModel('open', {
   type: Boolean,
   default: false,
@@ -32,31 +34,41 @@ const emitEvent = (event: EventType) => {
 </script>
 
 <template>
-  <HoverCardRoot v-model:open="hoverState" :open-delay="10">
-    <HoverCardTrigger class="" target="_blank" rel="noreferrer noopener">
-      <slot></slot>
-    </HoverCardTrigger>
-    <HoverCardPortal>
-      <HoverCardContent class="" :side-offset="5">
-        <div class="bg-fill-1 p-2 rounded-sm">
-          <div class="flex flex-col gap-2.5 text-text-1 text-base">
-            <div
-              v-if="data?.prompt"
-              class="menu"
-              @click="emitEvent('copyPrompt')"
-            >
-              复制提示词
+  <div ref="target">
+    <HoverCardRoot v-model:open="hoverState" :open-delay="10" class="relative">
+      <HoverCardTrigger class="" target="_blank" rel="noreferrer noopener">
+        <slot></slot>
+      </HoverCardTrigger>
+      <HoverCardPortal :to="target">
+        <HoverCardContent class="z-[99999]" :side-offset="5">
+          <div v-if="open" class="bg-fill-1 p-2 rounded-sm">
+            <div class="flex flex-col gap-2.5 text-text-1 text-base">
+              <div
+                v-if="data?.prompt"
+                class="menu"
+                @click.stop="emitEvent('copyPrompt')"
+              >
+                复制提示词
+              </div>
+              <div
+                v-if="data?.seed"
+                class="menu"
+                @click.stop="emitEvent('copySeed')"
+              >
+                复制种子值
+              </div>
+              <div class="menu" @click.stop="emitEvent('saveImage')">
+                保存图片
+              </div>
+              <div class="menu" @click.stop="emitEvent('openFolder')">
+                打开文件夹
+              </div>
             </div>
-            <div v-if="data?.seed" class="menu" @click="emitEvent('copySeed')">
-              复制种子值
-            </div>
-            <div class="menu" @click="emitEvent('saveImage')">保存图片</div>
-            <div class="menu" @click="emitEvent('openFolder')">打开文件夹</div>
           </div>
-        </div>
-      </HoverCardContent>
-    </HoverCardPortal>
-  </HoverCardRoot>
+        </HoverCardContent>
+      </HoverCardPortal>
+    </HoverCardRoot>
+  </div>
 </template>
 
 <style lang="scss" scoped>

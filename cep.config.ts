@@ -57,7 +57,7 @@ const config: CEP_Config = {
     // '--aggressive-cache-discard',
     // '--winhttp-proxy-resolver',
   ],
-  maxWidth: 600,
+  maxWidth: 630,
   maxHeight: 1080,
   width: 390,
   height: 450,
