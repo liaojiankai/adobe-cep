@@ -210,7 +210,10 @@ function getSelectionBounds(selection: any[]): number[] | null {
 let cacheUse = '';
 
 const layerName = 'TemplateLayer';
-export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
+export const createTemplateLayerAndPlaceImage = (
+  imagePath: string,
+  id: string
+) => {
   if (app.documents.length === 0) {
     alert('No active document found.');
     return null;
@@ -226,8 +229,8 @@ export const createTemplateLayerAndPlaceImage = (imagePath: string) => {
 
   let targetLayer: any = null;
 
-  const temp = cacheUse === imagePath;
-  cacheUse = imagePath;
+  const temp = cacheUse === id;
+  cacheUse = id;
 
   let layerExists = false;
   for (let i = 0; i < doc.layers.length; i++) {

@@ -18,8 +18,8 @@ export const getPNG = (layerIndex: number, fileName: string) => {
   return evalTS('getPNG', layerIndex, _fileName);
 };
 
-export const useImageInAdobe = (localUrl: string) => {
-  return evalTS('createTemplateLayerAndPlaceImage', localUrl);
+export const useImageInAdobe = (localUrl: string, id: string) => {
+  return evalTS('createTemplateLayerAndPlaceImage', localUrl, id);
 };
 
 // export const createTemplateLayerAndPlaceImage = (localUrl: string) => {

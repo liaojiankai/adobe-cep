@@ -32,8 +32,8 @@ const handlePreview = async (url: string) => {
   loading.value = true;
 
   const localUrl = await downloadTmpImage(url);
-  const result = await useImageInAdobe(localUrl);
-  emit('preview', (result as any) ? url : '');
+  const result = await useImageInAdobe(localUrl, props.resultItem.id);
+  emit('preview', (result as any) ? props.resultItem.id : '');
 
   loading.value = false;
 };
@@ -89,7 +89,7 @@ const onOpenFolder = () => {
     <div class="image-wrapper">
       <div
         class="flex items-center justify-center cursor-pointer"
-        style="flex: 0 0 114px"
+        style="flex: 0 0 112px"
         @click.stop="() => handlePreview(src)"
       >
         <img

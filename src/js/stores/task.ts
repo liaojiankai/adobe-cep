@@ -6,7 +6,7 @@ import {
   getPrediction,
   queryQueuePosition,
 } from '@/services/model_server';
-import { generateSeed, to } from '@/utils';
+import { generateRequestId, generateSeed, to } from '@/utils';
 import { createPollingTaskPool } from '@/utils/polling-pool';
 
 export type State = 'queued' | 'running' | 'failed' | 'succeeded';
@@ -14,6 +14,7 @@ export type TaskResult = {
   src: string; // 结果图片 URL 或 'failed'
   seed: number; // 对应的 seed
   err_msg?: string; // 错误信息（如果有的话）
+  id: string;
 };
 
 export type Task = {
@@ -63,14 +64,13 @@ const handleTaskSuccess = async (taskId: string, current: Task, res: any) => {
   // 构建新的结果对象，包含 src 和 seed
   const newResultItems: TaskResult[] = (res.output as string[]).map(
     (src: string) => ({
+      id: generateRequestId(),
       src,
       seed: currentSeed,
     })
   );
   const newResult = [...result, ...newResultItems];
   const nextIndex = index + 1;
-  console.log('newResult: ', newResult);
-  console.log('nextIndex: ', nextIndex);
 
   // 检查是否完成所有任务
   if (nextIndex < max) {
@@ -116,6 +116,7 @@ const handleTaskFailure = async (taskId: string, current: Task, res: any) => {
     src: 'failed',
     seed: currentSeed,
     err_msg: res.err_msg || '生图失败',
+    id: generateRequestId(),
   };
   const newResult = [...result, failedResult];
   const nextIndex = index + 1;
@@ -200,48 +201,51 @@ export const useTaskStore = defineStore(
   } => {
     // State
     const queues = ref<Task[]>([
-      // {
-      //   label: '线稿提取助手－无人物',
-      //   createdAt: '2025-09-03 13:21:10',
-      //   state: 'queued',
-      //   prompt: '',
-      //   seed: 974777616,
-      //   result: [
-      //     {
-      //       src: 'failed',
-      //       seed: 974777616,
-      //       err_msg: '任务执行失败',
-      //     },
-      //     {
-      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
-      //       seed: 974777616,
-      //     },
-      //     {
-      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-      //       seed: 974777616,
-      //     },
-      //     {
-      //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-      //       seed: 974777616,
-      //     },
-      //     {
-      //       src: 'failed',
-      //       seed: 974777616,
-      //       err_msg: '任务执行失败',
-      //     },
-      //   ],
-      //   reqData: {
-      //     model_id: 'comfyui_extract-line-draft-no-people',
-      //     origin_image:
-      //       'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
-      //     seed: 974777616,
-      //   },
-      //   uid: 'c4a70d59d8b9d4fbc9ddc1',
-      //   index: 0,
-      //   max: 1,
-      //   isRandom: false,
-      //   id: '6ba8d5331f75451f9b90ffba94a993fc',
-      // },
+      {
+        label: '线稿提取助手－无人物',
+        createdAt: '2025-09-03 13:21:10',
+        state: 'running',
+        prompt: '',
+        seed: 974777616,
+        result: [
+          {
+            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
+            seed: 974777616,
+            id: generateRequestId(),
+          },
+          {
+            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+            seed: 974777616,
+            id: generateRequestId(),
+          },
+          {
+            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+            seed: 974777616,
+            id: generateRequestId(),
+          },
+          {
+            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+            seed: 974777616,
+            id: generateRequestId(),
+          },
+          {
+            src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+            seed: 974777616,
+            id: generateRequestId(),
+          },
+        ],
+        reqData: {
+          model_id: 'comfyui_extract-line-draft-no-people',
+          origin_image:
+            'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/c1406963-841d-47f3-8c38-dcf189287048.png',
+          seed: 974777616,
+        },
+        uid: 'c4a70d59d8b9d4fbc9ddc1',
+        index: 0,
+        max: 1,
+        isRandom: false,
+        id: '6ba8d5331f75451f9b90ffba94a993fc',
+      },
     ]);
     const pos = ref({
       position: 0,

@@ -31,9 +31,8 @@ const authStore = useAuthStore();
 
 // const target = useTemplateRef<HTMLElement>('target');
 
-const preview = ref(
-  'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png'
-);
+const preview = ref<any>();
+
 const changePreview = (val: string) => {
   preview.value = val;
 };
@@ -442,14 +441,14 @@ onMounted(() => {
                     :src="resultItem.src"
                     :item="item"
                     :result-item="resultItem"
-                    :is-active="resultItem.src === preview"
+                    :is-active="preview === resultItem.id"
                     @preview="changePreview"
                   />
                 </div>
                 <!-- 失败的结果 -->
                 <div
                   v-else-if="(resultItem as any)?.src === 'failed'"
-                  class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex flex-col items-center justify-center rounded-xs text-xs relative"
+                  class="bg-[#f5f7fa] text-[#000] w-[112px] h-16 flex flex-col items-center justify-center rounded-xs text-xs relative"
                   :title="resultItem.err_msg"
                 >
                   <span>{{ resultItem.err_msg }}</span>
@@ -460,7 +459,7 @@ onMounted(() => {
               <!-- 整体任务失败且没有任何结果 -->
               <div
                 v-if="item.state === 'failed' && !item.result?.length"
-                class="bg-[#f5f7fa] text-[#000] w-[114px] h-16 flex items-center justify-center rounded-xs"
+                class="bg-[#f5f7fa] text-[#000] w-[112px] h-16 flex items-center justify-center rounded-xs"
               >
                 FAILED
               </div>
