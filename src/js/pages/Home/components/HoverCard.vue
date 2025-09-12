@@ -21,6 +21,8 @@ type Props = {
 
 withDefaults(defineProps<Props>(), {});
 
+const target = shallowRef();
+
 const hoverState = defineModel('open', {
   type: Boolean,
   default: false,
@@ -32,13 +34,13 @@ const emitEvent = (event: EventType) => {
 </script>
 
 <template>
-  <div>
+  <div ref="target">
     <HoverCardRoot v-model:open="hoverState" :open-delay="10" class="relative">
       <HoverCardTrigger class="" target="_blank" rel="noreferrer noopener">
         <slot></slot>
       </HoverCardTrigger>
-      <HoverCardPortal>
-        <HoverCardContent class="" :side-offset="5">
+      <HoverCardPortal :to="target">
+        <HoverCardContent class="z-[99999]" :side-offset="5">
           <div v-if="open" class="bg-fill-1 p-2 rounded-sm">
             <div class="flex flex-col gap-2.5 text-text-1 text-base">
               <div
