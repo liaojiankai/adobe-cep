@@ -6,7 +6,6 @@ import {
 
 import Home from '@/pages/Home/index.vue';
 import Login from '@/pages/Login/index.vue';
-import Settings from '@/pages/Settings.vue';
 
 // Import route guards
 
@@ -27,16 +26,6 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: 'Home',
       requiresAuth: true, // 需要登录
-    },
-  },
-
-  {
-    path: '/settings',
-    name: 'Settings',
-    component: Settings,
-    meta: {
-      title: 'Settings',
-      requiresAuth: true,
     },
   },
   {

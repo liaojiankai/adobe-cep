@@ -7,7 +7,7 @@ import { combineURLs } from '@/utils/util';
 import { createRequest } from './adapter';
 
 const instance = createRequest({
-  headers: { token: getToken() },
+  // headers: { token: getToken() },
   timeout: 5000,
 });
 

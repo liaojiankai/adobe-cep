@@ -109,6 +109,15 @@ export class PollingTaskPool {
     }
   }
 
+  next(): void {
+    if (this.isRunning) {
+      this.stop();
+      this.removeTask(this.pools[0]);
+    }
+
+    this.start();
+  }
+
   /**
    * 调度下一个任务执行
    */

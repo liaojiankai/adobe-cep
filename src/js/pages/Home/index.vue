@@ -10,9 +10,9 @@ import { Select } from '@/components/form';
 import { isCEPEnvironment } from '@/constants';
 // import { useRefreshOnWindowFocus } from '@/hooks';
 import { delTemplateLayer } from '@/ipc';
-import { queryModels } from '@/services/model_server';
+import { createPrediction, queryModels } from '@/services/model_server';
 import { useAuthStore, useTaskStore } from '@/stores';
-import { generateRequestId, to } from '@/utils';
+import { generateRequestId, generateSeed } from '@/utils';
 
 import XImage from './components/Image.vue';
 import ImageLoading from './components/ImageLoading.vue';
@@ -79,18 +79,18 @@ const { queues, pos } = storeToRefs(taskStore);
 // });
 
 const models = ref<Options[]>([]);
-const expand = ref(false);
+const expand = ref(true);
 const popoverRef = ref<InstanceType<typeof Popover> | null>(null);
 
 const form = ref<Record<string, any> & { model_id: string }>({
   model_id: '',
 });
 const isLoading = ref(false);
-const closedLoading = () => {
-  setTimeout(() => {
-    isLoading.value = false;
-  }, 1000);
-};
+// const closedLoading = () => {
+//   setTimeout(() => {
+//     isLoading.value = false;
+//   }, 1000);
+// };
 // 'gpt-image-1-generation'
 const curFields: ComputedRef<any> = computed(() => {
   if (!models.value?.length) return {};
@@ -109,15 +109,16 @@ const canSubmit = computed(() => {
   return !isQueued.value && !isRunning.value && !loading.value;
 });
 const submitText = computed(() => {
+  if (isLoading.value) {
+    return '提交中...';
+  }
   if (isQueued.value) {
     return '排队中...';
   }
   if (isRunning.value) {
     return '生成中...';
   }
-  if (loading.value) {
-    return '提交中...';
-  }
+
   return '生成';
 });
 
@@ -190,6 +191,7 @@ const errors = ref<Record<string, any>>({});
 const handleModelChange = () => {
   errors.value = {};
   popoverRef.value?.resetSeed();
+  expand.value = true;
 };
 
 const hasSeed = computed(() => {
@@ -225,28 +227,43 @@ const onSubmit = async () => {
   const label = current[0].label;
   const createdAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
 
-  await to(
-    taskStore.push({
-      // id: res.prediction_id,
-      label,
-      createdAt,
-      state: 'running',
-      prompt: data.prompt || '',
-      seed: data.seed || 0,
-      result: [],
-      reqData: data,
-      uid: generateRequestId(),
-      index: 0,
-      max: requestCount,
-      isRandom: params.isRandom,
-    })
-  );
-  closedLoading();
+  const queue: any = {
+    label,
+    createdAt,
+    state: 'queued',
+    prompt: data.prompt || '',
+    uid: generateRequestId(),
+    result: [],
+    max: requestCount,
+    index: 0,
+  };
+  let first;
+  for (let i = 0; i < requestCount; i++) {
+    const reqBody = Object.assign({}, data);
+    if (data.seed && i !== 0 && !params.isRandom) {
+      reqBody.seed = generateSeed();
+    }
+    const res = await createPrediction({ input: reqBody });
+    const newTaskId = res.prediction_id;
+    if (i === 0) {
+      first = newTaskId;
+      queue.id = first;
+    }
+    queue.result.push({
+      id: newTaskId,
+      seed: reqBody.seed,
+    });
+  }
+
+  taskStore.push(queue);
+  taskStore.getPos(first!);
+  isLoading.value = false;
 };
 
 const open = ref(false);
 const loading = ref(false);
 onMounted(() => {
+  taskStore.initTask();
   loading.value = true;
   queryModels({ exact_categories: role.value })
     .then(res => {
@@ -408,7 +425,7 @@ onMounted(() => {
           />
           <div
             v-for="item in queues.filter(
-              item => item.result?.length || item.state === 'running'
+              item => item.result.some(i => !!i.src) || item.state === 'running'
             )"
             :key="item.id"
           >
