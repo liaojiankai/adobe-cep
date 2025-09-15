@@ -327,7 +327,6 @@ export const useTaskStore = defineStore(
 
     const clear = () => {
       queues.value = [];
-      pool.stop();
       pool.clear();
     };
 

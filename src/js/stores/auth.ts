@@ -79,9 +79,9 @@ export const useAuthStore = defineStore(
       user.value = null;
       token.value = '';
 
-      // localStorage.removeItem('token');
+      localStorage.removeItem('token');
       // 全部清除
-      localStorage.clear();
+      // localStorage.clear();
 
       // 重置相关状态
       lastLoginAttempt.value = null;
