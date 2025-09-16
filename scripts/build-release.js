@@ -117,7 +117,13 @@ Windows 用户:
 双击运行 install.bat 文件即可自动安装插件
 
 macOS 用户:
-双击运行 install.command 文件即可自动安装插件
+方式1：双击运行 install.command 文件（推荐）
+方式2：如果无法双击执行，请打开终端并运行以下命令：
+       chmod +x install.command
+       ./install.command
+
+注意：由于跨平台打包的限制，Mac用户可能需要手动添加执行权限。
+脚本已内置自动权限修复功能，会在首次运行时自动处理。
 
 插件将安装到:
 - Windows: %APPDATA%\\Adobe\\CEP\\extensions\\${PLUGIN_ID}

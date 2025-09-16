@@ -1,5 +1,14 @@
 #!/bin/bash
 
+# 首先确保脚本本身有执行权限（防止Windows打包时权限丢失）
+CURRENT_SCRIPT="${BASH_SOURCE[0]}"
+if [ ! -x "$CURRENT_SCRIPT" ]; then
+    echo "⚠️  检测到脚本没有执行权限，正在修复..."
+    chmod +x "$CURRENT_SCRIPT"
+    echo "✅ 权限修复完成，重新启动脚本..."
+    exec "$CURRENT_SCRIPT" "$@"
+fi
+
 # --- 变量定义 ---
 PLUGIN_ID="com.anta.cep"
 # 获取脚本所在的目录
