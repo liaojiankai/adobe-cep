@@ -1,12 +1,18 @@
-import { company, displayName, version } from '@shared/shared';
+import { version } from '@shared/shared';
+// import { company, displayName, version } from '@shared/shared';
 import { dropDisable } from './cep';
 const buildFlyoutMenu = () => {
   const menu = `<Menu>
-  <MenuItem Id="info" Label="${displayName} ${version}" Enabled="false" Checked="false"/>
-  <MenuItem Id="website" Label="by ${company}" Enabled="false" Checked="false"/>
+  <MenuItem Id="info" Label="${version}" Enabled="false" Checked="false"/>
   <MenuItem Label="---" />
   <MenuItem Id="refresh" Label="Refresh" Enabled="true" Checked="false"/>
   </Menu>`;
+  // const menu = `<Menu>
+  // <MenuItem Id="info" Label="${displayName} ${version}" Enabled="false" Checked="false"/>
+  // <MenuItem Id="website" Label="by ${company}" Enabled="false" Checked="false"/>
+  // <MenuItem Label="---" />
+  // <MenuItem Id="refresh" Label="Refresh" Enabled="true" Checked="false"/>
+  // </Menu>`;
 
   interface FlyoutMenuEvent {
     data:
