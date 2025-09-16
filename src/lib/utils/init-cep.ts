@@ -3,7 +3,7 @@ import { version } from '@shared/shared';
 import { dropDisable } from './cep';
 const buildFlyoutMenu = () => {
   const menu = `<Menu>
-  <MenuItem Id="info" Label="${version}" Enabled="false" Checked="false"/>
+  <MenuItem Id="info" Label="v${version}" Enabled="false" Checked="false"/>
   <MenuItem Label="---" />
   <MenuItem Id="refresh" Label="Refresh" Enabled="true" Checked="false"/>
   </Menu>`;
