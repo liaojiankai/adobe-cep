@@ -38,7 +38,7 @@ if exist "%SYSTEM_DEST_DIR%\%PLUGIN_ID%" (
 )
 echo.
 
-REM 3. Install the Plugin
+REM 2. Install the Plugin
 echo [2/2] Installing the plugin to the user directory...
 echo      Source: %SRC_DIR%
 echo      Destination: %USER_DEST_DIR%\%PLUGIN_ID%

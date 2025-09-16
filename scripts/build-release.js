@@ -29,7 +29,7 @@ console.log(`插件ID: ${PLUGIN_ID}`);
 console.log(`版本: ${VERSION}`);
 
 async function createInstallScripts() {
-  console.log('📝 读取安装脚本模板...');
+  console.log(' 读取安装脚本模板...');
 
   try {
     // 读取模板文件 (使用用户修复版本)
@@ -65,13 +65,13 @@ async function createInstallScripts() {
       macTemplate = macTemplate.replace(new RegExp(placeholder, 'g'), value);
     }
 
-    console.log('✅ 脚本模板处理完成');
+    console.log(' 脚本模板处理完成');
     return {
       windowsScript: windowsTemplate,
       macScript: macTemplate,
     };
   } catch (error) {
-    console.error('❌ 读取脚本模板失败:', error);
+    console.error(' 读取脚本模板失败:', error);
     throw error;
   }
 }
@@ -131,7 +131,7 @@ macOS 用户:
     await fs.writeFile(readmePath, readmeContent, { encoding: 'utf8' });
 
     // 创建压缩包
-    console.log('📦 创建压缩包...');
+    console.log(' 创建压缩包...');
     const zipFileName = `${PLUGIN_ID}_${VERSION}.zip`;
     const zipFilePath = path.join(RELEASES_DIR, zipFileName);
 
@@ -140,9 +140,9 @@ macOS 用户:
 
     return new Promise((resolve, reject) => {
       output.on('close', () => {
-        console.log(`✅ 发布包创建成功: ${zipFileName}`);
+        console.log(` 发布包创建成功: ${zipFileName}`);
         console.log(
-          `📄 文件大小: ${(archive.pointer() / 1024 / 1024).toFixed(2)} MB`
+          ` 文件大小: ${(archive.pointer() / 1024 / 1024).toFixed(2)} MB`
         );
 
         // 清理临时目录
@@ -174,16 +174,16 @@ async function main() {
   try {
     const zipPath = await createReleasePackage();
     console.log('');
-    console.log('🎉 发布包构建完成！');
-    console.log(`📦 文件位置: ${zipPath}`);
+    console.log(' 发布包构建完成！');
+    console.log(` 文件位置: ${zipPath}`);
     console.log('');
     console.log('压缩包内容:');
-    console.log(`  📁 ${PLUGIN_ID}/          - CEP 扩展文件`);
-    console.log('  📄 install.bat          - Windows 安装脚本');
-    console.log('  📄 install.command      - macOS 安装脚本 (可双击执行)');
-    console.log('  📄 README.txt           - 安装说明');
+    console.log(`   ${PLUGIN_ID}/          - CEP 扩展文件`);
+    console.log('   install.bat          - Windows 安装脚本');
+    console.log('   install.command      - macOS 安装脚本 (可双击执行)');
+    console.log('   README.txt           - 安装说明');
   } catch (error) {
-    console.error('❌ 构建失败:', error);
+    console.error(' 构建失败:', error);
     process.exit(1);
   }
 }
