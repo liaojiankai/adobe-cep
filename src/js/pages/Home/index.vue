@@ -105,11 +105,11 @@ const isQueued = computed(() => {
 });
 
 const canSubmit = computed(() => {
-  return !isQueued.value && !isRunning.value && !loading.value;
+  return !isQueued.value && !isRunning.value && !isLoading.value;
 });
 const submitText = computed(() => {
   if (isLoading.value) {
-    return '提交中...';
+    return '排队中...';
   }
   if (isQueued.value) {
     return '排队中...';
@@ -373,7 +373,11 @@ onMounted(() => {
             :disabled="!canSubmit"
             @click="onSubmit"
           >
-            <img v-if="loading || isQueued" :src="RunningGif" class="size-4" />
+            <img
+              v-if="isLoading || isQueued"
+              :src="RunningGif"
+              class="size-4"
+            />
 
             <img v-else-if="isRunning" :src="QueuedGif" class="size-4" />
             <Icon v-else name="Magic" />
