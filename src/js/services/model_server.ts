@@ -21,6 +21,7 @@ type PredictionRes = {
   err_msg: string;
 };
 export const getPrediction = (predictionId: string): Promise<PredictionRes> => {
+  // return mockQueryPrediction(predictionId);
   return request({
     url: '/private/prediction/query',
     method: 'GET',

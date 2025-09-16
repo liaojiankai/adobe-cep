@@ -29,9 +29,12 @@ export type Task = {
   reqData: Record<string, any>;
   index: number;
   max: number;
+  predictTime: number;
   isRandom: boolean;
   [KEY: string]: any;
 };
+
+console.log('----------');
 
 const pool = createPollingTaskPool(5 * 1000);
 
@@ -39,44 +42,55 @@ pool.setTaskCallback(async (taskId: string) => {
   const taskStore = useTaskStore();
   taskStore.getPos(taskId);
   const res = await getPrediction(taskId);
-  const current = { ...taskStore.queues[0] };
+
+  if (taskId !== pool.getAllTasks()[0]) {
+    return;
+  }
+
+  const current = { ...taskStore.queues[0], id: taskId };
+  const { result } = current;
 
   if (!current) {
     pool.next();
     return;
   }
-  const index = current.result.findIndex(item => item.id === taskId);
+  const index = result.findIndex(item => item.id === taskId);
+
   if (index === -1) {
     pool.next();
     return;
   }
 
-  current.id = taskId;
+  if (res.status === 'running') {
+    current.state = 'running';
+    taskStore.update({ ...current });
+    return;
+  } else if (res.status === 'queued') {
+    current.state = 'queued';
+    taskStore.update({ ...current });
+    return;
+  }
 
   if (res.status === 'succeeded') {
     pool.next();
-    current.result[index].src = res.output![0];
+
+    result[index].src = res.output![0];
 
     if (!pool.getStatus().isRunning) {
       current.state = 'succeeded';
     }
     current.index = current.index + 1;
-    taskStore.update(current);
+    taskStore.update({ ...current, result });
   } else if (res.status === 'failed') {
     pool.next();
-    current.result[index].src = 'failed';
-    current.result[index].err_msg = res.err_msg || '生图失败';
+
+    result[index].src = 'failed';
+    result[index].err_msg = res.err_msg || '生图失败';
     if (!pool.getStatus().isRunning) {
       current.state = 'succeeded';
     }
-    current.index = current.index + 1;
-    taskStore.update(current);
-  } else if (res.status === 'running') {
-    current.state = 'running';
-    taskStore.update(current);
-  } else if (res.status === 'queued') {
-    current.state = 'queued';
-    taskStore.update(current);
+    const newIndex = current.index + 1;
+    taskStore.update({ ...current, result, index: newIndex });
   } else {
     console.warn('未处理状态：', res.status);
     console.log(res);
@@ -207,8 +221,8 @@ export const useTaskStore = defineStore(
       const list = [...queues.value];
       const index = list.findIndex(
         item =>
-          (data.id && item.id === data.id) ||
-          (data.uid && item.uid === data.uid)
+          // (data.id && item.id === data.id) ||
+          data.uid && item.uid === data.uid
       );
       const newItem = { ...list[index], ...data };
       if (index > -1) {
@@ -245,7 +259,7 @@ export const useTaskStore = defineStore(
           update({ ...current, state: 'succeeded' });
         }
       } else {
-        update({ ...current, state: 'queued' });
+        update({ ...current, max: current.max - 1, state: 'queued' });
       }
     };
     const removeQueuedTask = async () => {
@@ -260,6 +274,11 @@ export const useTaskStore = defineStore(
         await cancelTask(id);
       });
       if (current.state === 'running') {
+        update({
+          ...current,
+          max: current.max - queueTasks.length,
+          state: 'running',
+        });
         return;
       }
       await cancelTask(firstTask);
@@ -288,13 +307,9 @@ export const useTaskStore = defineStore(
         await cancelTask(id);
       });
       const index = current.result.findIndex(item => {
-        console.log('item.id: ', item.id);
-        console.log('currentTask: ', currentTask);
         return item.id === currentTask;
       });
 
-      console.log('index: ', index);
-      console.log('current :', current);
       if (index === 0) {
         remove(current.id!);
       } else {

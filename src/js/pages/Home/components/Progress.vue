@@ -5,26 +5,61 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 const progressValue = ref(1);
 const timer = ref();
 
+type Props = {
+  predictTime?: number; // 预测时间（秒）
+};
+
+const props = withDefaults(defineProps<Props>(), {
+  predictTime: 60, // 预测时间
+});
+
+// 根据预测时间计算进度增长参数
+const calculateProgressParams = (predictTime: number) => {
+  // 目标进度98%，总共需要增长97%（从1%到98%）
+  const targetProgress = 97;
+  // 更新间隔（毫秒）- 根据预测时间调整，但保持在合理范围内
+  const updateInterval = Math.max(
+    500,
+    Math.min(2000, (predictTime * 1000) / 80)
+  );
+  // 每次增长的平均值 - 确保在预测时间内达到目标进度
+  const avgIncrement = targetProgress / ((predictTime * 1000) / updateInterval);
+
+  return { updateInterval, avgIncrement };
+};
+
 onMounted(() => {
+  const { updateInterval, avgIncrement } = calculateProgressParams(
+    props.predictTime
+  );
+
   timer.value = setInterval(() => {
     if (progressValue.value > 98) {
       return;
     }
-    progressValue.value = progressValue.value + Math.random();
-  }, 1200);
+    // 添加随机性，但围绕计算出的平均增长值波动
+    const randomFactor = 0.5 + Math.random(); // 0.5 到 1.5 之间的随机因子
+    progressValue.value = progressValue.value + avgIncrement * randomFactor;
+  }, updateInterval);
 });
 
 const start = () => {
   progressValue.value = 0;
   clearTimeout(timer.value);
+
+  const { updateInterval, avgIncrement } = calculateProgressParams(
+    props.predictTime
+  );
+
   timer.value = setInterval(() => {
     if (progressValue.value > 98) {
       return;
     }
 
-    progressValue.value =
-      progressValue.value + Math.floor(Math.random() * 10 + 1) / 10;
-  }, 500);
+    // 使用计算出的增长值，并添加随机性
+    const randomFactor = 0.8 + Math.random() * 0.4; // 0.8 到 1.2 之间
+    progressValue.value = progressValue.value + avgIncrement * randomFactor;
+  }, updateInterval * 0.6); // start模式下更快一些
 };
 
 const complete = (call: () => void) => {
