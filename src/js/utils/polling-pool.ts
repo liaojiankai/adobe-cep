@@ -110,11 +110,14 @@ export class PollingTaskPool {
   }
 
   next(): void {
+    console.log('next:after ', this.pools.length);
     if (this.isRunning) {
       this.stop();
+      console.log('remove id: ', this.pools[0]);
       this.removeTask(this.pools[0]);
     }
 
+    console.log('next:before ', this.pools.length);
     this.start();
   }
 

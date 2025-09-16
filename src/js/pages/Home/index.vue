@@ -17,7 +17,6 @@ import { generateRequestId, generateSeed } from '@/utils';
 import XImage from './components/Image.vue';
 import ImageLoading from './components/ImageLoading.vue';
 import Popover from './components/Popover.vue';
-import Progress from './components/Progress.vue';
 import ParamField from './form/ParamField.vue';
 
 type Options = {
@@ -419,10 +418,10 @@ onMounted(() => {
         </div>
 
         <template v-else>
-          <Progress
+          <!-- <Progress
             v-if="queues.filter(item => item.state === 'running').length"
             :key="queues.filter(item => item.state === 'running')[0].id"
-          />
+          /> -->
           <div
             v-for="item in queues.filter(
               item => item.result.some(i => !!i.src) || item.state === 'running'

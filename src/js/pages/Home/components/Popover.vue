@@ -97,7 +97,7 @@ defineExpose({
           side="bottom"
           prioritize-position
           :collision-padding="{ top: 10, right: 20 }"
-          class="z-30 w-[390px] min-h-[200px] p-4 rounded"
+          class="z-[999] w-[390px] min-h-[200px] p-4 rounded"
           style="
             background-color: var(--fill-1);
             border: 1px solid var(--line-2);
