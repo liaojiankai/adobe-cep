@@ -27,3 +27,6 @@ vite.config.ts.timestamp-*
 # Adobe specific
 *.zxp
 *.jsxbin
+
+
+releases/

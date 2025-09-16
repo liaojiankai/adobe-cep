@@ -209,7 +209,7 @@ function getSelectionBounds(selection: any[]): number[] | null {
 
 let cacheUse = '';
 
-const layerName = 'TemplateLayer';
+const layerName = 'ANTA_TEMP';
 export const createTemplateLayerAndPlaceImage = (
   imagePath: string,
   id: string
@@ -298,6 +298,7 @@ export const delTemplateLayer = () => {
   }
 };
 
+let i = 1;
 export const placedImage = (imagePath: string) => {
   if (app.documents.length === 0) {
     alert('No active document found.');
@@ -315,7 +316,8 @@ export const placedImage = (imagePath: string) => {
   let targetLayer: any = null;
 
   targetLayer = doc.layers.add();
-  targetLayer.name = Date.now();
+  i++;
+  targetLayer.name = `ANTA_${i}`;
 
   doc.activeLayer = targetLayer;
 

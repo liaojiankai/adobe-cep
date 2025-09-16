@@ -122,6 +122,7 @@ export const useTaskStore = defineStore(
       //   state: 'running',
       //   prompt: '',
       //   seed: 974777616,
+      //   predictTime: 1,
       //   result: [
       //     {
       //       src: 'https://antaai.oss-cn-hangzhou.aliyuncs.com/upload/W2024121278/2025-09-03/6c185039-06fc-4dfe-89bd-b704b56a7894.png',
