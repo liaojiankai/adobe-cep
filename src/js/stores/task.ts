@@ -43,8 +43,6 @@ pool.setTaskCallback(async (taskId: string) => {
   taskStore.getPos(taskId);
   const res = await getPrediction(taskId);
 
-  console.log('res: ', res);
-
   if (taskId !== pool.getAllTasks()[0]) {
     return;
   }
@@ -72,15 +70,6 @@ pool.setTaskCallback(async (taskId: string) => {
     taskStore.update({ ...current });
     return;
   }
-
-  console.group(`taskId: ${taskId}`);
-  console.log('getAllTasks().length: ', pool.getAllTasks());
-  console.log('taskId: ', taskId);
-  console.log('current: ', current);
-  console.log('current.res', current.result);
-  console.log('taskStore.queues[0]', current.id);
-
-  console.groupEnd();
 
   if (res.status === 'succeeded') {
     pool.next();
@@ -224,8 +213,6 @@ export const useTaskStore = defineStore(
       data.result.forEach(item => {
         pool.addTask(item.id);
       });
-
-      console.log('push: ', pool.getAllTasks());
     };
 
     const update = (
@@ -320,13 +307,9 @@ export const useTaskStore = defineStore(
         await cancelTask(id);
       });
       const index = current.result.findIndex(item => {
-        console.log('item.id: ', item.id);
-        console.log('currentTask: ', currentTask);
         return item.id === currentTask;
       });
 
-      console.log('index: ', index);
-      console.log('current :', current);
       if (index === 0) {
         remove(current.id!);
       } else {
