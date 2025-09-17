@@ -146,19 +146,21 @@ const check = async (data: Record<string, any>) => {
     const descriptor: Record<string, any> = {};
 
     curFields.value?.params?.forEach((item: any) => {
-      console.log('item: ', item);
       if (item.visibility?.length) {
         descriptor[item.name] = {
           message: `${item.rename} 请输入`,
           validator: (value: any) => {
+            console.log('value:', value);
+            console.log(' item.visibility； ', item.visibility);
             const flag = item.visibility.some((v: any) => {
               if (v.has_value) {
-                return data[item.controller_name];
+                return !!data[v.controller_name];
               } else {
-                return !data[item.controller_name];
+                return !data[v.controller_name];
               }
             });
-            if (flag) return !!value;
+            console.log('flag: ', flag, value);
+            if (flag) return !!data[item.name];
             return true;
           },
         };
