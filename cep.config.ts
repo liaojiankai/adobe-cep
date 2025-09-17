@@ -66,7 +66,7 @@ const config: CEP_Config = {
     {
       mainPath: './main/index.html',
       name: 'main',
-      panelDisplayName: '智能体',
+      panelDisplayName: '安踏AI设计',
       autoVisible: true,
       minWidth: 390,
       minHeight: 450,
@@ -77,9 +77,9 @@ const config: CEP_Config = {
     sourceMap: true,
   },
   zxp: {
-    country: 'US',
-    province: 'CA',
-    org: 'Company',
+    country: 'XIAMEN',
+    province: 'FUJIAN',
+    org: 'ANTA',
     password: 'password',
     tsa: [
       'http://timestamp.digicert.com/', // Windows Only
