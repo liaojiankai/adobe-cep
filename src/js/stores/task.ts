@@ -247,13 +247,11 @@ export const useTaskStore = defineStore(
       const currentTask = pool.getStatus().currentTask;
       if (!currentTask) return;
 
-      const index = current.result.findIndex(item => item.id === currentTask);
-      if (index === -1) {
-        return;
-      }
-      await cancelTask(currentTask);
+      cancelTask(currentTask);
+      console.log('pool.getAllTasks(): ', pool.getAllTasks());
+      const len = pool.getAllTasks().length;
       pool.next();
-      if (index === current.result.length - 1) {
+      if (len === 1) {
         if (!current.result.some(item => item.src)) {
           remove(currentTask);
         } else {
@@ -272,7 +270,7 @@ export const useTaskStore = defineStore(
       const [firstTask, ...queueTasks] = pool.getAllTasks();
       queueTasks?.forEach(async id => {
         pool.removeTask(id);
-        await cancelTask(id);
+        cancelTask(id);
       });
       if (current.state === 'running') {
         update({
@@ -282,7 +280,7 @@ export const useTaskStore = defineStore(
         });
         return;
       }
-      await cancelTask(firstTask);
+      cancelTask(firstTask);
       pool.clear();
       const index = current.result.findIndex(item => item.id === firstTask);
 
@@ -305,7 +303,7 @@ export const useTaskStore = defineStore(
       pool.clear();
       tasks?.forEach(async id => {
         pool.removeTask(id);
-        await cancelTask(id);
+        cancelTask(id);
       });
       const index = current.result.findIndex(item => {
         return item.id === currentTask;
