@@ -29,9 +29,12 @@ export const getPrediction = (predictionId: string): Promise<PredictionRes> => {
   });
 };
 
+function sanitizeFilename(name) {
+  return name.replace(/[^\w.-]/g, "_");  // 非字母数字下划线点号都替换
+}
 export const upload = (file: any): Promise<{ url: string }> => {
   const formData = new FormData();
-  formData.append('file', file);
+  formData.append('file', file, sanitizeFilename(file.name));
   return request({
     url: '/private/uploads',
     method: 'POST',

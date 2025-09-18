@@ -5,6 +5,7 @@ import { createProxy as createFetchProxy } from './fetch';
 import { createProxy as createHttpProxy } from './http';
 
 export const createRequest = (() => {
+
   if (isCEPEnvironment && IS_PROD) {
     console.log('run node server');
     return createHttpProxy;

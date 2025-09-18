@@ -107,7 +107,6 @@ const onUploadRequest = async (options: any) => {
   filename.value = file.name;
   const [, res] = await to(upload(file));
   loading.value = false;
-  console.log(res);
   return res;
 };
 
