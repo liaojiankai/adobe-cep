@@ -28,7 +28,7 @@ function setupCommonGuard(router: Router) {
  * 权限访问守卫配置 - 处理登录状态和页面访问权限
  * @param router
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 function setupAccessGuard(router: Router) {
   router.beforeEach(async (to, _from, next) => {
     const authStore = useAuthStore();
@@ -110,7 +110,7 @@ function createRouterGuard(router: Router) {
   setupCommonGuard(router);
 
   /** 权限访问守卫 - 认证和授权 */
-  // setupAccessGuard(router);
+  setupAccessGuard(router);
 
   /** 错误处理守卫 - 路由错误处理 */
   setupErrorGuard(router);
