@@ -35,7 +35,6 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 onMounted(() => {
-  console.log('Mounted slider with value:', sliderValue.value);
   if (!sliderValue.value) {
     sliderValue.value = props.min || 0;
   }

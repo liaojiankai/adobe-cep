@@ -268,16 +268,18 @@ onMounted(() => {
   loading.value = true;
   queryModels({ exact_categories: role.value })
     .then(res => {
-      models.value =
-        res.items
-          .map((item: any) => ({
-            ...item,
-            label: item.name.zh,
-            value: item.model_id,
-          }))
-          .filter((item: any) => item.value) || [];
+      if (res.items) {
+        models.value =
+          res.items
+            .map((item: any) => ({
+              ...item,
+              label: item.name.zh,
+              value: item.model_id,
+            }))
+            .filter((item: any) => item.value) || [];
 
-      form.value.model_id = models.value?.[0]?.value || null;
+        form.value.model_id = models.value?.[0]?.value || null;
+      }
     })
     .finally(() => {
       loading.value = false;

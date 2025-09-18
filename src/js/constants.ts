@@ -8,6 +8,8 @@ export const BASE_API = window.__APP__!.AT_BASE_API;
 export const USERNAME = window.__APP__!.AT_USERNAME;
 export const PASSWORD = window.__APP__!.AT_PASSWORD;
 
+export const IS_PROD = import.meta.env.MODE === 'production';
+
 // CEP环境检测
 export const isCEPEnvironment = ((): boolean => {
   return !!(
@@ -39,6 +41,9 @@ export const BASE_API_URL = BASE_API;
 export const getFilePath = (dir: string, filename: string) => {
   return path.join(dir, filename);
 };
+
+console.log('MODE: ', import.meta.env.MODE);
+console.log('DEV: ', import.meta.env);
 
 if (isCEPEnvironment) {
   console.log('USER_DATA: ', USER_DATA);

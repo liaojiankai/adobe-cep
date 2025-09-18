@@ -36,6 +36,12 @@ export const useCepStore = defineStore('cep', () => {
         // console.log('-subscribeDocumentAfterActivate-');
         fetchLayer();
       });
+
+      // subscribeWindowVisibilityChanged(visible => {
+      //   if (visible) {
+      //     fetchLayer();
+      //   }
+      // });
     }
   });
 

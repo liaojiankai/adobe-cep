@@ -78,11 +78,9 @@ export const evalTS = <
   return new Promise(function (resolve, reject) {
     const formattedArgs = args
       .map(arg => {
-        console.log(JSON.stringify(arg));
         return `${JSON.stringify(arg)}`;
       })
       .join(',');
-    console.log('functionName: ', ns, functionName, formattedArgs);
     csi.evalScript(
       `try{
           var host = typeof $ !== 'undefined' ? $ : window;
@@ -245,7 +243,6 @@ export const getAppBackgroundColor = () => {
 export const subscribeBackgroundColor = (callback: (color: string) => void) => {
   const getColor = () => {
     const newColor = getAppBackgroundColor();
-    console.log('BG Color Updated: ', { rgb: newColor.rgb });
     const { r, g, b } = newColor.rgb;
     return `rgb(${r}, ${g}, ${b})`;
   };
@@ -263,11 +260,25 @@ export const subscribeDocumentAfterActivate = (callback: () => void) => {
   csi.addEventListener(
     'documentAfterActivate',
     () => {
+      console.log('documentAfterActivate:1 ');
       callback();
     },
     {}
   );
 };
+// export const subscribeWindowVisibilityChanged = (
+//   callback: (data: boolean) => void
+// ) => {
+//   csi.addEventListener(
+//     'com.adobe.csxs.events.WindowVisibilityChanged',
+//     (event: any) => {
+//       if (event.extensionId.includes(ns)) {
+//         callback(event.data);
+//       }
+//     },
+//     {}
+//   );
+// };
 
 // vulcan
 

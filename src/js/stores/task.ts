@@ -34,8 +34,6 @@ export type Task = {
   [KEY: string]: any;
 };
 
-console.log('----------');
-
 const pool = createPollingTaskPool(5 * 1000);
 
 pool.setTaskCallback(async (taskId: string) => {

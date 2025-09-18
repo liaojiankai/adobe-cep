@@ -28,6 +28,7 @@ type Props = {
 
 interface Emits {
   (e: 'change', value: string | number): any;
+  (e: 'visibleChange', visible: boolean): any;
 }
 const emit = defineEmits<Emits>();
 
@@ -77,6 +78,12 @@ const loadOptions = async () => {
 
 // 当 options 改变时重新加载
 watch(() => props.options, loadOptions, { immediate: true });
+watch(
+  () => open.value,
+  (visible: boolean) => {
+    emit('visibleChange', visible);
+  }
+);
 
 const onOpenChange = (isOpen: boolean) => {
   open.value = isOpen;

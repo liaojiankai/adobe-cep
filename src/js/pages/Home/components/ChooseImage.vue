@@ -19,7 +19,7 @@ type Props = {
 
 withDefaults(defineProps<Props>(), {});
 
-const { layerOptions, addTemplateOptions, removeTemplateOptions } =
+const { layerOptions, addTemplateOptions, removeTemplateOptions, updateLayer } =
   useLayerOptions();
 
 const fileUrl = defineModel('modelValue', {
@@ -128,6 +128,10 @@ const deleteFile = () => {
   selectValue.value = '';
 };
 
+const handleVisibleChange = () => {
+  updateLayer();
+};
+
 // 暴露清除缓存的方法
 defineExpose({
   clearUploadedImages,
@@ -145,6 +149,7 @@ defineExpose({
       :disabled="false"
       placeholder="请选择图层..."
       @change="handleChange"
+      @visible-change="handleVisibleChange"
     />
     <Upload
       v-model:file-list="fileList"
