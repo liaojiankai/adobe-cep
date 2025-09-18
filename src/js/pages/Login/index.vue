@@ -77,7 +77,7 @@ const handleLogin = async () => {
 
       // 获取重定向路径，如果没有则跳转到首页
       const redirectPath =
-        (router.currentRoute.value.query.redirect as string) || '/';
+        (router.currentRoute.value.query.redirect as string) || '/home';
       router.push(redirectPath);
     } else {
       // 登录失败

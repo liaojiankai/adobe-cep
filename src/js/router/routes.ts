@@ -29,6 +29,15 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/home',
+    name: 'HomeIndex',
+    component: Home,
+    meta: {
+      title: 'Home',
+      requiresAuth: true, // 需要登录
+    },
+  },
+  {
     // Catch all 404s
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
