@@ -130,7 +130,6 @@ watch(
     };
     row?.params?.forEach((item: any) => {
       if (item.min_value && item.max_value) {
-        console.log('item.name: ', item.name, item.max_value);
         form.value[item.name] = item.max_value;
       } else if (item.choices?.length) {
         form.value[item.name] = item.choices[0];
@@ -149,9 +148,7 @@ const check = async (data: Record<string, any>) => {
       if (item.visibility?.length) {
         descriptor[item.name] = {
           message: `${item.rename} 请输入`,
-          validator: (value: any) => {
-            console.log('value:', value);
-            console.log(' item.visibility； ', item.visibility);
+          validator: () => {
             const flag = item.visibility.some((v: any) => {
               if (v.has_value) {
                 return !!data[v.controller_name];
@@ -159,7 +156,6 @@ const check = async (data: Record<string, any>) => {
                 return !data[v.controller_name];
               }
             });
-            console.log('flag: ', flag, value);
             if (flag) return !!data[item.name];
             return true;
           },
