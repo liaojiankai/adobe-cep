@@ -40,9 +40,7 @@ const handlePreview = async (url: string) => {
     loading.value = false;
   } catch (error) {
     console.error('Preview image failed:', error);
-    useToast().error(
-      '预览失败,请退出隔离模式后重试请退出隔离模式后重试请退出隔离模式后重试请退出隔离模式后重试'
-    );
+    useToast().error('预览失败,请退出隔离模式后重试');
     loading.value = false;
   }
 };
