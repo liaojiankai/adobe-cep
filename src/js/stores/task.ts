@@ -358,11 +358,11 @@ export const useTaskStore = defineStore(
       removeActiveTask,
       removeQueuedTask,
     };
+  },
+  {
+    persist: {
+      key: 'task',
+      storage: localStorage,
+    },
   }
-  // {
-  //   persist: {
-  //     key: 'task',
-  //     storage: localStorage,
-  //   },
-  // }
 );
