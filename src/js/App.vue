@@ -42,6 +42,7 @@ onMounted(() => {
     class="app r h-full text-sm text-text-1 min-h-[100vh] bg-fill-2"
     :class="appStore.theme"
   >
+    1
     <!-- :style="{ backgroundColor: appStore.bgColor }" -->
     <div class="app-content">
       <router-view />

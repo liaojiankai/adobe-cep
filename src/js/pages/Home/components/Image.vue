@@ -29,13 +29,22 @@ const props = withDefaults(defineProps<Props>(), {});
 
 const handlePreview = async (url: string) => {
   if (loading.value) return;
-  loading.value = true;
 
-  const localUrl = await downloadTmpImage(url);
-  const result = await useImageInAdobe(localUrl, props.resultItem.id);
-  emit('preview', (result as any) ? props.resultItem.id : '');
+  try {
+    loading.value = true;
 
-  loading.value = false;
+    const localUrl = await downloadTmpImage(url);
+    const result = await useImageInAdobe(localUrl, props.resultItem.id);
+    emit('preview', (result as any) ? props.resultItem.id : '');
+
+    loading.value = false;
+  } catch (error) {
+    console.error('Preview image failed:', error);
+    useToast().error(
+      '预览失败,请退出隔离模式后重试请退出隔离模式后重试请退出隔离模式后重试请退出隔离模式后重试'
+    );
+    loading.value = false;
+  }
 };
 
 const loading = ref(false);
