@@ -131,7 +131,7 @@ macOS 用户:
 
 安装完成后请重启 Adobe 软件以加载插件。
 
-发布日期: ${dayjs().format('YYYY-MM-DD')}
+发布日期: ${dayjs().format('YYYY-MM-DD HH:mm:ss')}
 版本: ${VERSION}
 `;
     await fs.writeFile(readmePath, readmeContent, { encoding: 'utf8' });
